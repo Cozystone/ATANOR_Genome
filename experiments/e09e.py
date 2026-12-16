@@ -25,13 +25,17 @@ def train(seed,cls=Forecast):
             xs.append(input_row(w.sense(j%3),last))
             last=w.bits()
             acts.append(last)
-            ys.append(w.act(j%3,last))
+            delta=w.act(j%3,last)
+            ys.append(whole(w.store) if getattr(net,"endpoint",False) else delta)
         pred,h=net(t.stack(xs,1),h)
         h=h.detach()
         sel=pred.gather(2,t.stack(acts,1)[:,:,None,None].expand(-1,-1,1,2)).squeeze(2)
         near,far=sel.unbind(-1)
         loss=(near-t.stack(ys,1)).square().mean()
-        loss=loss+(far[:,:-1]-pred.detach()[:,1:,:,0].amax(-1)).square().mean()
+        target=pred.detach()[:,1:,:,0].amax(-1)
+        if getattr(net,"endpoint",False):
+            target=.03*t.stack(ys,1)[:,:-1]+.97*target
+        loss=loss+(far[:,:-1]-target).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -49,7 +53,10 @@ def read(net,seed,swap=False):
         for j in range(3):
             x=input_row(w.sense(j,swap),last)
             pred,h=net(x[:,None],h)
-            last=(pred[:,0,:,0]+.97*pred[:,0,:,1]).argmax(1)
+            scores=pred[:,0,:,0]+.97*pred[:,0,:,1]
+            if getattr(net,"endpoint",False):
+                scores=pred[:,0,:,1]
+            last=scores.argmax(1)
             if j==1:
                 glance=last==w.window
             w.act(j,last)
