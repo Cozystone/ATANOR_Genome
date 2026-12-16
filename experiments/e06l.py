@@ -26,7 +26,12 @@ def evaluate(name,cls,start,sources,control=Dual):
                     m.calibrate(pilot)
                     return m
                 a=run(seed,noise,"dense",control,source)
-                b=run(seed,noise,"develop",control,source)
+                def baseline(rule,d):
+                    m=control(rule,d)
+                    if hasattr(m,"calibrate"):
+                        m.calibrate(pilot)
+                    return m
+                b=run(seed,noise,"develop",baseline,source)
                 c=run(seed,noise,"develop",factory,source)
                 b["arm"]="control"
                 rows.extend([a,b,c])

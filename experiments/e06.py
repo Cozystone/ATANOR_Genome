@@ -27,7 +27,7 @@ def run(seed, noise, arm, cls=Develop, source=stream):
         times.append((perf_counter_ns()-start)/1000)
         if probe:
             q,y,_,cycle=probe
-            w=model.w if state is None else state[0][0]
+            w=getattr(model,"w",None) if state is None else state[0][0]
             pred=model.predict(q) if state is None and hasattr(model,"predict") else q@w
             rank=model.q.size(1) if state is None else state[1].size(-1)
             reads.append(dict(step=i+1,n=len(y),cycle=cycle,rank=rank,
