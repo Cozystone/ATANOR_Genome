@@ -28,15 +28,17 @@ def common(h, y, rule, state):
     return [old,new,score(state,h,changed)]
 
 
-def replication(seed, reverse):
+def replication(seed, reverse, variant="base", offset=0):
     t.set_num_threads(1)
     t.manual_seed(seed)
     env = (Reverse if reverse else Shared)(seed)
     net = Tied()
+    if variant == "isometry":
+        net.cell.w.requires_grad_(False).zero_()
     opt = t.optim.Adam(net.parameters())
     rule = fast(62101+(seed-64701)%3)
-    cues = env.cues(seed+1000)
-    tests = [env.batch(seed+2000+i,i,5,2048) for i in (0,1)]
+    cues = env.cues(seed+1000+offset)
+    tests = [env.batch(seed+2000+offset+i,i,5,2048) for i in (0,1)]
     def train(j,group):
         batch = env.batch(seed*10000+j,group,j%5+1)
         assert batch[1].unique().numel()==4
