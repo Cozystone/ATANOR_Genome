@@ -4,6 +4,7 @@ from statistics import mean
 import sys
 from .e09 import metrics,passed
 from .e09e import gates
+from .e09l import strict
 
 
 def audit(root,tag,start,n=6):
@@ -16,11 +17,12 @@ def audit(root,tag,start,n=6):
         print(tag,sum(passed(r) for r in rows),"/",n,
               [round(mean(col),4) for col in zip(*(metrics(r) for r in rows))])
     else:
+        evaluate=strict if tag=="e09l" else gates
         for r in rows:
-            assert r["gates"]==gates(r)
+            assert r["gates"]==evaluate(r)
             for cond in ("normal","swap"):
                 assert sum(r[cond][k]["n"] for k in ("hidden","known","opaque","both"))==128*128
-        print(tag,sum(all(gates(r).values()) for r in rows),"/",n,
+        print(tag,sum(all(evaluate(r).values()) for r in rows),"/",n,
               [round(mean(r["normal"][k]["view"] for r in rows),4)
                for k in ("hidden","known","opaque")],
               round(mean(r["normal"]["whole"] for r in rows),4))
@@ -31,3 +33,10 @@ if __name__=="__main__":
     for i,label in enumerate(("","b","c","d","dr","e","f","g","h")):
         audit(root,"e09"+label,90001+i*100)
     audit(root,"e09h_conflict",90801)
+
+    for tag,start in (("e09i",90901),("e09j",91001),("e09k",91101)):
+        for world in ("","_conflict"):
+            audit(root,tag+world,start)
+            if tag!="e09i":
+                audit(root,tag+world+"_fast",start)
+    audit(root,"e09l",91201)

@@ -43,3 +43,24 @@ class TestDiscovery(unittest.TestCase):
         w.act(1,1-w.window)
         self.assertTrue((cost<w.last).all())
         self.assertTrue(t.equal(w.image,w.flash))
+
+    def test_paired_flip_and_chunk_consistency(self):
+        from atcu.forecast import Temporal
+        w=Conflict(92100,64,300000)
+        w.arrive()
+        state=w.g.get_state()
+        x=w.sense(0)
+        alt=x-2*(2*w.hints[:,0:1]-1)*w.mix[3]
+        w.hints[:,0]=1-w.hints[:,0]
+        w.g.set_state(state)
+        t.testing.assert_close(alt,w.sense(0))
+        net=Temporal()
+        seq=t.randn(12,9,14)
+        full,end=net(seq,None)
+        h=None
+        blocks=[]
+        for v in seq.split(1,dim=1):
+            y,h=net(v,h)
+            blocks.append(y)
+        t.testing.assert_close(t.cat(blocks,1),full)
+        t.testing.assert_close(end,h)
