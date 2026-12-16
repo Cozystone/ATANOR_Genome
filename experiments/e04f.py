@@ -36,9 +36,9 @@ def replication(seed, reverse, variant="base", offset=0, mixed=False):
         from .mixed import Mixed, MixedReverse
         env = (MixedReverse if reverse else Mixed)(seed)
     net = Tied()
-    if variant == "learned":
-        from atcu.attenuation import Attenuated
-        cell = Attenuated(4,8).double()
+    if variant in ("learned","folded"):
+        from atcu.attenuation import Attenuated, Folded
+        cell = (Folded if variant=="folded" else Attenuated)(4,8).double()
         cell.load_state_dict(net.cell.state_dict(),strict=False)
         net.cell=cell
     if variant == "isometry":
@@ -82,8 +82,8 @@ def replication(seed, reverse, variant="base", offset=0, mixed=False):
             z=x@env.ops[1]
             pred=net.decoder(net(x,a))
             row["projection_error"]=float((pred-z).square().sum()/(x-z).square().sum())
-    if variant=="learned":
-        row["attenuation"]=net.cell.amount.detach().clamp(0,1).tolist()
+    if variant in ("learned","folded"):
+        row["attenuation"]=net.cell.strength().detach().tolist()
     return row
 
 

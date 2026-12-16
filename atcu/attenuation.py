@@ -10,6 +10,9 @@ class Attenuated(ATCU):
         super().__init__(actions, width)
         self.amount = nn.Parameter(t.zeros(actions))
 
+    def strength(self):
+        return self.amount.clamp(0, 1)
+
     def forward(self,h,action):
         u,v,w=(embedding(action,bank) for bank in (self.u,self.v,self.w))
         def skew(x):
@@ -18,4 +21,10 @@ class Attenuated(ATCU):
         area=(dot(u,u)*dot(v,v)-dot(u,v).square()).clamp_min(0)
         z=h+2*(k+skew(k))/(1+area)
         direction=normalize(w,dim=-1)
-        return z-self.amount[action].clamp(0,1)[...,None]*dot(z,direction)*direction
+        return z-self.strength()[action][...,None]*dot(z,direction)*direction
+
+
+class Folded(Attenuated):
+    def strength(self):
+        a = self.amount
+        return t.where(a >= 0, a, -a).clamp_max(1)
