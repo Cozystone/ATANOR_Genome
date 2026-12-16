@@ -24,17 +24,21 @@ def act(m,f,offset,random,control=None):
     return commands.bincount(minlength=4).tolist()
 
 
-def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent):
+def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent,warm=False):
     m,f=train(seed,agent)
     m.requires_grad_(False)
     home=evaluate(m,f)
     g=t.Generator().manual_seed(seed+300000)
     burst=m.encode(f.sense(f.starts(False)[0].expand(128,2,2),g))
     m.move=cls(m.move,burst,fast(62101+(seed-80301)%3))
+    cold=home
     original=f.moves.clone()
     data=[]
     for random in (False,True):
         model=deepcopy(m)
+        if warm:
+            warm_counts=act(model,f,2,random)
+            home=evaluate(model,f)
         remap(f)
         stale=rollout(model,f,True,True)["success"]
         other=deepcopy(model)
@@ -48,6 +52,8 @@ def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent):
         r=dict(seed=seed,random=random,home=home,stale=stale,shuffled=shuffled,
                changed=changed,back=back,counts=[counts,returned],
                widths=[width,model.move.span.q.size(1)])
+        if warm:
+            r.update(cold=cold,warm_counts=warm_counts)
         r["gates"]=gates(r)
         data.append(r)
     print(seed,[(all(r["gates"].values()),round(r["changed"]["dark"]["success"],2),
