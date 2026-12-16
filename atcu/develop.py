@@ -14,12 +14,15 @@ class Develop:
     def tensors(self):
         return self.q,self.w,self.c
 
+    def budget(self,delta):
+        return log(len(delta))*(delta@delta)
+
     def observe(self,pair,y):
         x = pair.mean(0)
         delta = (pair[0]-pair[1])/2
         q = self.q
         r = x-q@(q.T@x)
-        if q.size(1)<len(x) and r@r > log(len(x))*(delta@delta):
+        if q.size(1)<len(x) and r@r > self.budget(delta):
             r = r-q@(q.T@r)
             if r.norm()>t.finfo(x.dtype).eps*len(x)*x.norm():
                 q = self.q = t.cat((q,(r/r.norm())[:,None]),1)

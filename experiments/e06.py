@@ -34,6 +34,8 @@ def run(seed, noise, arm, cls=Develop, source=stream):
                 mse=(pred-y[:,None]).square().mean(1).tolist(),
                 acc=(pred*y[:,None]>0).double().mean(1).tolist()))
     size=sum(a.nbytes for a in (model.tensors() if state is None else state))
+    if state is None and hasattr(model,"energy"):
+        size+=16
     return dict(seed=seed,noise=noise,arm=arm,reads=reads,bytes=size,
                 median_us=sorted(times[-192:])[96],p95_us=sorted(times[-192:])[182])
 
