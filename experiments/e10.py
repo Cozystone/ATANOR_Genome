@@ -61,7 +61,38 @@ def test(net,w,h,last,mode,update,single=False):
     return r
 
 
-def run(seed,single=False):
+class Accumulate(Update):
+    """Keep only the sum of gradients between recurrent chunks."""
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.count=0
+        self.opt.zero_grad()
+
+    @t.enable_grad()
+    def __call__(self,x,a,y):
+        self.chunk.append((x,a,y))
+        if len(self.chunk)<9:
+            return
+        inputs,actions,target=[t.stack(v,1) for v in zip(*self.chunk)]
+        self.chunk.clear()
+        pred,self.h=self.fast(inputs,self.h)
+        self.h=self.h.detach()
+        near,far=pred.gather(2,actions[:,:,None,None].expand(-1,-1,1,2)).squeeze(2).unbind(-1)
+        loss=(near-target).square().mean()
+        loss=loss+(far[:,:-1]-pred.detach()[:,1:,:,0].amax(-1)).square().mean()
+        loss.backward()
+        self.count+=1
+        if self.count*9>=128:
+            for p in self.fast.parameters():
+                p.grad.div_(self.count)
+            self.opt.step()
+            self.opt.zero_grad()
+            self.step+=1
+            average(self.slow,self.fast,self.step)
+            self.count=0
+
+
+def run(seed,single=False,accumulate=False):
     slow=None
 
     def track(net,step):
@@ -93,7 +124,7 @@ def run(seed,single=False):
         last=last[:1]
     for mode in ('live','fixed','bypass','invert','disconnect'):
         f,s,o=deepcopy((fast,slow,opt))
-        u=Update(f,s,o,learner.h)
+        u=(Accumulate if accumulate else Update)(f,s,o,learner.h)
         u.step=learner.step
         r[mode]=test(s,deepcopy(w),learner.h,last,mode,None if mode=='fixed' else u,single)
         if mode=='live':
@@ -104,7 +135,7 @@ def run(seed,single=False):
                     meal=n['need']['meal']>=.85,benefit=all(n['need']['meal']-r[m]['need']['meal']>=.2
                     for m in ('bypass','invert')),whole=n['whole']>=.79 and n['whole']>r['bypass']['whole'],
                     old=old>=max(.79,r['before']['normal']['whole']-.02))
-    tag='e10b' if single else 'e10'
+    tag='e10c' if accumulate else ('e10b' if single else 'e10')
     if single:
         r['gates'].update(pair=min(n['hint'],n['bearing'])>=.8,strict=all(r['after']['gates'].values()))
     Path('runs').mkdir(exist_ok=True)
@@ -115,4 +146,6 @@ def run(seed,single=False):
 if __name__=='__main__':
     import sys
     for seed in sys.argv[1:]:
-        run(int(seed),int(seed)>=10101)
+        if seed=="--accumulate":
+            continue
+        run(int(seed),int(seed)>=10101,"--accumulate" in sys.argv)

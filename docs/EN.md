@@ -62,3 +62,7 @@ an independent nine-switch stress. The goal and choice objective are designed.
 [Results and reproduction](../results/e09). Continuous motor adaptation
 replicated 6/6. A separate costly evidence task passed 5/6 during online
 updates and 5/6 frozen. No advantage of ongoing updates established.
+
+## E10 · Astra
+[Contact and retention](../results/e10). A 6/6 parallel, B 0/6 alone,
+C 6/6 alone with gradient accumulation. Fixed control matched needed meals.
