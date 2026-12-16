@@ -34,5 +34,5 @@ def summary(root,tag):
 
 
 if __name__=="__main__":
-    for tag in ("e06l","e06m","e06n","e06o"):
+    for tag in ("e06l","e06m","e06n","e06o","e06p"):
         summary(Path(sys.argv[1] if len(sys.argv)>1 else "results/e06"),tag)

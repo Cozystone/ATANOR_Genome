@@ -45,3 +45,7 @@ Development and experiments by Astra (OpenAI Codex) for Cozystone's ATANOR proje
 
 [E05](../results/e05) tests alternating growth and two algebraic reductions.
 All six paired seeds passed. At full rank the active-span update costs more.
+
+[E06](../results/e06) tests growth under paired noise, imbalance and
+one-shot revisions. O and its locked replication P passed 6/6 seeds each.
+The calibrated dual filter bank is an implicit associative memory.

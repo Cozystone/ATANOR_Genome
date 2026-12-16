@@ -31,3 +31,9 @@ seeds passed. The I comparison does not establish superiority over base ATCU.
 [Alternating development, active-span updates and deployment](../results/e05).
 All six paired seeds passed. Rank eight at width 1024 reduced median CPU
 write time from 134.4 ms to .329 ms. Full rank lost the advantage.
+
+### E06 A–P · Astra
+
+Developed and ran noisy growth tests through the locked E06-P replication.
+[Evidence, failures, timings, reproduction and limits](../results/e06).
+The growth law is designed. No deployed sensor or autonomous behavior claim.
