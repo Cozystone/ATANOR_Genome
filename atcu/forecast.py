@@ -52,3 +52,20 @@ class Contrast(Deep):
     def __init__(self):
         super().__init__()
         self.read=Centered()
+
+
+class Temporal(Deep):
+    def __init__(self):
+        super().__init__()
+        self.previous=nn.Linear(64,64,bias=False)
+        self.current=nn.Linear(64,64,bias=False)
+
+    def forward(self,x,h):
+        z,state=self.core(x,h)
+        first=z.new_zeros(len(x),1,64) if h is None else h.transpose(0,1)
+        prior=t.cat((first,z[:,:-1]),1)
+        z=z+self.previous(prior)*self.current(z)
+        for layer in (self.mix,self.again):
+            u,v=layer(z).tanh().chunk(2,-1)
+            z=u*(1+v)
+        return self.read(z).reshape(*x.shape[:-1],2,2),state
