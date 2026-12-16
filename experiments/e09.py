@@ -9,21 +9,23 @@ from copy import deepcopy
 
 
 @t.no_grad()
-def walk(m,seed,learn):
+def walk(m,seed,learn,cls=MotorBasis):
     w=Walk(seed)
     g=t.Generator().manual_seed(seed+770000)
     def sense(rel):
         return m.encode(w.f.sense(rel.expand(2,2),g))
     burst=m.encode(w.f.sense(w.relative().expand(128,2,2),g))
-    m.move=MotorBasis(m.move,burst,fast(62101+(seed-90001)%3))
+    m.move=cls(m.move,burst,fast(62101+(seed-90001)%3))
     rows=[]
     for b in range(10):
         w.switch(b)
         errors=[]
+        actions=[]
         contacts=[]
         for i in range(128):
             x=sense(w.relative())
             a=m.choose(x[:1])[0]
+            actions.append(int(a))
             pred=m.move(x.mean(0),a)
             rel=w.execute(a)
             y=sense(rel)
@@ -33,7 +35,7 @@ def walk(m,seed,learn):
             if w.f.hit(rel):
                 contacts.append(i)
                 w.advance()
-        rows.append(dict(contacts=contacts,errors=errors,width=m.move.span.q.size(1)))
+        rows.append(dict(actions=actions,contacts=contacts,errors=errors,width=m.move.span.q.size(1)))
     return rows
 
 
