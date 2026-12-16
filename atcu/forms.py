@@ -30,6 +30,8 @@ class Forms(Pooled):
         if getattr(self, "exact_growth", False) and len(g)>old.size(1):
             g = t.zeros_like(g)
             g[-1] = 1
+        elif getattr(self, "reuse", False):
+            g = a[1]@z
         if g@z==0:
             self.forms=a
             return
@@ -50,3 +52,7 @@ class Tangent(Forms):
 
 class OrthogonalBirth(Tangent):
     exact_growth = True
+
+
+class Reuse(OrthogonalBirth):
+    reuse = True
