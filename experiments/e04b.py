@@ -61,7 +61,12 @@ def run(seed, moving, rebase=False, test_seed=64300):
             with t.no_grad():
                 transform = prev.T @ net.basis()
                 for bank in net.cell.parameters():
-                    bank.copy_(bank@transform)
+                    if rebase == "local":
+                        # The current action stream is the only activity signal.
+                        used = t.bincount(x[1].flatten(), minlength=len(bank)) > 0
+                        bank.copy_(t.where(used[:, None], bank, bank@transform))
+                    else:
+                        bank.copy_(bank@transform)
     for k in range(1000):
         update(k,0)
     first = features(net,cues)
