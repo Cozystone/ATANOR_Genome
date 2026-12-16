@@ -28,7 +28,7 @@ def common(h, y, rule, state):
     return [old,new,score(state,h,changed)]
 
 
-def replication(seed, reverse, variant="base", offset=0, mixed=False):
+def replication(seed, reverse, variant="base", offset=0, mixed=False, probe=None):
     t.set_num_threads(1)
     t.manual_seed(seed)
     env = (Reverse if reverse else Shared)(seed)
@@ -63,6 +63,8 @@ def replication(seed, reverse, variant="base", offset=0, mixed=False):
         sense = rule.observe(sense,h0[:,i]@basis.T,y[:,i])
     row = dict(seed=seed,reverse=reverse,initial=score(state,h0,y)[:2],
                before=[motion(net,d) for d in tests],during=[])
+    if probe is not None:
+        probe(net, env, rule, row)
     for j in range(1000,2000):
         train(j,1)
         if (j+1)%250 == 0:
@@ -72,6 +74,8 @@ def replication(seed, reverse, variant="base", offset=0, mixed=False):
             e["gap"] = max(abs(x-z) for l,r in zip(e["carry"],e["common"])
                            for a,b in zip(l,r) for x,z in zip(a,b))
             row["during"].append(e)
+            if probe is not None:
+                probe(net, env, rule, row)
     row["after"] = [motion(net,d) for d in tests]
     if mixed:
         # Isolate the effect of one projecting operation on unseen inputs.

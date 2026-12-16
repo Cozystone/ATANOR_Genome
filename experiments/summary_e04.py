@@ -46,3 +46,7 @@ if __name__=="__main__":
         b=assess(root,"e04h_"+label+"_mixed",64801)
         print("both worlds and orders",label,sorted(a&b))
     assess(root,"e04h_base_mixed",64801)
+    for label in ("folded", "base", "learned"):
+        a = assess(root, "e04i_"+label+"_reversible", 64901)
+        b = assess(root, "e04i_"+label+"_mixed", 64901)
+        print("I both worlds and orders", label, sorted(a & b))
