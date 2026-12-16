@@ -31,5 +31,15 @@ class Forms(Pooled):
             self.forms=a
             return
         g = g/(g@z)
+        self.fit(a,z,g,y)
+
+    def fit(self,a,z,g,y):
         error = t.stack((y,t.ones_like(y)))-((a@z)*z).sum(-1)
         self.forms = a+error[:,None,None]*t.outer(g,g)
+
+
+class Tangent(Forms):
+    def fit(self,a,z,g,y):
+        p = t.eye(len(z),dtype=z.dtype,device=z.device)-t.outer(z,g)
+        target = t.stack((y,t.ones_like(y)))
+        self.forms = p.T@a@p + target[:,None,None]*t.outer(g,g)
