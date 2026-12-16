@@ -15,15 +15,30 @@ def belt(net,seed):
 
 
 @t.no_grad()
-def test(net,w,h,last,mode,update):
+def test(net,w,h,last,mode,update,single=False):
     rows=[]
-    for _ in range(128):
+    pairs=[]
+    for _ in range(512 if single else 128):
         w.arrive()
         if mode=='disconnect':
             w.drift=2*w.flash-1
         for j in range(3):
             x=input_row(w.sense(j,mode=='invert'),last)
+            if single and mode in ('live','fixed'):
+                if j==0:
+                    alt=x.clone()
+                    alt[:,:12]-=2*(2*w.hints[:,0:1]-1)*w.mix[3]
+                    _,other=decide(net,alt,h)
+                if j==1:
+                    right=((w.x+1)%4==w.block).long()
+                    alt=x.clone()
+                    alt[:,:12]-=2*(2*right[:,None]-1)*w.mix[4]
+                    reverse,_=decide(net,alt,h)
+                    flip,_=decide(net,x,other)
             last,h=decide(net,x,h)
+            if single and mode in ('live','fixed') and j==1:
+                correct=(last==right)==(~w.visible)
+                pairs.append(t.stack((w.clear,correct&(flip!=last),correct&(reverse!=last)),1))
             if j==1 and mode=='bypass':
                 last=((w.x+1)%4==w.snack).long()
             if j==1 and mode=='disconnect':
@@ -40,10 +55,13 @@ def test(net,w,h,last,mode,update):
     for key,mask in [('need',(v==0)&(c==1)),('known',(v==1)&(c==1)),('loose',(v==0)&(c==0))]:
         r[key]=dict(n=int(mask.sum()),hit=hit[mask].mean().item(),meal=e[mask].mean().item(),
                     positions=t.bincount(pos[mask].long(),minlength=4).tolist())
+    if pairs:
+        mask,flip,rev=t.cat(pairs).T
+        r.update(hint=flip[mask].float().mean().item(),bearing=rev[mask].float().mean().item())
     return r
 
 
-def run(seed):
+def run(seed,single=False):
     slow=None
 
     def track(net,step):
@@ -68,11 +86,16 @@ def run(seed):
             last=env.bits()
             learner(x,last,env.act(j%3,last))
         state[1:]=learner.h,last
+    if single:
+        w.n=1
+        w.x,w.last,w.store=w.x[:1],w.last[:1],w.store[:1]
+        learner.h=learner.h[:,:1].contiguous()
+        last=last[:1]
     for mode in ('live','fixed','bypass','invert','disconnect'):
         f,s,o=deepcopy((fast,slow,opt))
         u=Update(f,s,o,learner.h)
         u.step=learner.step
-        r[mode]=test(s,deepcopy(w),learner.h,last,mode,None if mode=='fixed' else u)
+        r[mode]=test(s,deepcopy(w),learner.h,last,mode,None if mode=='fixed' else u,single)
         if mode=='live':
             r['after']=belt(s,seed)
     n=r['live']
@@ -81,12 +104,15 @@ def run(seed):
                     meal=n['need']['meal']>=.85,benefit=all(n['need']['meal']-r[m]['need']['meal']>=.2
                     for m in ('bypass','invert')),whole=n['whole']>=.79 and n['whole']>r['bypass']['whole'],
                     old=old>=max(.79,r['before']['normal']['whole']-.02))
+    tag='e10b' if single else 'e10'
+    if single:
+        r['gates'].update(pair=min(n['hint'],n['bearing'])>=.8,strict=all(r['after']['gates'].values()))
     Path('runs').mkdir(exist_ok=True)
-    Path(f'runs/e10_{seed}.json').write_text(json.dumps(r,allow_nan=False)+'\n')
+    Path(f'runs/{tag}_{seed}.json').write_text(json.dumps(r,allow_nan=False)+'\n')
     print(seed,r['gates'],n,flush=True)
 
 
 if __name__=='__main__':
     import sys
     for seed in sys.argv[1:]:
-        run(int(seed))
+        run(int(seed),int(seed)>=10101)
