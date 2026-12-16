@@ -27,6 +27,9 @@ class Forms(Pooled):
         a = move.T@self.forms@move
         z = self.q.T@pair.mean(0)
         g = self.q.T@self.w
+        if getattr(self, "exact_growth", False) and len(g)>old.size(1):
+            g = t.zeros_like(g)
+            g[-1] = 1
         if g@z==0:
             self.forms=a
             return
@@ -43,3 +46,7 @@ class Tangent(Forms):
         p = t.eye(len(z),dtype=z.dtype,device=z.device)-t.outer(z,g)
         target = t.stack((y,t.ones_like(y)))
         self.forms = p.T@a@p + target[:,None,None]*t.outer(g,g)
+
+
+class OrthogonalBirth(Tangent):
+    exact_growth = True
