@@ -28,11 +28,19 @@ def common(h, y, rule, state):
     return [old,new,score(state,h,changed)]
 
 
-def replication(seed, reverse, variant="base", offset=0):
+def replication(seed, reverse, variant="base", offset=0, mixed=False):
     t.set_num_threads(1)
     t.manual_seed(seed)
     env = (Reverse if reverse else Shared)(seed)
+    if mixed:
+        from .mixed import Mixed, MixedReverse
+        env = (MixedReverse if reverse else Mixed)(seed)
     net = Tied()
+    if variant == "learned":
+        from atcu.attenuation import Attenuated
+        cell = Attenuated(4,8).double()
+        cell.load_state_dict(net.cell.state_dict(),strict=False)
+        net.cell=cell
     if variant == "isometry":
         net.cell.w.requires_grad_(False).zero_()
     opt = t.optim.Adam(net.parameters())
@@ -65,6 +73,17 @@ def replication(seed, reverse, variant="base", offset=0):
                            for a,b in zip(l,r) for x,z in zip(a,b))
             row["during"].append(e)
     row["after"] = [motion(net,d) for d in tests]
+    if mixed:
+        # Isolate the effect of one projecting operation on unseen inputs.
+        with t.no_grad():
+            x=t.nn.functional.normalize(t.randn(2048,8,dtype=t.double,
+                generator=t.Generator().manual_seed(seed+5000)),dim=-1)
+            a=t.ones(1,len(x),dtype=t.long)
+            z=x@env.ops[1]
+            pred=net.decoder(net(x,a))
+            row["projection_error"]=float((pred-z).square().sum()/(x-z).square().sum())
+    if variant=="learned":
+        row["attenuation"]=net.cell.amount.detach().clamp(0,1).tolist()
     return row
 
 
