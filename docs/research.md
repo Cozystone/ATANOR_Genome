@@ -35,3 +35,7 @@
 2. **관측 교정**. 가림 후 다시 보이는 감각을 넣고 과거를 무시하는 모델, 명령만 따르는 모델과 비교한다. 같은 명령에 다른 외력을 가하고, 다른 경로로 같은 결과에 도착하게 한다. 실제로 보지 못하는 원인을 맞히도록 요구하지 않는다.
 3. **행동 전이**. 같은 개체가 예측한 차이를 행동에 실제로 사용하는지 물리 시뮬레이션과 디지털 환경 양쪽에서 검증한다. 시각 단서와 자기 움직임 이력을 각각 바꾸고 실제 결과를 잰다. 별도 판독기의 높은 점수만으로는 통과시키지 않는다.
 4. **효율**. 개체 하나의 지연, 최고 메모리, 실제 경험 수와 에너지를 별도 기록한다. 더 많은 계산으로만 생긴 이득은 분리한다. 모든 능력에 개별 해법을 붙이지 않는다.
+
+## Online adaptation
+
+[Learning synaptic plasticity](https://proceedings.mlr.press/v80/miconi18a.html) and [fast weight programming](https://proceedings.mlr.press/v139/schlag21a.html) are established research directions. [Liquid time-constant networks](https://aaai.org/papers/07657-liquid-time-constant-networks/) describe continuous-time state dynamics. A varying time constant alone does not establish a persistent change to a weight. [E02](../results/e02) explicitly tests mutable inference-time weights in a separate readout, with no claim of new biological mechanisms.

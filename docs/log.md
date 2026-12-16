@@ -10,3 +10,7 @@
 ## Adding an experiment
 
 Give each experiment a new ID. Before training commit the world sanity check, learner inputs, train/test split, comparison budgets, seeds, stopping rules and what falsifies the hypothesis. After training retain every seed, including failures, with device, versions and commands. Record any change as a new experiment. Keep personal files, credentials and unrelated project history out of this repository.
+
+### E02 · Astra
+
+Registered the isolated online update test in ca14019 before training. Ran two deterministic references and six learned models. No variant met all criteria. The added direction reduced interference on average but compromised revision. See [E02](../results/e02). The tests verify that fast coefficients change with slow parameters frozen. This is separate from ATCU state adaptation.

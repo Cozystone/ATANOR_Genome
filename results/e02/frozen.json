@@ -1,0 +1,73 @@
+[
+  {
+    "seed": null,
+    "report": {
+      "0.6": {
+        "learn_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "learn_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        }
+      },
+      "0.8": {
+        "learn_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "learn_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        }
+      },
+      "0.95": {
+        "learn_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "learn_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_A": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        },
+        "revise_B": {
+          "mse": 1.0,
+          "correct": 0.0,
+          "conflict": 0.0
+        }
+      }
+    }
+  }
+]
