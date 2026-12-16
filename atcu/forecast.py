@@ -35,3 +35,20 @@ class Deep(Modulated):
             u,v=layer(z).tanh().chunk(2,-1)
             z=u*(1+v)
         return self.read(z).reshape(*x.shape[:-1],2,2),h
+
+
+class Centered(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.common=nn.Linear(64,2)
+        self.difference=nn.Linear(64,4)
+
+    def forward(self,x):
+        a=self.difference(x).unflatten(-1,(2,2))
+        return (self.common(x).unsqueeze(-2)+a-a.mean(-2,keepdim=True)).flatten(-2)
+
+
+class Contrast(Deep):
+    def __init__(self):
+        super().__init__()
+        self.read=Centered()
