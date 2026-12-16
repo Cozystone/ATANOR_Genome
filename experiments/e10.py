@@ -92,7 +92,7 @@ class Accumulate(Update):
             self.count=0
 
 
-def run(seed,single=False,accumulate=False):
+def run(seed,single=False,accumulate=False,export=False):
     slow=None
 
     def track(net,step):
@@ -122,6 +122,8 @@ def run(seed,single=False,accumulate=False):
         w.x,w.last,w.store=w.x[:1],w.last[:1],w.store[:1]
         learner.h=learner.h[:,:1].contiguous()
         last=last[:1]
+    if export:
+        return fast,slow,opt,w,learner.h,last
     for mode in ('live','fixed','bypass','invert','disconnect'):
         f,s,o=deepcopy((fast,slow,opt))
         u=(Accumulate if accumulate else Update)(f,s,o,learner.h)
