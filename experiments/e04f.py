@@ -1,0 +1,88 @@
+"""E04-F independent seeds. Compare a common sensory frame to weight transport."""
+import json
+from pathlib import Path
+import torch as t
+from .shared import Shared
+from .e04 import features, fast, score, motion, step
+from .e04b import Tied, evaluate
+from .check_e04 import check
+
+
+class Reverse(Shared):
+    def batch(self,key,group,steps,n=128):
+        return super().batch(key,1-group,steps,n)
+
+    def cues(self,key,n=512):
+        return tuple(t.roll(v,2,dims=1) for v in super().cues(key,n))
+
+
+@t.no_grad()
+def common(h, y, rule, state):
+    old = score(state,h,y)[:2]
+    for i in (2,3):
+        state = rule.observe(state,h[:,i],y[:,i])
+    new = score(state,h,y)
+    changed = y.clone()
+    changed[:,0].neg_()
+    state = rule.observe(state,h[:,0],changed[:,0])
+    return [old,new,score(state,h,changed)]
+
+
+def replication(seed, reverse):
+    t.set_num_threads(1)
+    t.manual_seed(seed)
+    env = (Reverse if reverse else Shared)(seed)
+    net = Tied()
+    opt = t.optim.Adam(net.parameters())
+    rule = fast(62101+(seed-64701)%3)
+    cues = env.cues(seed+1000)
+    tests = [env.batch(seed+2000+i,i,5,2048) for i in (0,1)]
+    def train(j,group):
+        batch = env.batch(seed*10000+j,group,j%5+1)
+        assert batch[1].unique().numel()==4
+        step(net,opt,batch)
+    for j in range(1000):
+        train(j,0)
+    h0 = features(net,cues)
+    basis = net.basis().detach()
+    y = cues[2]
+    state = rule.blank(h0[:,0])
+    sense = rule.blank(h0[:,0])
+    for i in (0,1):
+        state = rule.observe(state,h0[:,i],y[:,i])
+        sense = rule.observe(sense,h0[:,i]@basis.T,y[:,i])
+    row = dict(seed=seed,reverse=reverse,initial=score(state,h0,y)[:2],
+               before=[motion(net,d) for d in tests],during=[])
+    for j in range(1000,2000):
+        train(j,1)
+        if (j+1)%250 == 0:
+            e = evaluate(net,cues,rule,state,h0,basis)
+            h = features(net,cues)@net.basis().detach().T
+            e["common"] = common(h,y,rule,sense)
+            e["gap"] = max(abs(x-z) for l,r in zip(e["carry"],e["common"])
+                           for a,b in zip(l,r) for x,z in zip(a,b))
+            row["during"].append(e)
+    row["after"] = [motion(net,d) for d in tests]
+    return row
+
+
+if __name__ == "__main__":
+    import sys
+    t.set_num_threads(1)
+    if len(sys.argv)==1:
+        for seed in range(64701,64707):
+            for cls in (Shared,Reverse):
+                env = cls(seed)
+                *_,y,z = env.cues(seed+1000)
+                assert (t.linalg.matrix_rank(z)==4).all()
+                x,_,target=env.batch(seed+2000,0,5,2048)
+                print(seed,cls.__name__,float((t.cosine_similarity(x,target)>.8660254).double().mean()))
+    else:
+        seed=int(sys.argv[1])
+        rows=[]
+        for reverse in (False,True):
+            row=replication(seed,reverse)
+            print(seed,reverse,check(row,"common"),max(v["gap"] for v in row["during"]),flush=True)
+            rows.append(row)
+        Path("runs").mkdir(exist_ok=True)
+        Path(f"runs/e04f_{seed}.json").write_text(json.dumps(rows,allow_nan=False)+"\n")
