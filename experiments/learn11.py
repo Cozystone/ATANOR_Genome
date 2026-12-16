@@ -33,11 +33,16 @@ def load(seed):
 
 def fit(seed,base,cls=Correction,tag='b'):
     w=Tide(seed,64,400000)
+    if getattr(cls,'mixed',False):
+        w=Tide(seed,32,400000)
+        b=Conflict(seed,32,500000)
     net=cls()
     avg=deepcopy(net)
     opt=t.optim.Adam(net.parameters())
     h=k=None
     a=w.bits()
+    if getattr(cls,'mixed',False):
+        a=t.cat((a,b.bits()))
     rev=w.bits().bool()
     for step in range(1,1001):
         xs,acts,ys=[],[],[]
@@ -46,6 +51,14 @@ def fit(seed,base,cls=Correction,tag='b'):
                 w.arrive()
                 rev=rev^(t.rand(w.n,generator=w.g)<1/64)
                 w.reverse=rev
+            if getattr(cls,'mixed',False):
+                if j%3==0:
+                    b.arrive()
+                xs.append(input_row(t.cat((w.sense(j%3),b.sense(j%3))),a))
+                a=t.cat((w.bits(),b.bits()))
+                acts.append(a)
+                ys.append(t.cat((w.act(j%3,a[:32]),b.act(j%3,a[32:]))))
+                continue
             xs.append(input_row(w.sense(j%3),a))
             a=w.bits()
             acts.append(a)
