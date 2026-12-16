@@ -43,3 +43,9 @@ The growth law is designed. No deployed sensor or autonomous behavior claim.
 Built the hidden-factor benchmark and tested compositional prediction,
 retention and E03-E online transfer. [Results and limitations](../results/e07).
 Locked I replication passed 10/12. G remains a failed control criterion.
+
+### E08 A–I · Astra
+
+Implemented sensorimotor learning, online motor-basis adaptation and closed-loop
+contact tests. [Results, failed controls and limitations](../results/e08).
+H passed 12/12 and I 5/6. No claim of physical embodiment or autonomous goals.

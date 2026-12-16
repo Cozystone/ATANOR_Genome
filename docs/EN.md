@@ -53,3 +53,7 @@ The calibrated dual filter bank is an implicit associative memory.
 [E07](../results/e07) tests held-out conjunctions and reuse of learned
 sensory factors. The independent replication passed 10/12 jointly and
 12/12 for the new online readout during ongoing growth.
+
+[E08](../results/e08) tests learned action effects in a synthetic periodic
+world. Self-selected calibration passed 12/12 seeds, followed by 5/6 in
+an independent nine-switch stress. The goal and choice objective are designed.

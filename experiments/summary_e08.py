@@ -56,3 +56,16 @@ if __name__=="__main__":
     for i,letter in enumerate(("","b","c","d","e","f","g","h")):
         audit(root,"e08"+letter,80001+100*i,12 if i==7 else 6)
     audit(root,"e08b_base",80101,6)
+    from .e08i import gates_i,passed
+    stress=[json.loads((root/f"e08i_{s}.json").read_text()) for s in range(80801,80807)]
+    for seed,r in enumerate(stress,80801):
+        assert seed==r["seed"] and gates_i(r)==r["passed"]
+        verify(r["home"])
+        assert len(r["blocks"])==len({tuple(v["order"]) for v in r["blocks"]})==9
+        for b in r["blocks"]:
+            assert sorted(b["order"])==list(range(4)) and sum(b["counts"])==128
+            assert all(i!=j for i,j in enumerate(b["order"]))
+    blocks=[b for r in stress for b in r["blocks"]]
+    print("I",sum(r["passed"] for r in stress),"/ 6",sum(passed(b) for b in blocks),"/54")
+    print("I stale, adapted, opposite",*[mean(b[k] if k!="dark" else b[k]["success"] for b in blocks)
+                                      for k in ("stale","dark","opposite")])

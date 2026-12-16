@@ -10,11 +10,15 @@ from experiments.e08 import rollout
 class CheckedField(Field):
     def step(self,p,a):
         v=super().step(p,a)
+        if not self.history:
+            self.start=p.clone()
+        self.history.append(v.clone())
         self.touched |= self.held(v)
         return v
 
     def sense(self,p,g):
         assert not self.held(p).any()
+        self.rendered.append(p.clone())
         return super().sense(p,g)
 
 
@@ -22,7 +26,13 @@ class FieldTest(unittest.TestCase):
     def test_training_excludes_hidden_cells(self):
         f=CheckedField(81700)
         f.touched=t.zeros(512,dtype=t.bool)
+        f.history=[]
+        f.rendered=[]
         f.sample()
+        kept=(~f.touched).nonzero().flatten()[:128]
+        self.assertTrue(t.equal(f.start[kept],f.rendered[0]))
+        self.assertTrue(t.equal(f.history[0][kept],f.rendered[1]))
+        self.assertFalse(f.held(t.stack(f.history)[:,kept]).any())
         self.assertTrue(f.touched.any())
 
     def test_safe_calibration_and_ceiling(self):
