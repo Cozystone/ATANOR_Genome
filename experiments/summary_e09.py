@@ -17,7 +17,7 @@ def audit(root,tag,start,n=6):
         print(tag,sum(passed(r) for r in rows),"/",n,
               [round(mean(col),4) for col in zip(*(metrics(r) for r in rows))])
     else:
-        evaluate=strict if tag=="e09l" else gates
+        evaluate=strict if "snack" in rows[0] else gates
         for r in rows:
             assert r["gates"]==evaluate(r)
             for cond in ("normal","swap"):
@@ -40,3 +40,11 @@ if __name__=="__main__":
             if tag!="e09i":
                 audit(root,tag+world+"_fast",start)
     audit(root,"e09l",91201)
+
+    for tag,start in (("e09m",91301),("e09m_fast",91301),("e09n",91401),("e09n_fixed",91401)):
+        audit(root,tag,start)
+        rows=[json.loads((root/f"{tag}_{s}.json").read_text()) for s in range(start,start+6)]
+        print("paired, hidden meal, swapped meal, forced snack meal, forced whole",
+              *[round(mean(r[mode]["hidden"][k] if k=="meal" else r[mode][k] for r in rows),4)
+                for mode,k in (("normal","paired"),("normal","meal"),("swap","meal"),
+                               ("snack","meal"),("snack","whole"))])

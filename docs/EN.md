@@ -57,3 +57,8 @@ sensory factors. The independent replication passed 10/12 jointly and
 [E08](../results/e08) tests learned action effects in a synthetic periodic
 world. Self-selected calibration passed 12/12 seeds, followed by 5/6 in
 an independent nine-switch stress. The goal and choice objective are designed.
+
+## E09 · Astra
+[Results and reproduction](../results/e09). Continuous motor adaptation
+replicated 6/6. A separate costly evidence task passed 5/6 during online
+updates and 5/6 frozen. No advantage of ongoing updates established.

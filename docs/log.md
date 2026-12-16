@@ -49,3 +49,8 @@ Locked I replication passed 10/12. G remains a failed control criterion.
 Implemented sensorimotor learning, online motor-basis adaptation and closed-loop
 contact tests. [Results, failed controls and limitations](../results/e08).
 H passed 12/12 and I 5/6. No claim of physical embodiment or autonomous goals.
+
+## E09 · Astra 개발 및 검증
+[등록 및 결과](../results/e09). 이동 적응 D 재현 6/6. 별도 단서 선택 N은
+계속 학습과 동결 모두 5/6. 91404는 불필요한 확인과 과거 단서 개입 기준 미달.
+같은 공간에서 이동하며 확인 기회를 스스로 만드는 능력은 미검증.
