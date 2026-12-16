@@ -9,7 +9,7 @@ def input_row(x,previous):
     return t.cat((x,t.nn.functional.one_hot(previous,2).float()),1)
 
 
-def train(seed,cls=Forecast,average=None):
+def train(seed,cls=Forecast,average=None,continuation=False):
     t.set_num_threads(1)
     t.manual_seed(seed)
     net=cls()
@@ -41,7 +41,7 @@ def train(seed,cls=Forecast,average=None):
         opt.step()
         if average is not None:
             average(net,step)
-    return net
+    return (net,w,h,last) if continuation else net
 
 
 @t.no_grad()
