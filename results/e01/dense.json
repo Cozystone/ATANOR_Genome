@@ -1,0 +1,73 @@
+{
+  "python": "3.13.12",
+  "torch": "2.11.0+cu128",
+  "device": "cpu",
+  "rows": [
+    {
+      "kind": "dense",
+      "seed": 61101,
+      "parameters": 1664,
+      "rotate_0": {
+        "accuracy": 0.9501953125,
+        "mse": 0.028994465246796608
+      },
+      "rotate_1": {
+        "accuracy": 1.0,
+        "mse": 0.02322261594235897
+      },
+      "mixed_1": {
+        "accuracy": 0.97607421875,
+        "mse": 0.004666537512093782
+      },
+      "repeat_1": {
+        "accuracy": 1.0,
+        "mse": 58475584.0
+      },
+      "pass": false
+    },
+    {
+      "kind": "dense",
+      "seed": 61102,
+      "parameters": 1664,
+      "rotate_0": {
+        "accuracy": 0.9638671875,
+        "mse": 0.023288428783416748
+      },
+      "rotate_1": {
+        "accuracy": 0.99755859375,
+        "mse": 0.02205291949212551
+      },
+      "mixed_1": {
+        "accuracy": 0.9580078125,
+        "mse": 0.00829212088137865
+      },
+      "repeat_1": {
+        "accuracy": 0.998046875,
+        "mse": 1641024.0
+      },
+      "pass": false
+    },
+    {
+      "kind": "dense",
+      "seed": 61103,
+      "parameters": 1664,
+      "rotate_0": {
+        "accuracy": 0.98876953125,
+        "mse": 0.015311799012124538
+      },
+      "rotate_1": {
+        "accuracy": 0.99853515625,
+        "mse": 0.020740197971463203
+      },
+      "mixed_1": {
+        "accuracy": 0.97216796875,
+        "mse": 0.0047682118602097034
+      },
+      "repeat_1": {
+        "accuracy": 1.0,
+        "mse": 23710438.0
+      },
+      "pass": false
+    }
+  ]
+}
