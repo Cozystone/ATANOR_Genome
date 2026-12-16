@@ -21,3 +21,15 @@ class Anchored(Predictor):
     def forward(self,x):
         layer,act,out=self.head
         return out(act(layer(self.project(x)))-act(layer.bias))
+
+
+class Modulated(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.project=nn.Linear(128,16,bias=False)
+        self.mix=nn.Linear(16,128,bias=False)
+        self.out=nn.Linear(64,8,bias=False)
+
+    def forward(self,x):
+        u,v=self.mix(self.project(x)).tanh().chunk(2,-1)
+        return self.out(u*(1+v))
