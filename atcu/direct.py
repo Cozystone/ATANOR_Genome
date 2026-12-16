@@ -50,3 +50,8 @@ class Propagated(Direct):
     def variance_factor(self,x):
         b=self.bank@x
         return 1+float(b@b)
+
+class Mixture(Direct):
+    def variance_factor(self,x):
+        h=self.activation(x)
+        return 1+float(h@h)
