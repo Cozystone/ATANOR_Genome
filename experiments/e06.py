@@ -15,7 +15,7 @@ def run(seed, noise, arm, cls=Develop, source=stream):
     model=cls(rule,128)
     if arm=="span":
         rule=Span(rule)
-    state=rule.blank(model.w[None]) if arm!="develop" else None
+    state=rule.blank(t.zeros(1,128,dtype=t.double)) if arm!="develop" else None
     times=[]
     reads=[]
     for i,(pair,v,probe) in enumerate(source(seed,noise)):
