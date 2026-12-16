@@ -3,7 +3,7 @@ from .e08d import (Path,deepcopy,t,train,EventAgent,evaluate,rollout,remap,fast,
 
 
 @t.no_grad()
-def act(m,f,offset,random,control=None):
+def act(m,f,offset,random,control=None,curve=None):
     g=t.Generator().manual_seed(f.seed+400000+offset)
     p=f.starts(False)
     p=p[~f.held(f.step(p[:,None],t.arange(4))).any(1)]
@@ -18,13 +18,15 @@ def act(m,f,offset,random,control=None):
         y=m.encode(f.sense(q.expand(2,-1),g))
         m.move.observe(x,commands[j],y)
         outcomes.append(y)
+        if curve is not None and j+1 in (4,16,32):
+            curve[str(j+1)]=rollout(m,f,True,True)["success"]
     if control is not None:
         for x,a,y in zip(before,commands,t.stack(outcomes).roll(1,0)):
             control.move.observe(x,a,y)
     return commands.bincount(minlength=4).tolist()
 
 
-def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent,warm=False):
+def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent,warm=False,trace=False):
     m,f=train(seed,agent)
     m.requires_grad_(False)
     home=evaluate(m,f)
@@ -42,7 +44,8 @@ def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent,warm=False):
         remap(f)
         stale=rollout(model,f,True,True)["success"]
         other=deepcopy(model)
-        counts=act(model,f,0,random,other)
+        curve={} if trace else None
+        counts=act(model,f,0,random,other,curve)
         shuffled=rollout(other,f,True,True)["success"]
         changed=evaluate(model,f)
         width=model.move.span.q.size(1)
@@ -54,6 +57,8 @@ def run(seed,cls=PlasticMove,tag="e08e",agent=EventAgent,warm=False):
                widths=[width,model.move.span.q.size(1)])
         if warm:
             r.update(cold=cold,warm_counts=warm_counts)
+        if trace:
+            r["curve"]=curve
         r["gates"]=gates(r)
         data.append(r)
     print(seed,[(all(r["gates"].values()),round(r["changed"]["dark"]["success"],2),
