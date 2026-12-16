@@ -11,3 +11,13 @@ class Predictor(nn.Module):
 
     def forward(self,x):
         return self.head(self.project(x))
+
+
+class Anchored(Predictor):
+    def __init__(self):
+        super().__init__()
+        self.head[2].register_parameter("bias",None)
+
+    def forward(self,x):
+        layer,act,out=self.head
+        return out(act(layer(self.project(x)))-act(layer.bias))
