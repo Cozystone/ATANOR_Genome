@@ -66,3 +66,7 @@ updates and 5/6 frozen. No advantage of ongoing updates established.
 ## E10 · Astra
 [Contact and retention](../results/e10). A 6/6 parallel, B 0/6 alone,
 C 6/6 alone with gradient accumulation. Fixed control matched needed meals.
+
+## E11 · Astra
+[Hidden reversal](../results/e11) passed 5/6 on fresh seeds after 4/6
+in development. Adaptation is recurrent with fixed evaluation weights.

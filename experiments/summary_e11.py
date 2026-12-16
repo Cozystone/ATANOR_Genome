@@ -18,4 +18,10 @@ def report(root,tag,start=11001):
 
 if __name__=='__main__':
     for tag in sys.argv[2:]:
-        report(Path(sys.argv[1]),tag)
+        root=Path(sys.argv[1])
+        start=11101 if tag=='replication' else 11001
+        report(root,'f' if start==11101 else tag,start)
+        if tag in ('f','replication'):
+            rows=[json.loads((root/f'e11probe_{i}.json').read_text()) for i in range(start,start+6)]
+            for key,fields in [('paired',['paired','delayed']),('shifted',['reverse','returned'])]:
+                print(key,[(k,round(mean(r[key][k] for r in rows),4)) for k in fields])

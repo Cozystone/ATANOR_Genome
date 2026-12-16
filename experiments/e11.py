@@ -51,13 +51,14 @@ def old(s,c,seed,mode):
 
 
 @t.no_grad()
-def play(seed,c,mode):
+def play(seed,c,mode,lengths=(83,157,107,113,139)):
     f,s,o,w,h,a=load(seed)
     u=Accumulate(f,s,o,h)
     u.step=4000
     k=t.zeros(1,1,32)
     rows=[]
-    for i,rev in enumerate(plan(1)):
+    schedule=t.cat([t.full((length,1),bool(i%2)) for i,length in enumerate(lengths)])
+    for i,rev in enumerate(schedule):
         w.arrive()
         w.reverse=rev if mode!='steady' else False
         if mode=='reset':
@@ -72,11 +73,11 @@ def play(seed,c,mode):
         rows.append(t.stack((w.visible,w.clear,w.hit,w.food==w.x,whole(w.store)),1))
     v,l,d,e,b=t.cat(rows).T
     m=(v==0)&(l==1)
-    rev=plan(1).flatten()
+    rev=schedule.flatten()
     r=dict(whole=b.mean().item(),hit=d[m].mean().item(),need=e[m].mean().item(),
            skip=max(d[(v==1)&(l==1)].mean().item(),d[(v==0)&(l==0)].mean().item()),
-           reverse=e[m&rev].mean().item(),returned=e[m&~rev&(t.arange(len(m))>=83)].mean().item())
-    r['blocks']=[''.join(str(int(x)) for x in e[i:j][m[i:j]]) for i,j in zip([0,83,240,347,460],[83,240,347,460,599])]
+           reverse=e[m&rev].mean().item(),returned=e[m&~rev&(t.arange(len(m))>=lengths[0])].mean().item())
+    r['blocks']=[''.join(str(int(x)) for x in ev[mask]) for ev,mask in zip(e.split(lengths),m.split(lengths))]
     if mode=='live':
         check={q:old(s,c,seed,q) for q in ('normal','swap','snack')}
         check['floor']=.79
