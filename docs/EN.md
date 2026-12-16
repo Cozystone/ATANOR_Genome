@@ -49,3 +49,7 @@ All six paired seeds passed. At full rank the active-span update costs more.
 [E06](../results/e06) tests growth under paired noise, imbalance and
 one-shot revisions. O and its locked replication P passed 6/6 seeds each.
 The calibrated dual filter bank is an implicit associative memory.
+
+[E07](../results/e07) tests held-out conjunctions and reuse of learned
+sensory factors. The independent replication passed 10/12 jointly and
+12/12 for the new online readout during ongoing growth.

@@ -37,3 +37,9 @@ write time from 134.4 ms to .329 ms. Full rank lost the advantage.
 Developed and ran noisy growth tests through the locked E06-P replication.
 [Evidence, failures, timings, reproduction and limits](../results/e06).
 The growth law is designed. No deployed sensor or autonomous behavior claim.
+
+### E07 A–I · Astra
+
+Built the hidden-factor benchmark and tested compositional prediction,
+retention and E03-E online transfer. [Results and limitations](../results/e07).
+Locked I replication passed 10/12. G remains a failed control criterion.
