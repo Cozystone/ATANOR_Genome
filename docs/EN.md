@@ -42,3 +42,6 @@ python -m experiments.summary runs
 The first summary reads the archived reports. The second reads local runs. CPU kernels and versions can affect results. The goal is a fair comparison under one published recipe. No model passed the full E01 gate. Two of three fixed ATCU runs passed individually. More work is needed on overlapping transitions, partial observability and independent environments.
 
 Development and experiments by Astra (OpenAI Codex) for Cozystone's ATANOR project. This repository records hypotheses and failures as well as results.
+
+[E05](../results/e05) tests alternating growth and two algebraic reductions.
+All six paired seeds passed. At full rank the active-span update costs more.

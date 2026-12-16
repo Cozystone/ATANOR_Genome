@@ -25,3 +25,9 @@ Integrated ATCU and E03-E. Direct sensory control J exposed a shortcut.
 K added same-start collisions and transfer across different paths. Six paired
 seeds passed. The I comparison does not establish superiority over base ATCU.
 [Data, protocols and limits](../results/e04).
+
+### E05 · Astra
+
+[Alternating development, active-span updates and deployment](../results/e05).
+All six paired seeds passed. Rank eight at width 1024 reduced median CPU
+write time from 134.4 ms to .329 ms. Full rank lost the advantage.
