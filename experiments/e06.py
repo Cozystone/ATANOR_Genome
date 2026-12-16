@@ -28,7 +28,7 @@ def run(seed, noise, arm, cls=Develop, source=stream):
         if probe:
             q,y,_,cycle=probe
             w=model.w if state is None else state[0][0]
-            pred=q@w
+            pred=model.predict(q) if state is None and hasattr(model,"predict") else q@w
             rank=model.q.size(1) if state is None else state[1].size(-1)
             reads.append(dict(step=i+1,n=len(y),cycle=cycle,rank=rank,
                 mse=(pred-y[:,None]).square().mean(1).tolist(),

@@ -1,0 +1,35 @@
+"""Distributed quadratic readout with an independently fitted normalizer."""
+import torch as t
+from .pooled import Pooled
+
+
+class Forms(Pooled):
+    def __init__(self,rule,width):
+        super().__init__(rule,width)
+        self.forms = self.w.new_zeros(2,0,0)
+
+    def tensors(self):
+        return super().tensors()+(self.forms,)
+
+    def predict(self,x):
+        z = x@self.q
+        num,den = [((z@a)*z).sum(-1) for a in self.forms]
+        return num/den.clamp_min(t.finfo(z.dtype).eps)
+
+    def observe(self,pair,y):
+        old = self.q
+        # Extract the E03-E update direction with zero initial weights.
+        self.w.zero_()
+        super().observe(pair,t.ones_like(y))
+        if not self.q.size(1):
+            return
+        move = old.T@self.q
+        a = move.T@self.forms@move
+        z = self.q.T@pair.mean(0)
+        g = self.q.T@self.w
+        if g@z==0:
+            self.forms=a
+            return
+        g = g/(g@z)
+        error = t.stack((y,t.ones_like(y)))-((a@z)*z).sum(-1)
+        self.forms = a+error[:,None,None]*t.outer(g,g)

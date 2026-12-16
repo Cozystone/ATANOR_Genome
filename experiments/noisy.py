@@ -3,9 +3,11 @@ import torch as t
 from .stream import world
 
 
-def stream(seed, noise, width=128):
+def stream(seed, noise, width=128, continuous=False):
     x,y = world(seed,1,12,.8,width)
     x,y = x[0],y[0]
+    if continuous:
+        y = y*(.25+.75*t.rand(12,generator=t.Generator().manual_seed(seed+30000),dtype=x.dtype))
     rng = t.Generator().manual_seed(seed+10000)
     test = t.Generator().manual_seed(seed+20000)
     for n in (4,8,12):
@@ -22,6 +24,10 @@ def stream(seed, noise, width=128):
                     query = x[:n,None]+noise*t.randn(n,256,width,generator=test,dtype=x.dtype)
                     probe = (query,y[:n].clone(),x[:n],cycle)
                 yield pair,y[i].clone(),probe
+
+
+def varied(seed,noise):
+    yield from stream(seed,noise,continuous=True)
 
 
 if __name__=="__main__":
