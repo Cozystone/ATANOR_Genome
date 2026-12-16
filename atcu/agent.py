@@ -30,3 +30,24 @@ class Agent(nn.Module):
 
     def choose(self,h):
         return self.body(self.candidates(h)).sum(-1).argmax(-1)
+
+
+class EventAgent(Agent):
+    def __init__(self):
+        super().__init__()
+        self.event=nn.Linear(64,1)
+
+    def body(self,h):
+        z=self.features(h)
+        near,far=self.out(z).unbind(-1)
+        return t.stack((near*self.event(z).squeeze(-1).sigmoid(),far),-1)
+
+    def objective(self,x,a,z,y,v):
+        h=self.move(self.encode(x),a)
+        u=self.features(h)
+        signed,far=self.out(u).unbind(-1)
+        changed=(y!=0).float()
+        likelihood=nn.functional.binary_cross_entropy_with_logits(self.event(u).flatten(),changed)
+        magnitude=((signed-y).square()*changed).mean()
+        return (likelihood+magnitude+(far-v).square().mean()+
+                (self.decode(h)-z).square().mean()+(h-self.encode(z).detach()).square().mean())

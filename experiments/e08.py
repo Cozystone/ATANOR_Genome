@@ -55,11 +55,14 @@ def train(seed,cls=Agent,align=False):
     opt=t.optim.Adam(m.parameters())
     for j in range(2000):
         x,a,z,y,v=f.sample()
-        image,body=m(x,a)
-        loss=(image-z).square().mean()+(body-t.stack((y,v),1)).square().sum(1).mean()
-        if align:
-            predicted=m.move(m.encode(x),a)
-            loss=loss+(predicted-m.encode(z).detach()).square().mean()
+        if hasattr(m,"objective"):
+            loss=m.objective(x,a,z,y,v)
+        else:
+            image,body=m(x,a)
+            loss=(image-z).square().mean()+(body-t.stack((y,v),1)).square().sum(1).mean()
+            if align:
+                predicted=m.move(m.encode(x),a)
+                loss=loss+(predicted-m.encode(z).detach()).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
