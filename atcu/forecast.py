@@ -11,3 +11,14 @@ class Forecast(nn.Module):
     def forward(self,x,h):
         z,h=self.core(x,h)
         return self.read(z).reshape(*x.shape[:-1],2,2),h
+
+
+class Modulated(Forecast):
+    def __init__(self):
+        super().__init__()
+        self.mix=nn.Linear(64,128)
+
+    def forward(self,x,h):
+        z,h=self.core(x,h)
+        u,v=self.mix(z).tanh().chunk(2,-1)
+        return self.read(u*(1+v)).reshape(*x.shape[:-1],2,2),h

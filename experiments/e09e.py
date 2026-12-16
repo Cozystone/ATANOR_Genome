@@ -9,10 +9,10 @@ def input_row(x,previous):
     return t.cat((x,t.nn.functional.one_hot(previous,2).float()),1)
 
 
-def train(seed):
+def train(seed,cls=Forecast):
     t.set_num_threads(1)
     t.manual_seed(seed)
-    net=Forecast()
+    net=cls()
     opt=t.optim.Adam(net.parameters())
     w=Belt(seed,128,100000)
     h=None
@@ -72,13 +72,13 @@ def gates(r):
                              abs(a["known"]["meal"]-b["known"]["meal"])<=.10)
 
 
-def run(seed):
-    net=train(seed)
+def run(seed,cls=Forecast,tag='e09e'):
+    net=train(seed,cls)
     r=dict(seed=seed,normal=read(net,seed),swap=read(net,seed,True))
     r["gates"]=gates(r)
     print(seed,r["gates"],[round(r["normal"][k]["view"],3) for k in ("hidden","known","opaque")],flush=True)
     Path("runs").mkdir(exist_ok=True)
-    Path(f"runs/e09e_{seed}.json").write_text(json.dumps(r,allow_nan=False)+"\n")
+    Path(f"runs/{tag}_{seed}.json").write_text(json.dumps(r,allow_nan=False)+"\n")
 
 
 if __name__=="__main__":
