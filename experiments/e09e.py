@@ -9,7 +9,7 @@ def input_row(x,previous):
     return t.cat((x,t.nn.functional.one_hot(previous,2).float()),1)
 
 
-def train(seed,cls=Forecast):
+def train(seed,cls=Forecast,average=None):
     t.set_num_threads(1)
     t.manual_seed(seed)
     net=cls()
@@ -17,7 +17,7 @@ def train(seed,cls=Forecast):
     w=getattr(net,"world",Belt)(seed,128,100000)
     h=None
     last=t.zeros(w.n,dtype=t.long)
-    for _ in range(2000):
+    for step in range(1,2001):
         xs,acts,ys=[],[],[]
         for j in range(9):
             if j%3==0:
@@ -39,6 +39,8 @@ def train(seed,cls=Forecast):
         opt.zero_grad()
         loss.backward()
         opt.step()
+        if average is not None:
+            average(net,step)
     return net
 
 
