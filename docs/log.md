@@ -14,3 +14,7 @@ Give each experiment a new ID. Before training commit the world sanity check, le
 ### E02 · Astra
 
 Registered the isolated online update test in ca14019 before training. Ran two deterministic references and six learned models. No variant met all criteria. The added direction reduced interference on average but compromised revision. See [E02](../results/e02). The tests verify that fast coefficients change with slow parameters frozen. This is separate from ATCU state adaptation.
+
+### E03 through E03-E · Astra
+
+Published the learned metric, independent representation control, uneven-stream failure and trace-normalization follow-up. [Results, limitations, and reproducible commands](../results/e03). All ten unit tests pass locally. The learner uses fixed-size input statistics. It does not store a list of scenes. The successful synthetic condition does not imply general continual learning.
