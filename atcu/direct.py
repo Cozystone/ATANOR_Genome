@@ -25,11 +25,14 @@ class Direct:
     def predict(self,x):
         return self.activation(x)@self.out
 
+    def variance_factor(self,x):
+        return 2
+
     def observe(self,pair,y):
         x=pair.mean(0)
         self.count+=1
         a=log(self.count+1)/len(x)
-        limit=2*self.energy*(1+2*sqrt(a)+2*a)
+        limit=self.variance_factor(x)*self.energy*(1+2*sqrt(a)+2*a)
         r=x-self.q@(self.q.T@x)
         if self.q.size(1)<len(x) and r@r>limit:
             r=r-self.q@(self.q.T@r)
@@ -41,3 +44,9 @@ class Direct:
         h=self.activation(x)
         if h@h>0:
             self.out+=h*((y-h@self.out)/(h@h))
+
+
+class Propagated(Direct):
+    def variance_factor(self,x):
+        b=self.bank@x
+        return 1+float(b@b)
