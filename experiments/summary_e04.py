@@ -50,3 +50,21 @@ if __name__=="__main__":
         a = assess(root, "e04i_"+label+"_reversible", 64901)
         b = assess(root, "e04i_"+label+"_mixed", 64901)
         print("I both worlds and orders", label, sorted(a & b))
+
+    from .e04k import verdict
+    both = set(range(65001,65007))
+    for world in ("mixed","reversible"):
+        ok = set()
+        rows_all = []
+        for s in range(65001,65007):
+            pair = json.loads((root/f"e04k_{world}_{s}.json").read_text())
+            assert [r["reverse"] for r in pair]==[False,True]
+            assert all(r["seed"]==s and len(r["paths"])==5 for r in pair)
+            if all(all(verdict(r)) for r in pair):
+                ok.add(s)
+            rows_all.extend(pair)
+        both &= ok
+        print(world, "I, paths, skip fails", [sum(col) for col in zip(*(verdict(r) for r in rows_all))],
+              "paired",sorted(ok))
+        print("misses", [(r["seed"],r["reverse"],verdict(r)) for r in rows_all if not all(verdict(r))])
+    print("K both", sorted(both))

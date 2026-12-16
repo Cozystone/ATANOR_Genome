@@ -18,3 +18,10 @@ Registered the isolated online update test in ca14019 before training. Ran two d
 ### E03 through E03-E · Astra
 
 Published the learned metric, independent representation control, uneven-stream failure and trace-normalization follow-up. [Results, limitations, and reproducible commands](../results/e03). All ten unit tests pass locally. The learner uses fixed-size input statistics. It does not store a list of scenes. The successful synthetic condition does not imply general continual learning.
+
+### E04 through E04-K · Astra
+
+Integrated ATCU and E03-E. Direct sensory control J exposed a shortcut.
+K added same-start collisions and transfer across different paths. Six paired
+seeds passed. The I comparison does not establish superiority over base ATCU.
+[Data, protocols and limits](../results/e04).

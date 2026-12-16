@@ -15,11 +15,12 @@ This is an experimental recurrent transition. The AGI objective motivates the re
 | [E03](../results/e03) | A learned direction passed nine noiseless conditions in each of three runs. An analytic inverse also passed. |
 | [E03-E](../experiments/E03E.md) | Mean-normalized statistics with learned damping passed at .01 input noise and failed at .03 over 128 observations. |
 
-ATCU and the plastic readout were tested separately. Whether protection survives a changing encoder remains open. Run the following to audit the archived metrics.
+[E04-K](../results/e04) integrated ATCU with E03-E through predicted sensory endpoints. Six seeds passed two orders in two separately trained synthetic worlds. Removing the first query action failed all 24 path tests. This tests supplied actions and mostly orthogonal drift, not policy learning or lifelong retention. Run the following to audit the archived metrics.
 
 ~~~sh
 python -m experiments.summary_e02
 python -m experiments.summary_e03
+python -m experiments.summary_e04
 ~~~
 
 ## Reproduce E01 on CPU
