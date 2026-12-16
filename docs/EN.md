@@ -6,7 +6,23 @@ Can a small recurrent network learn which changes are reversible while retaining
 
 This is an experimental recurrent transition. The AGI objective motivates the research. The current code demonstrates neither general intelligence nor lifelong learning. The first test uses a fully observable linear world, external action sequences and endpoint prediction. No pretrained weights, policy, external replay buffer or hand-coded object coordinates enter the learner.
 
-## Reproduce on CPU
+## Evidence so far
+
+| Experiment | Result |
+|---|---|
+| [E01](../results/e01) | Fixed ATCU met the full criteria in two of three runs. |
+| [E02](../results/e02) | The first plastic readouts failed the joint revision and retention test. |
+| [E03](../results/e03) | A learned direction passed nine noiseless conditions in each of three runs. An analytic inverse also passed. |
+| [E03-E](../experiments/E03E.md) | Mean-normalized statistics with learned damping passed at .01 input noise and failed at .03 over 128 observations. |
+
+ATCU and the plastic readout were tested separately. Whether protection survives a changing encoder remains open. Run the following to audit the archived metrics.
+
+~~~sh
+python -m experiments.summary_e02
+python -m experiments.summary_e03
+~~~
+
+## Reproduce E01 on CPU
 
 From the repository root with Python 3.10+ run the following in a virtual environment.
 
