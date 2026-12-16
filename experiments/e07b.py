@@ -32,7 +32,7 @@ def gates(phases):
                 causal=all(r["keep"]<=.12 and r["drop"]>=.5 for r in latest))
 
 
-def train(seed,model=Predictor,world=Nested,callback=None):
+def train(seed,model=Predictor,world=Nested,callback=None,continuation=None):
     t.manual_seed(seed)
     w=world(seed)
     m=model()
@@ -52,7 +52,10 @@ def train(seed,model=Predictor,world=Nested,callback=None):
         phases.append(phase)
         if callback:
             callback(m,w,phase)
-    return dict(seed=seed,phases=phases,gates=gates(phases))
+    row=dict(seed=seed,phases=phases,gates=gates(phases))
+    if continuation:
+        continuation(m,w,opt,row)
+    return row
 
 
 def experiment(tag,seed,model=Predictor,world=Nested):
