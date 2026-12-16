@@ -45,11 +45,11 @@ def evaluate(net, cues, rule, state, first, start_basis):
     return data
 
 
-def run(seed, moving, rebase=False, test_seed=64300):
+def run(seed, moving, rebase=False, test_seed=64300, environment=Motion):
     t.manual_seed(seed)
     net = Tied(moving)
     opt = t.optim.Adam(net.parameters())
-    env = Motion(seed)
+    env = environment(seed)
     rule = fast(seed-2000)
     cues = env.cues(test_seed+seed)
     tests = [env.batch(test_seed+10+i,i,5,2048) for i in (0,1)]
@@ -84,11 +84,11 @@ def run(seed, moving, rebase=False, test_seed=64300):
     return row
 
 
-def experiment(tag, moving, rebase=False, test_seed=64300):
+def experiment(tag, moving, rebase=False, test_seed=64300, environment=Motion):
     t.set_num_threads(1)
     rows = []
     for seed in (64101,64102,64103):
-        r=run(seed,moving,rebase,test_seed)
+        r=run(seed,moving,rebase,test_seed,environment)
         end=r["during"][-1]
         print(seed,r["before"],r["after"],end["drift"],end["residual"],
               [max(v[0] for phase in end[arm] for v in phase) for arm in ("raw","carry")],flush=True)
