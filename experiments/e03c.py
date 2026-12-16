@@ -19,8 +19,8 @@ def setup(seed):
 
 
 @t.no_grad()
-def assess(rule, jitter):
-    x, y, seq, noise = setup(63401)
+def assess(rule, jitter, seed=63401):
+    x, y, seq, noise = setup(seed)
     state = rule.blank(x[:, 0])
     idx = t.arange(len(x))
     results = []
