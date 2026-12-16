@@ -28,7 +28,7 @@ def common(h, y, rule, state):
     return [old,new,score(state,h,changed)]
 
 
-def replication(seed, reverse, variant="base", offset=0, mixed=False, probe=None):
+def replication(seed, reverse, variant="base", offset=0, mixed=False, probe=None, continuation=None):
     t.set_num_threads(1)
     t.manual_seed(seed)
     env = (Reverse if reverse else Shared)(seed)
@@ -88,6 +88,8 @@ def replication(seed, reverse, variant="base", offset=0, mixed=False, probe=None
             row["projection_error"]=float((pred-z).square().sum()/(x-z).square().sum())
     if variant in ("learned","folded"):
         row["attenuation"]=net.cell.strength().detach().tolist()
+    if continuation is not None:
+        continuation(net, train, tests, row)
     return row
 
 
