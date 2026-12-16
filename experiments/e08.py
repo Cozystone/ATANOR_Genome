@@ -47,7 +47,7 @@ def evaluate(m,f):
     return r
 
 
-def train(seed,cls=Agent):
+def train(seed,cls=Agent,align=False):
     t.set_num_threads(1)
     t.manual_seed(seed)
     f=Field(seed)
@@ -57,6 +57,9 @@ def train(seed,cls=Agent):
         x,a,z,y,v=f.sample()
         image,body=m(x,a)
         loss=(image-z).square().mean()+(body-t.stack((y,v),1)).square().sum(1).mean()
+        if align:
+            predicted=m.move(m.encode(x),a)
+            loss=loss+(predicted-m.encode(z).detach()).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
