@@ -9,7 +9,7 @@ def decide(net,x,h):
 
 
 @t.no_grad()
-def follow(net,world,h,last,mode):
+def follow(net,world,h,last,mode,update=None):
     w=deepcopy(world)
     rows=[]
     for _ in range(128):
@@ -18,8 +18,11 @@ def follow(net,world,h,last,mode):
         # Flip just the preview component in simulator coordinates.
         alt=x-2*(2*w.hints[:,0:1]-1)*w.mix[3]
         _,alternate=decide(net,input_row(alt,last),h)
-        last,h=decide(net,input_row(x,last),h)
-        w.act(0,last)
+        start=input_row(x,last)
+        last,h=decide(net,start,h)
+        delta=w.act(0,last)
+        if update:
+            update(start,last,delta)
         current=input_row(w.sense(1),last)
         hypothetical,_=decide(net,current,alternate)
         last,h=decide(net,current,h)
@@ -27,9 +30,14 @@ def follow(net,world,h,last,mode):
             last=1-w.window
         view=last==w.window
         paired=t.where(w.visible,~view&(hypothetical==w.window),view&(hypothetical!=w.window))
-        w.act(1,last)
-        last,h=decide(net,input_row(w.sense(2,mode=="swap"),last),h)
-        w.act(2,last)
+        delta=w.act(1,last)
+        if update:
+            update(current,last,delta)
+        final=input_row(w.sense(2,mode=="swap"),last)
+        last,h=decide(net,final,h)
+        delta=w.act(2,last)
+        if update:
+            update(final,last,delta)
         rows.append(t.stack((w.visible,w.clear,view,last==w.side,whole(w.store),paired),1))
     visible,clear,c,d,e,pair=t.cat(rows).T
     out=dict(whole=float(e.mean()),meal=float(d.mean()),paired=float(pair[clear==1].mean()))

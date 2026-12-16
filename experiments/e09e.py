@@ -41,6 +41,8 @@ def train(seed,cls=Forecast,average=None,continuation=False):
         opt.step()
         if average is not None:
             average(net,step)
+    if continuation=='optimizer':
+        return net,w,h,last,opt
     return (net,w,h,last) if continuation else net
 
 
