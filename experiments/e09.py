@@ -1,5 +1,6 @@
 from .walk import Walk,ceiling,t
-from .e08 import train,EventAgent
+from .e08 import train
+from atcu.agent import EventAgent
 from .e04 import fast
 from atcu.motor_basis import MotorBasis
 from pathlib import Path
