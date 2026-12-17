@@ -237,6 +237,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         oracle = Delayed(b)
         last_raw = np.zeros(6 * n)
         suffix = []
+    optional = "--optional" in sys.argv
+    if optional:
+        assert {"--budget", "--selected", "--visual-timing"} <= set(sys.argv)
     timed = "--visual-timing" in sys.argv
     if timed:
         assert "--mixed-reach" in sys.argv
@@ -265,7 +268,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             assert timed and "--four" not in sys.argv
             from .sensory_budget import Budget
 
-            mixed = Budget(seed, code, n, spring, "--selected" in sys.argv)
+            mixed = Budget(seed, code, n, spring, "--selected" in sys.argv, optional)
         elif timed:
             from .visual_timing import Timed
 
@@ -536,6 +539,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(optional=True) if optional else {}),
                 **(dict(selected=True) if "--selected" in sys.argv else {}),
                 **(dict(timing=mixed.diagnostics) if timed else {}),
                 **(dict(mixed_reaches=mixed.rows) if mixed else {}),

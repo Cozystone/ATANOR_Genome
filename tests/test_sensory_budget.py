@@ -34,3 +34,53 @@ def test_budget_and_permutation():
     assert arms.shape == (5, len(choice))
     assert arms[1].sum() == arms[4].sum()
     assert not arms[2].any() and arms[3].all()
+
+
+def test_optional_count_controls_and_zero_tie():
+    from experiments.sensory_budget import optional_requests
+
+    scores = t.tensor([[-1.0, -0.1], [0.0, -0.2], [0.1, 0.3], [-0.3, -0.4], [0.4, 0.1]])
+    always, chosen, random, never, permuted = optional_requests(scores, 83)
+    assert chosen.tolist() == [2, 0, 1, 2, 0]
+    assert (never == 2).all()
+    assert (chosen == 2).sum() == (random == 2).sum()
+    t.testing.assert_close(random[random != 2], always[random != 2])
+    t.testing.assert_close(chosen.sort().values, permuted.sort().values)
+
+
+def test_optional_compacts_before_acquisition(monkeypatch):
+    import experiments.sensory_budget as sb
+
+    b = object.__new__(sb.Budget)
+    b.n = 4
+    b.optional = True
+    b.diagnostics = []
+    b.codebook = t.zeros(6, 4, 17)
+    b.hidden = tensor_mask = t.zeros(4, dtype=t.bool).numpy()
+    b.goal = t.zeros(6, 4).numpy()
+    x = t.zeros(2, 4, 17)
+    b.scene = lambda *args: (
+        b.goal,
+        tensor_mask,
+        5,
+        t.zeros(4, 16),
+        b.goal[0],
+        x,
+        x,
+        t.ones(2, 4, dtype=t.bool),
+    )
+    b.gates = lambda x, y: (t.zeros(4, 1), t.zeros(4, 1))
+    b.selector = lambda r, w: t.tensor(
+        [[1.0, 0.0], [-1.0, -1.0], [0.0, 1.0], [-1.0, -1.0]]
+    )
+    b.full = type("Full", (), {"net": t.nn.Linear(17, 2)})()
+    rows = []
+
+    def acquire(eye, tex, pos, stable, choice, seed, row):
+        rows.append(row.tolist())
+        return t.zeros(len(choice), 17)
+
+    monkeypatch.setattr(sb, "acquire", acquire)
+    b.sense(0, None, None, t.zeros(24, 17), b.goal[0], t.zeros(4, 16))
+    assert [len(row) for row in rows] == [4, 2, 2, 2]
+    assert rows[1] == [0, 2]

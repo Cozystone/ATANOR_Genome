@@ -77,10 +77,20 @@ def requests(chosen, seed):
     )
 
 
-def acquire(eye, texture, offset, stable, choice, seed):
+def optional_requests(scores, seed):
+    best = scores.argmax(-1)
+    skip = t.full_like(best, 2)
+    policy = t.cat([scores, t.zeros_like(scores[:, :1])], 1).argmax(-1)
+    perm = t.randperm(len(policy), generator=t.Generator().manual_seed(seed))
+    random = t.where(policy[perm] == 2, skip, best)
+    return t.stack([best, policy, random, skip, policy[perm]])
+
+
+def acquire(eye, texture, offset, stable, choice, seed, row=None):
     """Render a single channel per life, with paired noise across policies."""
-    n = len(choice)
-    row = t.arange(n)
+    n = stable.size(1)
+    if row is None:
+        row = t.arange(n)
     same = stable[choice, row]
     with t.random.fork_rng(devices=[0]):
         t.cuda.default_generators[0].manual_seed(seed)
@@ -93,7 +103,8 @@ def acquire(eye, texture, offset, stable, choice, seed):
 
 
 class Budget(Timed):
-    def __init__(self, seed, code, n, spring, selected=False):
+    def __init__(self, seed, code, n, spring, selected=False, optional=False):
+        self.optional = optional
         super().__init__(seed, code, n, spring)
         with t.random.fork_rng(devices=[]):
             self.selector = Selector()
@@ -108,19 +119,29 @@ class Budget(Timed):
             i, start, eye, h, g, f
         )
         r, w = self.gates(x, y)
-        chosen = self.selector(r, w).argmax(-1)
-        policies = requests(chosen, seed)
+        scores = self.selector(r, w)
+        policies = (
+            optional_requests(scores, seed)
+            if self.optional
+            else requests(scores.argmax(-1), seed)
+        )
         tex = t.stack([f, texture])
         pos = t.tensor(np.stack([g, offset]))
         motor = h.view(6, self.n, 17)
-        self.diagnostics.append(policies.sum(1).tolist())
-        for lane, choice in enumerate(policies):
-            extra = acquire(eye, tex, pos, stable, choice, seed + 800)
-            z = self.full.net(((x - y).abs()[choice, t.arange(self.n)] + extra) / 2)
-            read = t.where(choice[:, None] == 0, z[:, :1], r)
-            write = t.where(choice[:, None] == 1, z[:, 1:], w)
+        counts = []
+        for lane, requested in enumerate(policies):
+            row = t.where(requested != 2)[0]
+            choice = requested[row]
+            read, write = r.clone(), w.clone()
+            if len(row):
+                extra = acquire(eye, tex, pos, stable, choice, seed + 800, row)
+                z = self.full.net(((x - y).abs()[choice, row] + extra) / 2)
+                read[row] = t.where(choice[:, None] == 0, z[:, :1], r[row])
+                write[row] = t.where(choice[:, None] == 1, z[:, 1:], w[row])
+            counts.append([len(row), int(choice.sum())])
             motor[lane] = t.lerp(motor[lane], self.codebook[lane], read)
             self.codebook[lane] = t.lerp(self.codebook[lane], x[1], write)
+        self.diagnostics.append(counts if self.optional else policies.sum(1).tolist())
         goals = np.tile(g, (6, 1))
         goals[:5, self.hidden] = (self.goal - origin)[:5, self.hidden]
         return goals.flatten()
