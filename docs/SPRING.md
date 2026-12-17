@@ -518,3 +518,49 @@ but evaluates all 33 post states. Also train it at a uniformly sampled
 post state per row, including its actual resulting store, evaluated on
 a fresh marginal layout from a different sequence. Reuse detached
 immediate forecasts, no intervention at test time. All gates unchanged.
+Diagnostic on reference sequential 4000: same cue forks as 720700, test whether volatile dark-bright increase exceeds both other worlds. Exploratory only.
+
+### Astra | selective checking audit
+
+No candidate replaces sequential 4000. Volatile survivors of 64 per
+network. Each pair shares starts. These are development banks after reuse.
+All rows below fail both survival and selectivity in every seed and bank.
+
+| arm | 720400 | 722000 |
+|---|---|---|
+| sequential reference | 52 / 46 | 49 / 48 |
+| contrast | 24 / 35 | 17 / 38 |
+| mismatch | 31 / 36 | 36 / 32 |
+| persistent | 49 / 37 | 47 / 34 |
+| interval | 22 / 24 | 24 / 29 |
+| joint | 41 / 33 | 38 / 27 |
+| interaction | 32 / 46 | 17 / 49 |
+| prospective | 36 / 18 | 45 / 16 |
+| coverage | 42 / 15 | 54 / 20 |
+
+Coverage cycles command indices uniformly, rolling the scene batch by one
+for independent visual input. On 722000 the first seed checks in
+71.2/71.0/74.0 percent of stable/volatile/irrelevant rounds. Second seed
+1.3/1.3/1.7 percent. No reliable selectivity. First coverage run lost
+before save to a variable collision, corrected and rerun from scratch.
+Interval evaluation rerun from saved weights after import conflict.
+
+Sequential contrast at 720700 (same physical past, change only cue):
+dark minus bright effect on next movement's check probability in percentage
+points, stable/volatile/irrelevant, 26.2/17.1/22.2 and 16.3/21.5/-5.1.
+Eligible transitions depend on behavior. Within-life means include zero
+for lives without a fork. This tests response to a cue, not awareness.
+
+Reproduce from original local checkpoints with CUDA using the arm name
+as keyword (omit for reference), i in 1,2:
+
+    from experiments.parallel_bodily import train
+    from experiments.temporal_audit import run
+    train(i, temporal=True, sequential=True, **{arm: True})
+    for bank in (720400, 722000):
+        run(i, True, False, arm=arm, bank=bank)
+
+    python -m experiments.contact_gates sequential contrast mismatch persistent interval joint interaction prospective coverage
+
+Gate columns give survivors then stable, volatile and irrelevant checks per
+round and missed gates. Full causal controls still required for promotion.

@@ -41,6 +41,24 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
+class InteractionHead(nn.Sequential):
+    def forward(self, inputs):
+        w = self[0].weight
+        left = (
+            nn.functional.linear(inputs[..., :16], w[:, :16])
+            + inputs[..., 24:] * w[:, 24]
+        )
+        right = nn.functional.linear(inputs[..., 16:24], w[:, 16:24])
+        x = self[1](left + right + self[0].bias + left * right)
+        return self[4](self[3](self[2](x)))
+
+
+class Interaction(Temporal):
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.head = InteractionHead(*self.head)
+
+
 class JointHead(nn.Sequential):
     def forward(self, inputs):
         x = self[1](self[0](inputs))
@@ -107,10 +125,15 @@ def train(
     persistent=False,
     interval=False,
     joint=False,
+    interaction=False,
+    prospective=False,
+    coverage=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        Joint(seed)
+        Interaction(seed)
+        if interaction
+        else Joint(seed)
         if joint
         else Contrast(seed)
         if contrast
@@ -126,7 +149,7 @@ def train(
     ).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
     extra = []
-    if mismatch:
+    if mismatch or prospective:
         with t.random.fork_rng():
             error = nn.Linear(64, 16).cuda()
         extra = list(error.parameters())
@@ -281,6 +304,37 @@ def train(
             shared = m.head[:-1](t.cat([hx, zs, st[..., None]], -1))
             target_error = (y[..., 2:].detach() - m.encode(d)).square()
             loss = loss + (error(shared) - target_error).square().mean()
+        if coverage:
+            with t.no_grad():
+                # Counterbalance commands across examples, independent of outcomes.
+                ix = (t.arange(n * l, device=s.device).reshape(n, l, 1) + i) % 33
+                branch = after.reshape(n, l, 33, 16).gather(
+                    2, ix[..., None].expand(-1, -1, 1, 16)
+                )
+                reserve = outs.gather(2, ix)
+                forecast = m.head(
+                    t.cat(
+                        [
+                            branch.expand(-1, -1, 33, -1),
+                            zs.roll(1, 0),
+                            reserve[..., None].expand(-1, -1, 33, -1),
+                        ],
+                        -1,
+                    )
+                )
+                desired = forecast[..., 0].amax(2)
+            fitted = val(t.cat([branch.squeeze(2), reserve], -1)).squeeze(-1)
+            loss = (
+                loss
+                - (v - target).square().mean() / 2
+                + (fitted - desired).square().mean() / 2
+            )
+        if prospective:
+            # Rotating offset spans the complete history with no new randomness.
+            lag = 1 + i % (l - 1)
+            future_input = t.cat([hx[:, :-lag], zs[:, lag:], st[:, lag:, :, None]], -1)
+            forecast = error(m.head[:-1](future_input))
+            loss = loss + (forecast - m.encode(d[:, lag:])).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -317,6 +371,12 @@ def train(
         name = "interval"
     if joint:
         name = "joint"
+    if interaction:
+        name = "interaction"
+    if prospective:
+        name = "prospective"
+    if coverage:
+        name = "coverage"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

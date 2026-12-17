@@ -59,11 +59,15 @@ class Cue:
         assert self.pending is None
 
 
-def run(seed, live, feedback=False):
+def run(seed, live, feedback=False, sequential=False):
     m = SelfForecast(seed) if feedback else Temporal(seed)
     name = "self_forecast" if feedback else "temporal_body"
+    if sequential:
+        name = "sequential"
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     root = Path("results/self_forecast_cue" if feedback else "results/cue_effect")
+    if sequential:
+        root = Path("results/sequential_cue")
     root.mkdir(exist_ok=True)
     data = {}
     for regime in REGIMES:

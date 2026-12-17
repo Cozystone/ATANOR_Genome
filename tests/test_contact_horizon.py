@@ -160,3 +160,32 @@ def test_joint_permutation_and_initial_equivalence(monkeypatch):
         m.head.link.normal_()
     order = t.randperm(33)
     t.testing.assert_close(m.head(x[:, order]), m.head(x)[:, order])
+
+
+def test_contact_gate_boundary_and_empty_denominator():
+    from experiments.contact_gates import gate
+    import pytest
+
+    base = dict(
+        lives=64,
+        died=6,
+        rounds=100,
+        checks=20,
+        rounds_known=40,
+        checks_known=10,
+        gained_per_life=11.3,
+        after_check=10,
+        after_check_good=9,
+        after_bad=5,
+        after_bad_good=4,
+    )
+    data = {
+        "two": {"volatile": dict(base, checks=40), "stable": base, "irrelevant": base},
+        "mask": {"volatile": dict(base, after_check_good=6)},
+    }
+    assert gate(data)[2] == []
+    data["two"]["volatile"].update(died=7, after_check=0)
+    assert gate(data)[2] == ["survival", "checked"]
+    base["lives"] = 63
+    with pytest.raises(ValueError):
+        gate(data)
