@@ -18,3 +18,10 @@ def test_independent_mixture_history():
     state = t.zeros(4, model.width)
     model.slope(model(state, x, -x, sensor))[0].sum().backward()
     assert sensor.grad[0].abs().sum() > 0 and not sensor.grad[1:].any()
+
+
+def test_coupled_sensor_axis_for_audit_only():
+    u, v, angle = t.randn(3, 64, 1)
+    axis = mix(t.ones_like(u), t.ones_like(v), angle)
+    sensor = mix(u, v, angle)
+    t.testing.assert_close((sensor * axis).sum(1, keepdim=True), u + v)

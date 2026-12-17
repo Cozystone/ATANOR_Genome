@@ -244,6 +244,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     if timed:
         assert "--mixed-reach" in sys.argv
     online = "--online-motion" in sys.argv
+    coupled = "--joint-mixture" in sys.argv
+    if coupled:
+        assert spring and "--visual-mixture" in sys.argv
     mixed = None
     if "--mixed-reach" in sys.argv:
         from .mixed_reach import Mixed, reachable
@@ -290,7 +293,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     assert not online and "--visual-polarity" not in sys.argv
                     from .visual_mixture import Mixture
 
-                    mixed = Mixture(seed, code, n, spring)
+                    mixed = Mixture(
+                        seed, code, n, spring, varied="--varmix" in sys.argv
+                    )
                 elif "--visual-polarity" in sys.argv:
                     assert not online
                     from .visual_polarity import VisualPolarity
@@ -438,6 +443,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             else:
                 u = choose(control, h, j, prefix, menu)
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
+            if coupled:
+                joint_start = arm.state[:, 1:3].copy()
             if delayed:
                 controls.extend([last_raw] + [raw] * (duration - 1))
                 z = arm.advance(last_raw, 1, trace) + arm.advance(
@@ -450,7 +457,10 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
             if online and j == 2:
                 mixed.predict(control, h, hist)
-            if mixed:
+            if coupled:
+                joints = t.tensor(arm.state[:, 1:3] - joint_start, dtype=t.float32)
+                mixed.move(hist[:, -1:], joints)
+            elif mixed:
                 mixed.move(hist[:, -1:])
             if streaming:
                 hidden_audit.move(hist[n : 2 * n, -1:])
@@ -591,6 +601,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(joint_stats=mixed.joint_stats) if coupled else {}),
                 **(dict(mixture=mixed.audit) if "--visual-mixture" in sys.argv else {}),
                 **(dict(privileged=True) if oracle_motion else {}),
                 **(dict(reserve=True) if "--reserve" in sys.argv else {}),

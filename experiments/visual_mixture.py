@@ -1,5 +1,6 @@
 """Can learned sensory products separate a changing mixture?"""
 
+import sys
 import torch as t
 from torch import nn
 import numpy as np
@@ -27,7 +28,8 @@ def sources(device):
     )
 
 
-def train(seed):
+def train(seed, varied=False):
+    rng = np.random.default_rng(401000 + seed)
     t.manual_seed(400000 + seed)
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
@@ -43,7 +45,12 @@ def train(seed):
         d, noise = sample(*src, (2, 12, 32, 1))
         angle = t.randint(8, (32, 1), device="cuda") * (t.pi / 4)
         sensors = mix(d, noise, angle)
-        before, after = sights(eye, d, False)
+        travel = d
+        if varied:
+            travel = d + noise * t.tensor(
+                rng.uniform(-2, 2, (32, 1)), device=d.device, dtype=d.dtype
+            )
+        before, after = sights(eye, travel, False)
         state = t.zeros(32, rule.width, device="cuda")
         pred = []
         for x, y, z in zip(before, after, sensors):
@@ -55,24 +62,29 @@ def train(seed):
         opt.step()
         if i % 250 == 0:
             print(seed, i, loss.item(), flush=True)
-    t.save(rule.state_dict(), f"runs/mixture_{seed}.pt")
+    key = "varmix" if varied else "mixture"
+    t.save(rule.state_dict(), f"runs/{key}_{seed}.pt")
 
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed)
+        train(seed, "--varmix" in sys.argv)
 
 
 class Mixture(ContactTiming):
     cross = True
 
-    def __init__(self, seed, code, n, spring):
+    def __init__(self, seed, code, n, spring, varied=False):
         super().__init__(seed, code, n, spring)
         self.uniform_gate = self.twins[0]
         with t.random.fork_rng(devices=[]):
             self.rule = Products(2)
         self.rule.load_state_dict(
-            t.load(f"runs/mixture_{seed}.pt", map_location="cpu", weights_only=True)
+            t.load(
+                f"runs/varmix_{seed}.pt" if varied else f"runs/mixture_{seed}.pt",
+                map_location="cpu",
+                weights_only=True,
+            )
         )
         self.rng = t.Generator().manual_seed(400000 + code)
         assert n % 16 == 0
@@ -84,16 +96,22 @@ class Mixture(ContactTiming):
         self.src = sources("cpu")
         self.stats = t.zeros(2, n, self.rule.width)
         self.audit = []
+        self.joint_stats = []
 
     def sense(self, i, start, eye, h, g, f):
         self.eye = eye
         return super().sense(i, start, eye, h, g, f)
 
-    def move(self, z):
+    def move(self, z, joints=None):
         j = len(self.audit)
         d = z.view(6, self.n, 1)
         angle = self.angle + (t.pi / 2 if 192 <= j < 384 else 0)
-        sensor = mix(d, sample(*self.src, (self.n, 1), self.rng), angle)
+        if joints is None:
+            sensor = mix(d, sample(*self.src, (self.n, 1), self.rng), angle)
+        else:
+            u, v = joints.reshape(6, self.n, 2).split(1, -1)
+            t.testing.assert_close(u + v, d)
+            sensor = mix(u, v, angle)
         lanes = [1, 4]
         w = self.rule.slope(self.stats)
         estimate = d[:5].clone()
@@ -102,6 +120,22 @@ class Mixture(ContactTiming):
         estimate[3] = sensor[3, :, 1:]
         self.codebook[:5] = self.single(self.codebook[:5], -estimate)
         axis = t.cat([angle.cos(), angle.sin()], -1)
+        if joints is not None:
+            axis = mix(t.ones_like(angle), t.ones_like(angle), angle)
+            self.joint_stats.append(
+                t.stack(
+                    [
+                        u[1].square(),
+                        v[1].square(),
+                        u[1] * v[1],
+                        d[1].square(),
+                        (estimate[1] - d[1]).square(),
+                        estimate[1].square(),
+                    ]
+                )
+                .mean((1, 2))
+                .tolist()
+            )
         self.audit.append(
             nn.functional.cosine_similarity(w, axis, dim=-1).mean(1).tolist()
         )
