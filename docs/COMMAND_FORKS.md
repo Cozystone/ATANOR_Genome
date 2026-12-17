@@ -3,3 +3,6 @@ Same preflight as NONLINEAR. Stop full-history controller after 64 reaches befor
 
 ## Within-reach transfer
 Only 10/1024 and 16/1024 joint opportunities. Stop single-command exploration under that readout. Move to credit within the same reach: freeze first command and vision. Continue learning terminal touch on chosen prefixes as TERMINAL extension, with unknown curvature uniform [-.5,1.5] during development and no curvature at input. Use prior motion least squares over 16-reach blocks as before. Compare original motor directly, new motor without mapping, old motor with oracle mapping, old motor on unchanged drive, new motor on unchanged drive. No GRU transport in candidate. Require .02 late gain averaged across two bends per bank, no bend loses >.01, <=.03 loss fixed and on return. Evaluate isolated 13000/14000 and joint 11000/12000, no tuning. Does not establish exploration.
+
+## Independent evaluation
+Both initial isolated and both joint banks passed the within-reach gates. Confirm unchanged checkpoints and thresholds on fresh 15000 (isolated) and 16000 (joint). No claim of superiority on the earlier 5-point-per-bend transport test.
