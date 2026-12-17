@@ -472,3 +472,9 @@ scores and add auxiliary self prediction. For every hypothetical action
 predict the squared mismatch of the predicted sensory representation
 and the actual next bodily signal (detached targets). Allow gradient to
 shape representation. Zero direct uncertainty bonus. Same gates and banks.
+
+### Astra | latency bound, diagnostic only
+Give frozen reference models a single 6 tick passive boot delay (gap
+length, all costs retained). Compare starts 722000 on volatile only.
+Never count as autonomous survival. Test for >=58/64 with unchanged
+subsequent decisions to distinguish initial blindness from later problems.
