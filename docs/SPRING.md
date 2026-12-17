@@ -729,3 +729,23 @@ motor only vs permute magnitudes within body keeping signs. If magnitude
 matters more, magnitude permutation should hurt more. Also report fixed
 alternating probes with the learned decoder and same-body exchange of
 the second move alone. This is exploratory, not a new pass criterion.
+
+### Astra / unscheduled contact
+
+Use original MuJoCo ContactWorld. Its public preflight validates access.
+One bud disappears on use, so assess stopping across rounds, never claim
+within-round voluntary stopping. No forced sweep or prescribed count.
+Hypothesis: learn the downstream bodily consequence of an action through
+the resulting private prediction state. Parallel training on motor paths,
+predict net change to scene end recursively. No check labels. Compare
+intact to immediate only and remove only bud feedback after first touch.
+Seeds 1,2. Starts 723000..031, fresh confirmation 723100..131. For each:
+volatile dark vs light after a meal >=20pp more bud contacts, volatile
+dark vs stable dark >=15pp, volatile dark vs irrelevant dark >=15pp,
+first round volatile bud >=50%, after volatile bud >=75% good fruit
+including timeouts, unassisted light after meal >=70% direct good,
+and >=15pp more volatile dark good than immediate. First bud feedback
+mask costs >=15pp across all volatile starts. Death is not a behavior.
+Count every started opportunity including misses, disclose censoring.
+Single fit 6000 updates per seed. No threshold tuning. These are active
+sensing gates, not self-consciousness or survival gates.
