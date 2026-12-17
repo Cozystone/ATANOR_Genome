@@ -45,6 +45,8 @@ class Modulator(nn.Module):
             error = (
                 self.forecast(h) * data[..., :1] - data[..., 1:4].sum(-1, True)
             ).square()
+            if self.relative:
+                error = error - error.flip(1)
             if self.swap is not None:
                 mask = t.rand(len(h), 1, 1, generator=self.swap) < 0.5
                 error = t.where(mask, error.flip(1), error)
@@ -97,7 +99,7 @@ def recall(state, cue):
     return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
 
 
-def batch(n, l, maps, shifts=None, stream=False):
+def batch(n, l, maps, shifts=None, stream=False, recurrence=None):
     i = t.arange(n)[:, None]
     a, b = rotation(t.randn(2, n, 4, 4)).unbind()
     j, k = t.randint(4, (2, n, l))
@@ -108,6 +110,10 @@ def batch(n, l, maps, shifts=None, stream=False):
     if shifts is not None:
         which = which.gather(
             1, (t.arange(l) + t.randint(l, (n, 1), generator=shifts)) % l
+        )
+    if recurrence is not None:
+        which = t.where(
+            t.randint(2, (n, 1), generator=recurrence).bool(), which, which[:, :1]
         )
     item = t.where(which == 0, j, k)
     volatile = (t.rand(n, 2, 4).argsort(-1) < 2)[i, which, item]
@@ -130,10 +136,12 @@ def train(
     local=None,
     stop_write=False,
     risk=False,
+    uncertain=False,
     monitor=None,
     evidence=None,
 ):
-    if evidence:
+    recurrence = t.Generator().manual_seed(506000 + seed) if uncertain else None
+    if evidence or uncertain:
         risk = True
     if monitor:
         assert monitor in ("prospective", "exchanged") and not (
@@ -163,16 +171,19 @@ def train(
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     if local:
         name = local
+        model.relative = local in ("relative", "misassigned")
         model.forecast = predictor
         model.swap = (
-            t.Generator().manual_seed(498000 + seed) if name == "swapped" else None
+            t.Generator().manual_seed(498000 + seed)
+            if name in ("swapped", "misassigned")
+            else None
         )
     if stop_write:
         assert name in ("local_error", "shared_competitive")
         model.stop_write = True
         name = "stop_" + name
     if risk:
-        assert name in ("local_error", "shared_competitive")
+        assert name in ("local_error", "shared_competitive", "relative", "misassigned")
         name = "risk_" + name
     if monitor:
         name = monitor
@@ -183,9 +194,12 @@ def train(
         name = evidence
         attach_evidence(model, predictor, name)
         opt.add_param_group({"params": [model.innovation]})
+    if uncertain:
+        assert name == "risk_shared_competitive"
+        name = "uncertain"
     n, l = 64, 64
     for i in range(1000):
-        cue, obs = batch(n, l, maps, shifts)
+        cue, obs = batch(n, l, maps, shifts, recurrence=recurrence)
         state = t.zeros(n, 2, 16, 16)
         context = t.zeros(n, 2, 17 if evidence else 16)
         seq = []
@@ -239,6 +253,8 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
+    if name == "uncertain":
+        return Modulator(tied=True)
     if name in ("persistent", "immediate"):
         model = Modulator(tied=True)
         attach_evidence(model, nn.Linear(16, 1), name)
@@ -253,10 +269,15 @@ def variant(name):
         m = variant(name[5:])
         m.stop_write = True
         return m
-    if name in ("local_error", "swapped"):
+    if name in ("local_error", "swapped", "relative", "misassigned"):
         model = Modulator(tied=True)
+        model.relative = name in ("relative", "misassigned")
         model.forecast = nn.Linear(16, 1)
-        model.swap = t.Generator().manual_seed(499000) if name == "swapped" else None
+        model.swap = (
+            t.Generator().manual_seed(499000)
+            if name in ("swapped", "misassigned")
+            else None
+        )
         return model
     if name in ("own_first", "permuted_first"):
         return Modulator(tied=True)

@@ -18,3 +18,6 @@ Diagnostic 77d1f1f, python -m experiments.temporal_evidence, 512 synthetic lives
 |2|.9980|.9824|.4805|.6816|
 
 Pass information preflight only. Scores use an outside observer with a fixed window and known comparison direction. They are not control success. Such a sum could preserve obsolete evidence across switches.
+
+## Common denominator audit 352a707 / Astra
+Same prospective checkpoints and streams. After reach 64 the natural gate's larger weight identified the governing projection in .5098/.4922 of lives (half ties), versus .9922/.9980 using cumulative lower error. Before that reach the values were .5137/.5137 versus .9902/.9980. Reading the lower-error candidate alone instead of the gate mixture changed the first command in .2422/.1563 of all lives (excluding ties from numerator). No change was applied to subsequent history. This does not measure improvement in contact. The previous comparison of classification with mean weight across different networks did not directly estimate this gap.

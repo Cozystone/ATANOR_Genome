@@ -231,3 +231,41 @@ def test_only_persistence_uses_prior_logit():
     assert (m.weights(x)[:, 0] > m.weights(a)[:, 0]).all()
     m.weights(x)[:, 0].sum().backward()
     assert m.innovation.grad.abs() > 0
+
+
+def test_relative_is_equivariant_and_ties_if_no_command():
+    from experiments.modulate import variant
+
+    m = variant("risk_relative")
+    assert m.relative and m.swap is None
+    assert variant("risk_misassigned").swap is not None
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(4, 2, 16, 16)
+    e = t.randn(4, 2, 16)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    ctx = t.zeros_like(h)
+    _, x = m.update(cell, s, e, h, obs, ctx)
+    _, y = m.update(cell, s.flip(1), e.flip(1), h.flip(1), obs, ctx)
+    t.testing.assert_close(x, y.flip(1))
+    obs[:, 0] = 0
+    _, z = m.update(cell, s, e, h, obs, ctx)
+    t.testing.assert_close(z[:, 0], z[:, 1])
+
+
+def test_uncertain_schedule_holds_other_draws_fixed():
+    from experiments.modulate import batch
+
+    def draw(r):
+        t.manual_seed(493001)
+        data = batch(
+            64, 64, t.stack([t.eye(16)] * 2), t.Generator().manual_seed(495001), True, r
+        )
+        return *data, t.get_rng_state()
+
+    a = draw(None)
+    b = draw(t.Generator().manual_seed(506001))
+    for i in (0, 1, 2, 3, 5):
+        assert t.equal(a[i], b[i])
+    assert t.equal(a[4][:, 0], b[4][:, 0])
+    assert not t.equal(a[4], b[4])
