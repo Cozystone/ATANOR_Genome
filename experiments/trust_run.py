@@ -286,7 +286,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed = JointTiming(seed, code, n, spring, composed=composed)
             else:
                 assert not composed
-                if online:
+                if online and "--meta-motion" in sys.argv:
+                    from .meta_motion import MetaMotion
+
+                    mixed = MetaMotion(seed, code, n, spring)
+                elif online:
                     from .online_motion import Online
 
                     mixed = Online(seed, code, n, spring)

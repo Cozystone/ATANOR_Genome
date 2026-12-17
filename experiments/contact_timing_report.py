@@ -21,6 +21,7 @@ def panel(body, folder="contact_timing"):
         "composed_motion",
         "online_motion",
         "relative_motion",
+        "meta_motion",
     ):
         old = np.array(
             [
@@ -34,13 +35,17 @@ def panel(body, folder="contact_timing"):
             x[..., [0, 1, 3, 4, 6, 7, 9, 10, 12]],
             old[..., [0, 1, 2, 4, 6, 7, 8, 10, 12]],
         )
-    if folder in ("online_motion", "relative_motion"):
+    if folder in ("online_motion", "relative_motion", "meta_motion"):
+        warm = 2 if folder == "meta_motion" else 12
         for j in (2, 5):
             np.testing.assert_array_equal(
-                x[:, :12, :, [j, j + 6]], x[:, :12, :, [3, 9]]
+                x[:, :warm, :, [j, j + 6]], x[:, :warm, :, [3, 9]]
             )
         audit = np.array([r["plastic"] for r in data])
-        assert audit.shape == (4, 16, 2, 2) and np.isfinite(audit).all()
+        assert (
+            audit.shape == (4, 192 if warm == 2 else 16, 2, 2)
+            and np.isfinite(audit).all()
+        )
         assert (audit[:, :, 1] > 0).all()
         print("mean update norm", audit[:, -1, 1].mean(0))
     d = np.array([r["timing"] for r in data])
@@ -65,7 +70,7 @@ def panel(body, folder="contact_timing"):
             and h[1] >= h[3] - 0.05
             and v[1] >= v[5] - 0.03
         )
-        if folder in ("online_motion", "relative_motion"):
+        if folder in ("online_motion", "relative_motion", "meta_motion"):
             ok = (
                 h[1] >= max(h[2], h[4]) + 0.03
                 and h[1] >= h[3] - 0.05
@@ -96,4 +101,6 @@ if __name__ == "__main__":
         folder = "online_motion"
     if "--relative-motion" in sys.argv:
         folder = "relative_motion"
+    if "--meta-motion" in sys.argv:
+        folder = "meta_motion"
     print("pass", all([panel(b, folder) for b in ("rigid", "spring", "slide")]))

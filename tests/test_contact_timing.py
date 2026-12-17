@@ -66,3 +66,37 @@ def test_online_motion_is_individual_and_relative_at_rest():
     grad = t.autograd.grad(model.state[0, 1].sum(), model.delta)[0]
     assert grad[0, 1].abs().sum() > 0
     assert not grad[1].any() and not grad[0, [0, 2]].any()
+
+
+def test_meta_motion_updates_after_outcome_and_stays_individual():
+    from experiments.meta_motion import MetaMotion, Rule
+    from experiments.visual_remap import Remap
+
+    m = MetaMotion.__new__(MetaMotion)
+    m.n = 3
+    m.rule = Rule()
+    m.single = Remap()
+    m.audit = []
+    m.codebook = t.zeros(6, 3, 17)
+    m.weight = t.zeros(2, 3, 17)
+    m.view = t.zeros_like(m.weight)
+    m.history = t.zeros(2, 3, 5)
+    m.logit = t.zeros(2, 3)
+    mask = object()
+    m.last = mask
+    with t.no_grad():
+        m.rule.net[0].weight.zero_()
+        m.rule.net[0].bias.zero_()
+        m.rule.net[0].weight[0, -1] = 1
+        m.rule.net[-1].weight[17, 0] = 1
+        m.move(t.ones(18))
+        before = m.codebook.clone()
+        labels = t.zeros(6, 3)
+        labels[1, 0] = 1
+        m.learn(labels)
+        assert m.last is mask
+        t.testing.assert_close(before, m.codebook)
+        assert m.weight.count_nonzero() == 1
+        m.move(t.ones(18))
+        assert m.codebook[1, 0, 0] < m.codebook[2, 0, 0]
+        t.testing.assert_close(m.codebook[1, 1:], m.codebook[2, 1:])
