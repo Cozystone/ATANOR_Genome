@@ -9,7 +9,7 @@ from .contact_world.world import ContactWorld, MODEL, GAP
 
 
 @t.no_grad()
-def life(m, start, regime, mode="own", live=False):
+def life(m, start, regime, mode="own", live=False, arm="base"):
     w = ContactWorld(regime)
     s, b, done = w.reset(start)
     h = t.zeros(1, 1, WIDTH)
@@ -27,11 +27,16 @@ def life(m, start, regime, mode="own", live=False):
         while not done:
             z = m.vision(t.tensor(s[:64]).view(2, 32))
             y = m.predict(h[0, 0], z)
-            a = int(y[:, 0 if mode == "near" else 1].argmax())
+            scores = y[:, 0 if mode == "near" else 1]
+            a = int(scores.argmax())
+            if "sym" in arm:
+                tied = t.where(scores == scores.max())[0]
+                a = int(tied[(tied - 16).abs().argmin()])
+            duration = 16 + abs(a - 16) if "var" in arm else PERIOD
             light = 1.0
             changes = []
             offset = len(w._log)
-            for j in range(PERIOD):
+            for j in range(duration):
                 s, b, done = w.step(torque(a, j))
                 changes.append(float(b[1]))
                 light = min(light, float(s[64]))
@@ -45,10 +50,10 @@ def life(m, start, regime, mode="own", live=False):
             if mode == "mask" and not masked:
                 for e in w._log[offset:]:
                     if e["type"] == "bud":
-                        changes[e["tick"] - w._h.tick + PERIOD - 1] = -DRAIN
+                        changes[e["tick"] - w._h.tick + duration - 1] = -DRAIN
                         masked = True
                         break
-            d = sum(changes) - PERIOD * changes[0]
+            d = sum(changes) - duration * changes[0]
             inp = m.trace(z[a], t.tensor(d), t.tensor(light))
             _, h = m.cell(inp.view(1, 1, -1), h)
     finally:
@@ -104,7 +109,12 @@ if __name__ == "__main__":
     if "view" in sys.argv:
         life(m, 723000, "volatile", live=True)
         sys.exit()
-    root = Path("results/free_contact")
+    arm = sys.argv[2] if len(sys.argv) > 2 else "base"
+    root = (
+        Path("results/free_contact") / arm
+        if arm != "base"
+        else Path("results/free_contact")
+    )
     root.mkdir(exist_ok=True)
     for start in [723000, 723100]:
         results = {}
@@ -115,7 +125,7 @@ if __name__ == "__main__":
             ("volatile", "near"),
             ("volatile", "mask"),
         ]:
-            rows = [life(m, i, regime, mode) for i in range(start, start + 32)]
+            rows = [life(m, i, regime, mode, arm=arm) for i in range(start, start + 32)]
             summary = summarize(rows)
             print(seed, start, regime, mode, *summary.values(), flush=True)
             results[regime + "_" + mode] = dict(summary=summary, lives=rows)

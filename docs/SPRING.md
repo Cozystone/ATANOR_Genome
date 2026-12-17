@@ -759,3 +759,15 @@ existing consequence_eval equal-max symmetry control (least torque for
 exact ties), and the existing variable pulse interface (duration of
 torque plus 16 coast ticks) as a 2x2 factorial. No condition on stimulus,
 belief or contact. Same starts and gates. Separate exploration only.
+
+Clock audit: varying duration helps completion, never resolves all gates.
+New hypothesis: the training history distribution omitted the opening
+blank and used context-free movements; learn on sensory histories from
+the current policy. Match existing variable coast motor interface and
+opening blank in both arms. Compare same architecture with vs without
+recurrent context in development action selection only. Same random
+motion fraction as original, same body predictions, budgets and gates.
+Simulator uses independent layouts between commands, not actual timing
+of gaps or removal of sampled objects. Original world only at test.
+Fresh starts 723200..231 and 723300..331. Do not promote if any gate
+fails. Causal claim about training requires improvement vs paired arm.
