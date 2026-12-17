@@ -63,3 +63,6 @@ Bank 39500. Continue two identical copies of the four-look timing gates for 1000
 
 ## Joint motion learning — Astra
 Repeat bank 39500 as paired development data (not independent confirmation). Same seed, inputs and training as contact_timing, enable gradients in Remap too. Compare prior, joint, gates-only contact, forced timing with original remap, joint wrong content, always visible. Retain all four previous criteria against these lanes, all six windows. Check unchanged controls exactly. If unsuccessful do not tune. Check for improvements in contact BCE despite visual drift.
+
+### Frozen crossover
+Bank 39500, original controls in 0,3,5. Lane 1 joint gates + original motion, 2 gates-only gates + joint motion, 4 full joint. Attribute degradation to motion in this experiment only if swapping it in loses >=.08 and reverting it restores hidden rate within .03 of gates-only in each window. Require exact replication of joint lane. No training.
