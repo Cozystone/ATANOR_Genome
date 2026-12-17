@@ -206,6 +206,25 @@ def train(seed):
     if carry:
         assert within and not slow
         dynamics = t.tensor(np.array(list(carry_basis())), device="cuda", dtype=q.dtype)
+    varied = "--varied" in sys.argv
+    if varied:
+        from .rigid_family import family
+
+        assert (
+            sequential
+            and conditioned
+            and not (
+                within
+                or retain
+                or protected
+                or ticks
+                or reflect
+                or slow
+                or model.all_steps
+            )
+        )
+        plants = t.tensor(np.array(list(family())), device="cuda", dtype=q.dtype)
+        draw = t.Generator(device="cuda").manual_seed(871000 + seed)
     n = 512
     a = t.tensor(F, device="cuda", dtype=t.float32)
     p = t.tensor(P, device="cuda", dtype=t.float32).expand(n, -1)
@@ -225,6 +244,9 @@ def train(seed):
         if mixed and i % 16 == 0:
             delayed = t.rand(n, 1, 1, device="cuda", generator=rng) < 0.5
             basis = t.where(delayed, qlag[body], basis)
+            if varied:
+                index = t.randint(len(plants), (n,), device="cuda", generator=draw)
+                basis = plants[index, body + 2 * delayed.flatten().long()]
         if slow:
             basis = qlag[body]
         polarity_now = t.randint(2, (n, 1, 1), device="cuda") * 2 - 1
@@ -378,6 +400,8 @@ def train(seed):
         name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
     if carry:
         name = "seq_carrypool" if "--pool" in sys.argv else "seq_carry"
+    if varied:
+        name = "seq_varied"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

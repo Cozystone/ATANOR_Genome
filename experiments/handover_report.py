@@ -5,11 +5,12 @@ from pathlib import Path
 import numpy as np
 
 
-def load(body, model):
-    path = Path(f"results/handover/{body}_{model}.jsonl")
+def load(body, model, bank=27000):
+    folder = "handover" if bank == 27000 else f"handover_{bank}"
+    path = Path(f"results/{folder}/{body}_{model}.jsonl")
     records = [json.loads(line) for line in path.read_text().splitlines()]
     assert [(r["bank"], r["seed"], r["body"]) for r in records] == [
-        (27000, s, b) for s in (1, 2) for b in (0, 1)
+        (bank, s, b) for s in (1, 2) for b in (0, 1)
     ]
     assert all(r["handover"] == body and abs(r["time"] - 134.4) < 1e-6 for r in records)
     x = np.array([r["rows"] for r in records])
@@ -54,3 +55,33 @@ if __name__ == "__main__":
             print(model, body, means.round(4), "late cells", metrics[:, 1].round(4))
             if body != "rigid":
                 print("transfer, adaptation, contrasts", gates(means, sham.mean(0)))
+
+
+def compare(bank=27000):
+    base, sham = load("rigid", "varied", bank)
+    good = True
+    for body in ("rigid", "spring", "slide"):
+        x, new = load(body, "varied", bank)
+        y, old = load(body, "context", bank)
+        np.testing.assert_array_equal(x[:, :, 0], y[:, :, 0])
+        np.testing.assert_array_equal(x[:, :64], base[:, :64])
+        delta = new[:, 1] - old[:, 1]
+        print(
+            bank,
+            body,
+            new.mean(0).round(4),
+            "late",
+            new[:, 1].round(4),
+            "change",
+            delta.round(4),
+        )
+        if body == "rigid":
+            good &= delta.mean() >= -0.03
+        else:
+            print("transfer, adaptation, contrasts", gates(new.mean(0), sham.mean(0)))
+            good &= delta.mean() >= 0.05 and (delta[1::2] > 0).all()
+    print("useful variation", good)
+
+
+if __name__ == "__main__":
+    compare()
