@@ -102,7 +102,12 @@ def sample(n=96, length=96, device="cuda"):
     return key, u, z
 
 
-def sequence(key, u, z):
+def motion(p, u, z, aligned=False):
+    direction = u.sign() if aligned else 1
+    return t.stack([p * u * direction, z * direction, u.abs()], -1)
+
+
+def sequence(key, u, z, aligned=False):
     # Prefix sufficient statistics exclude current events.
     def past(x):
         return t.cat([t.zeros_like(x[:, :1]), x[:, :-1]], 1)
@@ -116,20 +121,25 @@ def sequence(key, u, z):
     v = t.linalg.solve_ex(gram, key.unsqueeze(3))[0].squeeze(3)
     p = (v * rhs).sum(2)
     lev = (v * key).sum(2)
-    return t.stack([p, lev, past(p * u), past(z), past(u.abs())], 2)
+    return t.cat([t.stack([p, lev], 2), past(motion(p, u, z, aligned))], 2)
 
 
 def train(seed):
     t.manual_seed(540000 + seed)
     unit = "--unit" in sys.argv
-    shared = unit or "--shared" in sys.argv
+    aligned = "--frame" in sys.argv
+    shared = aligned or unit or "--shared" in sys.argv
     bound = shared or "--bound" in sys.argv
-    name = "unit" if unit else "shared" if shared else "bound" if bound else "trust"
+    name = (
+        "frame"
+        if aligned
+        else "unit" if unit else "shared" if shared else "bound" if bound else "trust"
+    )
     m = (Shared() if shared else Bound() if bound else Trust()).cuda()
     opt = t.optim.Adam(m.parameters())
     for i in range(2000):
         key, u, z = sample()
-        x = sequence(key, u, z)
+        x = sequence(key, u, z, aligned)
         if bound:
             x = bind(key, u, z, x, unit)
         pred = m(x)[0][:, :, 0]

@@ -1,5 +1,5 @@
 import json, sys
-from .trust import Trust, Bound, Shared, evidence
+from .trust import Trust, Bound, Shared, evidence, motion
 import numpy as np
 import torch as t
 from .rotor import Rotor, bend, P, F, hit
@@ -40,9 +40,14 @@ def run(seed, b, bank, n=128):
     code = bank + 2 * seed + b
     t.manual_seed(590000 + code)
     unit = "--unit" in sys.argv
-    shared = unit or "--shared" in sys.argv
+    aligned = "--frame" in sys.argv
+    shared = aligned or unit or "--shared" in sys.argv
     bound = shared or "--bound" in sys.argv
-    name = "unit" if unit else "shared" if shared else "bound" if bound else "trust"
+    name = (
+        "frame"
+        if aligned
+        else "unit" if unit else "shared" if shared else "bound" if bound else "trust"
+    )
     gate = Shared() if shared else Bound() if bound else Trust()
     prev = t.zeros(6 * n, 16)
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
@@ -90,7 +95,7 @@ def run(seed, b, bank, n=128):
             controls.append(raw)
             z = arm.advance(raw, duration)
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
-        last = t.cat([p * hist[:, :1], hist[:, 1:2], hist[:, :1].abs()], 1)
+        last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
         if bound:
             pastkey = key
             if "--shuffle" in sys.argv:

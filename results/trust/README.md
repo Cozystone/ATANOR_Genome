@@ -35,3 +35,15 @@ Full early conflict .2595 to .4067 and .2815 to .4303. Both missed +.15, so do n
 
 ## Evidence units
 Train and evaluate as Shared replacing --shared by --unit. Both miss +.15 (.2595 to .4028 and .2815 to .4308). Partial changed .2683 to .3933 and .2770 to .4023, unchanged .7877 to .7601 and .7752 to .7684. Shuffle drops .4028 to .3058. Do not adopt.
+
+## Motor frame symmetry · Astra
+
+Train with python -m experiments.trust --frame and run python -m experiments.trust_run 20000 --frame, repeat 21000, 22000 and 20000 --frame --shuffle. Run python -m experiments.trust_report to score. Requires prior study checkpoints. The network predicts response per command, so reversing the signs of both the command and displacement preserves the coefficient. Sign alignment of previous movement and forecast is an explicit inductive bias, not a learned symmetry. At zero command the aligned motion channels discard external drift. Weights, action budget and sensory stream match Shared in size.
+
+Bank | Full early old / frame | Aligned old / frame | Partial changed | Partial unchanged | Early return
+---|---|---|---|---|---
+20000 | .2595 / .4297 | .7826 / .7698 | .2683 / .4094 | .7877 / .7611 | .9230 / .9030
+21000 | .2815 / .4625 | .7770 / .7710 | .2770 / .4116 | .7752 / .7509 | .9249 / .9099
+22000 held out | .2848 / .4605 | .7657 / .7576 | .2942 / .4430 | .7815 / .7401 | .9295 / .9115
+
+All three pass the registered bank means. Shuffling prior visual keys on 20000 lowers .4297 to .3132 and fails. The +.15 comparator is the original motor controller, not Shared. Relative to Shared the first two full early gains are .0230 and .0322. Same two training seeds and two bodies across banks. All 12 cells improved full early reach, 9/12 by at least .15. Five cells lost more than .05 on partial unchanged (worst .077). Not an all-body guarantee. The fresh bank uses the same odd motor family. Do not infer spontaneous exploration, real camera transfer or learned compensation for asymmetric actuators.

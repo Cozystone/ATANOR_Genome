@@ -73,3 +73,19 @@ def test_motion_evidence_units():
     inputs = bind(key, u, z, x, True)
     t.testing.assert_close(inputs[:, 1:, 21:], (key * err.unsqueeze(-1))[:, :-1])
     assert not inputs[:, 0, 21:].any()
+
+
+def test_motor_frame_symmetry():
+    from experiments.trust import Shared, bind
+
+    key, u, z = sample(4, 32, "cpu")
+    sign = t.randint(0, 2, u.shape) * 2 - 1
+
+    def encode(a, b):
+        return bind(key, a, b, sequence(key, a, b, aligned=True))
+
+    x = encode(u, z)
+    y = encode(sign * u, sign * z)
+    t.testing.assert_close(x, y)
+    model = Shared()
+    t.testing.assert_close(model(x)[0], model(y)[0])
