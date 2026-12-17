@@ -30,6 +30,32 @@ class Bound(Trust):
         return x[:, :, :1] + self.out(t.cat([x[:, :, :2], y, match], 2)), (h1, h2)
 
 
+class Shared(Bound):
+    """Visual vector with axis-independent dynamics from the scalar stream."""
+
+    def __init__(self):
+        super().__init__()
+        self.local = nn.Linear(16, 2)
+
+    def forward(self, x, h=None):
+        y, h1 = self.core(x[:, :, :5], None if h is None else h[0])
+        decay, gain = self.local(y).chunk(2, -1)
+        log = F.logsigmoid(decay).cumsum(1)
+        drive = gain * x[:, :, 21:]
+        if x.size(1) == 1:
+            z = drive
+        else:
+            weights = (log - log.transpose(1, 2)).clamp_max(0).exp().tril()
+            z = weights @ drive
+        if h is not None:
+            z = z + log.exp() * h[1]
+        match = (z * x[:, :, 5:21]).sum(2, keepdim=True)
+        return x[:, :, :1] + self.out(t.cat([x[:, :, :2], y, match], 2)), (
+            h1,
+            z[:, -1:].contiguous(),
+        )
+
+
 def bind(key, u, z, x):
     residual = (z - u * x[:, :, 0]) * u.sign()
     prev = F.pad((key * residual[:, :, None])[:, :-1], (0, 0, 1, 0))
@@ -90,9 +116,10 @@ def sequence(key, u, z):
 
 def train(seed):
     t.manual_seed(540000 + seed)
-    bound = "--bound" in sys.argv
-    name = "bound" if bound else "trust"
-    m = (Bound() if bound else Trust()).cuda()
+    shared = "--shared" in sys.argv
+    bound = shared or "--bound" in sys.argv
+    name = "shared" if shared else "bound" if bound else "trust"
+    m = (Shared() if shared else Bound() if bound else Trust()).cuda()
     opt = t.optim.Adam(m.parameters())
     for i in range(2000):
         key, u, z = sample()

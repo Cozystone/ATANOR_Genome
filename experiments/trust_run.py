@@ -1,5 +1,5 @@
 import json, sys
-from .trust import Trust, Bound
+from .trust import Trust, Bound, Shared
 import numpy as np
 import torch as t
 from .rotor import Rotor, bend, P, F, hit
@@ -39,9 +39,10 @@ def run(seed, b, bank, n=128):
     eye.cuda()
     code = bank + 2 * seed + b
     t.manual_seed(590000 + code)
-    bound = "--bound" in sys.argv
-    name = "bound" if bound else "trust"
-    gate = Bound() if bound else Trust()
+    shared = "--shared" in sys.argv
+    bound = shared or "--bound" in sys.argv
+    name = "shared" if shared else "bound" if bound else "trust"
+    gate = Shared() if shared else Bound() if bound else Trust()
     prev = t.zeros(6 * n, 16)
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     hidden = None

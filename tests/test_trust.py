@@ -38,3 +38,21 @@ def test_bound_event_timing():
     y, h = model(a[:, :8])
     rest, _ = model(a[:, 8:], h)
     t.testing.assert_close(t.cat([y, rest], 1), model(a)[0])
+
+
+def test_shared_stream_and_basis():
+    from experiments.trust import Shared
+
+    t.manual_seed(401)
+    net = Shared()
+    x = t.randn(4, 32, 37)
+    expected = net(x)[0]
+    h = None
+    parts = []
+    for frame in x.split(1, 1):
+        y, h = net(frame, h)
+        parts.append(y)
+    t.testing.assert_close(t.cat(parts, 1), expected)
+    q = t.linalg.qr(t.randn(16, 16)).Q
+    rotated = t.cat([x[:, :, :5], x[:, :, 5:21] @ q, x[:, :, 21:] @ q], 2)
+    t.testing.assert_close(net(rotated)[0], expected)

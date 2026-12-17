@@ -27,3 +27,8 @@ Bank | Full baseline / scalar / bound | Aligned baseline / bound | Partial chang
 21000 | .2815 / .3167 / .3880 | .7770 / .7592 | .2770 / .3759 | .7752 / .7608
 
 Shuffling previous cues across lives on 20000 reduced bound to .3024 full and .3096 partial changed. Early return fell from .9230 to .9041 and .9249 to .9132. Late return reached .9597 and .9617 versus .9573 and .9593. Binding also adds capacity and command sign information, so its independent contribution remains unresolved.
+
+## Shared dynamics
+Run python -m experiments.trust --shared then python -m experiments.trust_run 20000 --shared (repeat 21000 and 20000 --shuffle --shared). Same visual stream, no newborn reflex. Training uses parallel prefix differences for the decay kernel, quadratic in sequence length. Online inference retains one scalar-core state and one visual vector. Correction parameters 1811 vs 3409 in Bound. Basis invariance applies to the correction when both input vectors rotate together.
+
+Full early conflict .2595 to .4067 and .2815 to .4303. Both missed +.15, so do not open 22000. Aligned .7826 to .7648 and .7770 to .7593. Partial changed .2683 to .3856 and .2770 to .3986, unchanged .7877 to .7505 and .7752 to .7556. Early return .9230 to .9073 and .9249 to .9142. Shuffle on 20000 reduced .4067 to .2962. No claim of independent confirmation or real sensor transfer.
