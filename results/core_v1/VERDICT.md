@@ -377,3 +377,16 @@ Single paired run, 6219695 seeds and protocol. Run python experiments/core_delay
 |archived GRU|75|100 to 40.69|93.68|2.293|1.698|1/6|
 
 Both beat the requested GRU count. Only cap alone meets the earlier 5/6 gate. Cap recovered initial A and B. Projection reduced A retention by 2.86pp, failing the drop limit on seeds 004 and 005 vs 005 alone. Admit cap only to phase 2 exploration. No independent replication or evidence for general forgetting protection. No retry.
+
+## Two-need outcome devaluation — Astra, failed and stopped
+
+6ffc4f8 capped ATCU 40 vs GRU 6, 205 parameters each. devaluation.json. Seeds 328102001–012. 4096 Adam steps of 32 parallel continuous streams, detach after three contacts, never reset h. Each life assigns two stable opposite tactile features randomly to two stores. Opposite colors and positions randomized. First two contacts random order without replacement from stores uniform [0,.25], third random object with fresh uniform stores and randomized color and position. Object input (feature,color,position), two shared scalar queries (0,channel sign,current fill) from same object state, MSE against observed increments. Carry object state through feedback (0,delta1,delta2). Each object delivers .5 to its store capped at 1. No external score for learning. Fixed selector maximizes sum of Creator whole over predicted fills clipped to valid nonnegative increments and capacity, ties left. Preference sign, equal weighting and candidate evaluation are imposed.
+
+Preflight 32 combinations: assignment from one observed change 100%, oracle selection 100%, left 50%. Frozen probes 512 histories per seed paired with opposite assignments. Both contacts from .125 each, then fork at (.25,.375) or reverse and satiate lower store to 1. First accuracy after satiation. Switch and sensory inversion require both respective choices correct. Change both color and position retaining identity. Erased restores pre-contact state, unseen uses unrelated mapping history. Both controls 50% by balanced design. Thresholds 85/80/80/75%, controls 45–55%. CPU max seed p95 single decision only.
+
+|model|first|joint switch|changed appearance/location|joint inversion|erased/unseen|peak carried norm|p95 ms|pass|
+|---|---|---|---|---|---|---|---|---|
+|ATCU|53.21|14.75|51.76|27.18|50/50|3.000001|.459|0/12|
+|GRU|59.42|17.41|40.34|31.74|50/50|2.416|.373|0/12|
+
+Before satiation, predicted larger increment identifies the positive-feature object's store only 49.95/51.28%. Post-satiation increment MSE .03413/.03239. True increments through same selector give 100% first choice. Upstream result prediction failed. No independent proof of learned valuation or motor execution. Forced passive exposure and choice proxy only. No retry or phase 3.
