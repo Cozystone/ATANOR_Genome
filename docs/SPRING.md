@@ -917,3 +917,10 @@ durations), including correlated illumination, no new student input or
 architecture. Same training and gates. Fresh 725300,725400 and published
 724100,724200. Compare predecessor on same starts. Freeze after this
 alignment; do not promote without prior skills.
+
+Astra decision: [final table](../results/conflict/README.md).
+Clock confirms causal resampling and correction, 3/4 conflict groups,
+4/4 missing-signal repair, 3/4 original contact on fresh starts.
+Only 2/4 joint, historical retention 4/4. Both-law checked success
+25 to 161/256, unchanged-law all success 232 to 200/250 eligible.
+Research branch only. Keep independent checkpoint.

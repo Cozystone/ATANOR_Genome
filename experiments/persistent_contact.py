@@ -35,8 +35,10 @@ def traces():
 
 def train(seed, arm="persistent"):
     t.manual_seed(seed)
+    from .contact_world.world import GAP
+
     m = load(seed, "history2").train().cuda()
-    continuing = arm in ("polarity", "matched", "gain", "preserved", "state")
+    continuing = arm in ("polarity", "matched", "gain", "preserved", "state", "clock")
     if continuing:
         m.load_state_dict(
             t.load(
@@ -46,7 +48,7 @@ def train(seed, arm="persistent"):
             )
         )
         m.requires_grad_(False)
-        if arm in ("gain", "preserved", "state"):
+        if arm in ("gain", "preserved", "state", "clock"):
             from .forecast_gain import Modulated
 
             m.cell = Modulated(m.cell)
@@ -77,12 +79,16 @@ def train(seed, arm="persistent"):
         deliver = draw < (reliability if arm == "persistent" else 0.5)
         if continuing:
             corrupt = rand(l, n, 1) < (
-                1 / 8 if arm in ("polarity", "gain", "preserved", "state") else 0
+                1 / 8
+                if arm in ("polarity", "gain", "preserved", "state", "clock")
+                else 0
             )
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
         h = p.new_zeros(1, n, WIDTH)
         pos = layouts[0]
+        gap = duration.new_full((n, 1), GAP)
+        unlit = reg < 0
         rows = []
         for i in range(l):
             dist = (pos[:, :, None] - c + t.pi) % (2 * t.pi) - t.pi
@@ -94,6 +100,10 @@ def train(seed, arm="persistent"):
             )
             hit = (inside & still[:, None, :]).unfold(-1, DWELL, 1).all(-1).any(-1)
             # Monotone rest-to-rest trajectories. A just-tasted bud needs release.
+            if arm == "clock":
+                blank = gap > 0
+                x = x.masked_fill(blank[:, :, None], 0.0)
+                hit = hit & ~blank[:, :, None]
             if i == 0:
                 x.zero_()
                 hit.zero_()
@@ -125,17 +135,33 @@ def train(seed, arm="persistent"):
                 inverted = t.where(end, MEAL - HARM - observed, -observed)
                 observed = t.where(corrupt[i], inverted, observed)
             light = (~dark.gather(1, a)).float()
+            if arm == "clock":
+                light = t.where(blank & unlit, 0.0, light)
+                elapsed = duration[a]
+                dwell = (
+                    (inside[:, :, :2] & still[:, None, :])
+                    .any(2)
+                    .unfold(-1, DWELL, 1)
+                    .all(-1)
+                )
+                arrival = dwell.float().argmax(-1).gather(1, a) + DWELL
+                gap = t.where(end, GAP - (elapsed - arrival), gap - elapsed)
+                unlit = t.where(end, shade[i], unlit)
             tr = m.trace(z.gather(1, a[..., None].expand(-1, -1, 8)), observed, light)
             _, h = m.cell(tr, h)
             rows.append((x, a, d, observed, light, end, clean))
-            sign = t.where((light == 0) & coin[i] & (reg != 0), -sign, sign)
+            sign = t.where(end & (light == 0) & coin[i] & (reg != 0), -sign, sign)
             rel = pos - p[a, -1, 0]
             locked = (
                 (sampled if i == 0 else (sampled | locked))
                 & (2 * (rel[:, 2:] / 2).sin().abs() <= radii[2])
                 & ~end
             )
-            pos = t.where(end, layouts[i], rel)
+            pos = (
+                t.where(end | blank, layouts[i], rel)
+                if arm == "clock"
+                else t.where(end, layouts[i], rel)
+            )
         return [t.stack(col, 1) for col in zip(*rows)]
 
     def step():
@@ -147,7 +173,7 @@ def train(seed, arm="persistent"):
             observed.squeeze(-1),
             light.squeeze(-1),
         )
-        if arm in ("preserved", "state"):
+        if arm in ("preserved", "state", "clock"):
             twin = m.trace(
                 z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
                 clean.squeeze(-1),
@@ -155,11 +181,11 @@ def train(seed, arm="persistent"):
             )
             tr = t.cat([tr, twin], 0)
         states, _ = m.cell(tr)
-        if arm in ("preserved", "state"):
+        if arm in ("preserved", "state", "clock"):
             states, student = states.chunk(2, 0)
             with t.no_grad():
                 ref = m.cell.base(twin)[0]
-            if arm == "state":
+            if arm in ("state", "clock"):
                 consistency = (student - ref).square().mean()
             else:
                 teacher = m.predict(nn_pad(ref), z)
@@ -178,7 +204,7 @@ def train(seed, arm="persistent"):
         loss = (selected[:, :-1] - target).square().mean() + (
             y[..., 0] - near
         ).square().mean()
-        if arm in ("preserved", "state"):
+        if arm in ("preserved", "state", "clock"):
             loss = loss + consistency
         loss.backward()
         opt.step()

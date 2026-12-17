@@ -88,3 +88,72 @@ Initial matched and polarity readouts predate the other-law fork.
 Earlier groups used 724300 for development and 724500/724600 for
 the first comparison, 724700/724800 for gain. Original retention uses
 the first 32 starts per group; omission uses all 64.
+
+## Why protecting weights alone was insufficient
+
+Output retention (preserved, 724900 and 725000) passed all four
+conflict and omission groups, original contact only 2/4. In 247
+strictly eligible starts out of 256, it sampled 163 times and completed
+158 repairs. In the next-scene response intervention, 161 sampled
+transitions had another live decision. Reversing the new evidence
+changed that decision in all 161 and changed the sign of the near
+forecast of that same movement in 159. The average was +.236 versus
+-.095. This was a sensory response, not necessarily a better choice
+than direct switching in the two-fruit task.
+
+State retains the recurrent trajectory of the unmodified network
+on the same simultaneous twin instead of matching final forecasts.
+On 725100 and 725200 it passed 4/4 conflict, 4/4 omission, 3/4 original
+contact. But only 1/4 original contact groups on the older published
+724100,724200. Repeating on another set is important because outcomes
+vary by start and seed.
+
+Clock also simulates an empty interval after meals during training.
+It estimates blank duration using the chosen pulse and predicted
+physical arrival. This is still a simplified proxy, not a native
+MuJoCo training run. The evaluation physics and scores are unchanged.
+To reproduce the final comparison, train state and clock from independent
+using the persistent_contact command above. Use starts 725300 and 725400
+in false_taste and false_retention for independent, state and clock.
+Use false_intervention on clock. For historical retention also run
+false_retention with 724100 724200. Run python -m experiments.false_table
+to see the matched results. The native viewer accepts, for example,
+python -m experiments.false_view state 1 725100. It shows three
+consecutive factual runs, hides the evaluator's counterfactual branches,
+and closes automatically. Checkpoints stay local under runs/.
+
+## Final fixed comparison (725300, 725400)
+
+Two seeds, 64 starts per group per seed. Same starts across models.
+Counts aggregate agent-start pairs for description only. Each gate
+uses each group separately. The clock arm did not improve the main
+conflict gate over state on these starts. It did improve retention
+on earlier published starts (original contact 4/4 vs 1/4).
+
+Model | Eligible / 256 | Checked | Checked good | Direct good | Both laws checked good | Conflict | Omission | Original
+---|---|---|---|---|---|---|---|---
+Independent | 250 | 29 | 28 | 204 | 25 | 0/4 | 4/4 | 2/4
+State | 251 | 174 | 163 | 39 | 161 | 3/4 | 4/4 | 3/4
+Clock | 250 | 174 | 163 | 37 | 161 | 3/4 | 4/4 | 3/4
+
+Clock seed 2 at 725300 had 29/63 checked good below 50%. At 725400
+it sampled in 14/32 first scenes below 50%, identical to independent.
+Thus only two of four fresh groups passed all gates jointly. Clock
+passed omission and original on all four earlier 724100/724200 groups.
+It did not preserve every score. Post-dark good in seed 1 declined
+from 316/418 and 317/420 to 267/399 and 311/459.
+On the unchanged law, counting direct and checked, clock succeeded
+200/250 vs prior 232/250. The ability to obtain corrective evidence
+costs decisions under a deadline. Do not promote as a blanket replacement.
+
+Clock rechecked in 174/250 vs 6/250 same movement with truthful prior
+and 4/250 inverted prior with sensed success. On the negative forecast
+subset the same three groups passed. Removing only the modulation at
+the contradictory transition cut rechecks to 28/250. New evidence
+inversion changed the next motor choice in 174/174, near prediction
+for the same command averaged +.242 vs -.101 and crossed zero in 173.
+None of the inverted checks led to good fruit. Both true-law branches
+were solved with rechecking in 161/250 eligible or 161/256 total.
+The modulation mechanism can suppress the entire updated state; this
+does not prove selective editing of a belief, general metacognition,
+or better decisions everywhere. No held-out checkpoint selection.

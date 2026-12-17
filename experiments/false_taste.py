@@ -14,7 +14,7 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
-    if arm in ("gain", "preserved", "state"):
+    if arm in ("gain", "preserved", "state", "clock"):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
