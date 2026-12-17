@@ -52,3 +52,28 @@ class TestCore(unittest.TestCase):
             with t.no_grad():
                 (m.core.body if direct else m.core.read).weight.add_(change[0].T)
             t.testing.assert_close(m.core.values(self.x,self.u),expected)
+
+    def test_output_projection_matches_applied_weights(self):
+        from atcu.core_v1 import OutputPlastic, Standard
+        for c in (Core(),Standard('gru'),Standard('mlp')):
+            m=OutputPlastic(c)
+            x,u=self.x[:1],self.u[:1,:1]
+            y=step(x,u)
+            d=m.change(x,u,y,finish(y,u))
+            after=m.forecast(x,u,d)
+            _,before=m.signal(x,u)
+            self.assertLessEqual((y-after).norm().item(),(y-before).norm().item()+1e-6)
+            expected=m.forecast(self.x,self.u,d)
+            with t.no_grad():
+                c.read.weight.add_(d[0,:-1].T)
+                c.read.bias.add_(d[0,-1])
+            t.testing.assert_close(m.signal(self.x,self.u)[1],expected)
+
+    def test_output_zero_is_finite(self):
+        from atcu.core_v1 import OutputPlastic
+        m=OutputPlastic(Core())
+        m.direction.data.zero_()
+        u=self.u[:,:1]
+        y=step(self.x,u)
+        d=m.change(self.x,u,y,finish(y,u))
+        self.assertTrue(t.equal(d,t.zeros_like(d)))

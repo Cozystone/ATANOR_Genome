@@ -81,3 +81,45 @@ class Plastic(nn.Module):
     def score(self,z):
         return self.core.whole(z.squeeze(-1) if self.core.direct else self.core.logits(z))
 
+
+
+class Standard(Core):
+    def __init__(self, kind):
+        nn.Module.__init__(self)
+        self.direct=False
+        self.kind=kind
+        w=6 if kind=='gru' else 10
+        self.sense=nn.Sequential(nn.Linear(2,w),nn.Tanh())
+        self.motor=nn.GRUCell(1,w) if kind=='gru' else nn.Sequential(nn.Linear(w+1,w),nn.Tanh())
+        self.read=nn.Linear(w,2)
+        self.body=nn.Linear(w,1)
+        self.opt=t.optim.Adam(self.parameters())
+
+    def features(self,x,u):
+        h=self.sense(x).unsqueeze(1).expand(-1,u.size(1),-1)
+        if self.kind=='gru':
+            return self.motor(u.reshape(-1,1),h.reshape(u.numel(),-1)).reshape(*u.shape,-1)
+        return self.motor(t.cat([h,u.unsqueeze(-1)],-1))
+
+
+class OutputPlastic(Plastic):
+    def __init__(self, core):
+        nn.Module.__init__(self)
+        self.core=core.requires_grad_(False)
+        self.direction=nn.Parameter(t.randn(2,2))
+
+    def change(self,x,u,y,s,fixed=False):
+        if fixed:
+            update=super().change(x,u,y,s,True)
+            return t.cat([update,t.zeros_like(update[:,:1])],1)
+        _,z=self.signal(x,u)
+        v=z@self.direction
+        scale=((y-z)*v).sum(-1,keepdim=True)/v.square().sum(-1,keepdim=True).clamp_min(t.finfo(v.dtype).eps)
+        head=self.core.read
+        affine=t.cat([head.weight.T,head.bias[None]],0)
+        return scale*(affine@self.direction)
+
+    def forecast(self,x,u,change):
+        h,z=self.signal(x,u)
+        return z+h@change[:,:-1]+change[:,-1:]
+

@@ -1,0 +1,2216 @@
+{
+  "('atcu', 1)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.38335084915161133,
+        "copy": 0.4529375433921814,
+        "shuffle": 0.43192389607429504
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.11269884556531906,
+        "copy": 0.45485442876815796,
+        "shuffle": 0.4146476984024048
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.012168290093541145,
+        "copy": 0.4552006125450134,
+        "shuffle": 0.6789668798446655
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.004905273672193289,
+        "copy": 0.44407033920288086,
+        "shuffle": 0.6581498980522156
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.0032868091948330402,
+        "copy": 0.4736481010913849,
+        "shuffle": 0.6928622126579285
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8515625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.080078125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.083984375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0732421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.072265625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0771484375
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('gru', 1)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.329753577709198,
+        "copy": 0.4529375433921814,
+        "shuffle": 0.334074467420578
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.24372029304504395,
+        "copy": 0.45485442876815796,
+        "shuffle": 0.24853593111038208
+      },
+      {
+        "normal": 0.5439453125,
+        "exchange": 0.4560546875,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.18805858492851257,
+        "copy": 0.4552006125450134,
+        "shuffle": 0.20546957850456238
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.15271927416324615,
+        "copy": 0.44407033920288086,
+        "shuffle": 0.1928940862417221
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.13536816835403442,
+        "copy": 0.4736481010913849,
+        "shuffle": 0.23911765217781067
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.9169921875,
+          "frozen": 1.0,
+          "negative": 0.798828125,
+          "fixed": 0.80859375
+        },
+        "flip": {
+          "normal": 0.3779296875,
+          "frozen": 0.0,
+          "negative": 0.083984375,
+          "fixed": 0.384765625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.87890625,
+          "frozen": 1.0,
+          "negative": 0.6787109375,
+          "fixed": 0.8095703125
+        },
+        "flip": {
+          "normal": 0.501953125,
+          "frozen": 0.0,
+          "negative": 0.109375,
+          "fixed": 0.3662109375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.7939453125,
+          "frozen": 1.0,
+          "negative": 0.408203125,
+          "fixed": 0.79296875
+        },
+        "flip": {
+          "normal": 0.6005859375,
+          "frozen": 0.0,
+          "negative": 0.25390625,
+          "fixed": 0.390625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8134765625,
+          "frozen": 1.0,
+          "negative": 0.38671875,
+          "fixed": 0.8095703125
+        },
+        "flip": {
+          "normal": 0.6142578125,
+          "frozen": 0.0,
+          "negative": 0.232421875,
+          "fixed": 0.3701171875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.822265625,
+          "frozen": 1.0,
+          "negative": 0.384765625,
+          "fixed": 0.7998046875
+        },
+        "flip": {
+          "normal": 0.595703125,
+          "frozen": 0.0,
+          "negative": 0.2236328125,
+          "fixed": 0.3837890625
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('mlp', 1)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.31424832344055176,
+        "copy": 0.4529375433921814,
+        "shuffle": 0.31496602296829224
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.20607347786426544,
+        "copy": 0.45485442876815796,
+        "shuffle": 0.20840200781822205
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16998755931854248,
+        "copy": 0.4552006125450134,
+        "shuffle": 0.17829641699790955
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.15516778826713562,
+        "copy": 0.44407033920288086,
+        "shuffle": 0.1684786081314087
+      },
+      {
+        "normal": 0.9814453125,
+        "exchange": 0.0185546875,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16454149782657623,
+        "copy": 0.4736481010913849,
+        "shuffle": 0.18629685044288635
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.9267578125,
+          "frozen": 0.9892578125,
+          "negative": 0.8544921875,
+          "fixed": 0.5595703125
+        },
+        "flip": {
+          "normal": 0.1689453125,
+          "frozen": 0.0107421875,
+          "negative": 0.064453125,
+          "fixed": 0.455078125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.912109375,
+          "frozen": 0.98828125,
+          "negative": 0.7685546875,
+          "fixed": 0.5546875
+        },
+        "flip": {
+          "normal": 0.2421875,
+          "frozen": 0.01171875,
+          "negative": 0.091796875,
+          "fixed": 0.458984375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8076171875,
+          "frozen": 0.98828125,
+          "negative": 0.4716796875,
+          "fixed": 0.537109375
+        },
+        "flip": {
+          "normal": 0.5263671875,
+          "frozen": 0.01171875,
+          "negative": 0.224609375,
+          "fixed": 0.4375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.701171875,
+          "frozen": 0.9873046875,
+          "negative": 0.3359375,
+          "fixed": 0.5625
+        },
+        "flip": {
+          "normal": 0.66015625,
+          "frozen": 0.0126953125,
+          "negative": 0.3125,
+          "fixed": 0.4619140625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.716796875,
+          "frozen": 0.98046875,
+          "negative": 0.298828125,
+          "fixed": 0.5205078125
+        },
+        "flip": {
+          "normal": 0.701171875,
+          "frozen": 0.01953125,
+          "negative": 0.2900390625,
+          "fixed": 0.4306640625
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('atcu', 2)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.0068359375,
+        "exchange": 0.9931640625,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.3904455304145813,
+        "copy": 0.47203168272972107,
+        "shuffle": 0.4177352488040924
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.09251753985881805,
+        "copy": 0.46085578203201294,
+        "shuffle": 0.4554775357246399
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.02399323880672455,
+        "copy": 0.47176593542099,
+        "shuffle": 0.6853589415550232
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.009362698532640934,
+        "copy": 0.4641287624835968,
+        "shuffle": 0.6618703603744507
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.006889958865940571,
+        "copy": 0.46719086170196533,
+        "shuffle": 0.6997802257537842
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.109375,
+          "fixed": 0.357421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.35546875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3232421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.4853515625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3505859375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9267578125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3310546875
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('gru', 2)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.513567328453064,
+        "copy": 0.47203168272972107,
+        "shuffle": 0.5276175737380981
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.328485906124115,
+        "copy": 0.46085578203201294,
+        "shuffle": 0.37172430753707886
+      },
+      {
+        "normal": 0.9970703125,
+        "exchange": 0.0029296875,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.2602168023586273,
+        "copy": 0.47176593542099,
+        "shuffle": 0.4045557379722595
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.1678820252418518,
+        "copy": 0.4641287624835968,
+        "shuffle": 0.511836051940918
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.07874806225299835,
+        "copy": 0.46719086170196533,
+        "shuffle": 0.6274794340133667
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.8408203125,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.1962890625,
+          "frozen": 0.0,
+          "negative": 0.0478515625,
+          "fixed": 0.53125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.861328125,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.32421875,
+          "frozen": 0.0,
+          "negative": 0.001953125,
+          "fixed": 0.5166015625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.822265625,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7392578125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.5107421875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8564453125,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.95703125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.5537109375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8779296875,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.984375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.486328125
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('mlp', 2)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.4082600176334381,
+        "copy": 0.47203168272972107,
+        "shuffle": 0.41274961829185486
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.18935522437095642,
+        "copy": 0.46085578203201294,
+        "shuffle": 0.1945105940103531
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.17133335769176483,
+        "copy": 0.47176593542099,
+        "shuffle": 0.1858188956975937
+      },
+      {
+        "normal": 0.52734375,
+        "exchange": 0.47265625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16333632171154022,
+        "copy": 0.4641287624835968,
+        "shuffle": 0.18700793385505676
+      },
+      {
+        "normal": 0.818359375,
+        "exchange": 0.181640625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.15574383735656738,
+        "copy": 0.46719086170196533,
+        "shuffle": 0.200380340218544
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.81640625,
+          "frozen": 0.8330078125,
+          "negative": 0.8115234375,
+          "fixed": 0.6611328125
+        },
+        "flip": {
+          "normal": 0.1875,
+          "frozen": 0.1669921875,
+          "negative": 0.1748046875,
+          "fixed": 0.3623046875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.796875,
+          "frozen": 0.8046875,
+          "negative": 0.796875,
+          "fixed": 0.7099609375
+        },
+        "flip": {
+          "normal": 0.2001953125,
+          "frozen": 0.1953125,
+          "negative": 0.201171875,
+          "fixed": 0.408203125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.822265625,
+          "frozen": 0.822265625,
+          "negative": 0.802734375,
+          "fixed": 0.7353515625
+        },
+        "flip": {
+          "normal": 0.1962890625,
+          "frozen": 0.177734375,
+          "negative": 0.1728515625,
+          "fixed": 0.4189453125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.794921875,
+          "frozen": 0.826171875,
+          "negative": 0.802734375,
+          "fixed": 0.720703125
+        },
+        "flip": {
+          "normal": 0.2080078125,
+          "frozen": 0.173828125,
+          "negative": 0.201171875,
+          "fixed": 0.3994140625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.810546875,
+          "frozen": 0.81640625,
+          "negative": 0.7939453125,
+          "fixed": 0.69140625
+        },
+        "flip": {
+          "normal": 0.2060546875,
+          "frozen": 0.18359375,
+          "negative": 0.17578125,
+          "fixed": 0.3896484375
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('atcu', 3)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.10546875,
+        "exchange": 0.89453125,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.39422667026519775,
+        "copy": 0.4629761874675751,
+        "shuffle": 0.39077669382095337
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.10944361984729767,
+        "copy": 0.46236199140548706,
+        "shuffle": 0.39925041794776917
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.010856425389647484,
+        "copy": 0.4609856605529785,
+        "shuffle": 0.6321446895599365
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.007734008599072695,
+        "copy": 0.4595696032047272,
+        "shuffle": 0.6620365381240845
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.006530713755637407,
+        "copy": 0.45650696754455566,
+        "shuffle": 0.6660524010658264
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0087890625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.001953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.5517578125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0009765625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9697265625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0009765625
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('gru', 3)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.3646177053451538,
+        "copy": 0.4629761874675751,
+        "shuffle": 0.38916897773742676
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.24050273001194,
+        "copy": 0.46236199140548706,
+        "shuffle": 0.30738434195518494
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.13402962684631348,
+        "copy": 0.4609856605529785,
+        "shuffle": 0.28757864236831665
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.050893478095531464,
+        "copy": 0.4595696032047272,
+        "shuffle": 0.3988526463508606
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.010170185938477516,
+        "copy": 0.45650696754455566,
+        "shuffle": 0.5651171803474426
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.001953125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.158203125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.4619140625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.123046875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9794921875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1416015625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1533203125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.14453125
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('mlp', 3)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.3485534191131592,
+        "copy": 0.4629761874675751,
+        "shuffle": 0.3442622721195221
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.23249492049217224,
+        "copy": 0.46236199140548706,
+        "shuffle": 0.23143267631530762
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.1734548658132553,
+        "copy": 0.4609856605529785,
+        "shuffle": 0.17552423477172852
+      },
+      {
+        "normal": 0.8408203125,
+        "exchange": 0.1591796875,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.1684046983718872,
+        "copy": 0.4595696032047272,
+        "shuffle": 0.17409692704677582
+      },
+      {
+        "normal": 0.6591796875,
+        "exchange": 0.3408203125,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16572600603103638,
+        "copy": 0.45650696754455566,
+        "shuffle": 0.17894960939884186
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.6953125,
+          "frozen": 0.6533203125,
+          "negative": 0.6845703125,
+          "fixed": 0.513671875
+        },
+        "flip": {
+          "normal": 0.3115234375,
+          "frozen": 0.3466796875,
+          "negative": 0.322265625,
+          "fixed": 0.4306640625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.69140625,
+          "frozen": 0.63671875,
+          "negative": 0.625,
+          "fixed": 0.544921875
+        },
+        "flip": {
+          "normal": 0.3701171875,
+          "frozen": 0.36328125,
+          "negative": 0.3330078125,
+          "fixed": 0.453125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.6494140625,
+          "frozen": 0.6416015625,
+          "negative": 0.64453125,
+          "fixed": 0.5263671875
+        },
+        "flip": {
+          "normal": 0.3369140625,
+          "frozen": 0.3583984375,
+          "negative": 0.369140625,
+          "fixed": 0.439453125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.634765625,
+          "frozen": 0.6298828125,
+          "negative": 0.6328125,
+          "fixed": 0.5341796875
+        },
+        "flip": {
+          "normal": 0.357421875,
+          "frozen": 0.3701171875,
+          "negative": 0.3828125,
+          "fixed": 0.451171875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.6533203125,
+          "frozen": 0.6611328125,
+          "negative": 0.5927734375,
+          "fixed": 0.5380859375
+        },
+        "flip": {
+          "normal": 0.3916015625,
+          "frozen": 0.3388671875,
+          "negative": 0.3701171875,
+          "fixed": 0.43359375
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('atcu', 4)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.3818359375,
+        "exchange": 0.6181640625,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.3399322032928467,
+        "copy": 0.46076202392578125,
+        "shuffle": 0.4526377320289612
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.13899773359298706,
+        "copy": 0.46502092480659485,
+        "shuffle": 0.5681875348091125
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.052002258598804474,
+        "copy": 0.4649895429611206,
+        "shuffle": 0.7011409997940063
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.021677060052752495,
+        "copy": 0.47484898567199707,
+        "shuffle": 0.7268121242523193
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.010757213458418846,
+        "copy": 0.4559227228164673,
+        "shuffle": 0.6717186570167542
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0849609375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.1015625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.177734375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.1044921875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.166015625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.1083984375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.16796875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.1337890625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.197265625
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('gru', 4)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.4775828719139099,
+        "copy": 0.46076202392578125,
+        "shuffle": 0.4661649465560913
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.3485985994338989,
+        "copy": 0.46502092480659485,
+        "shuffle": 0.37027138471603394
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.2745046019554138,
+        "copy": 0.4649895429611206,
+        "shuffle": 0.3654446601867676
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.21175870299339294,
+        "copy": 0.47484898567199707,
+        "shuffle": 0.4313935935497284
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.13489389419555664,
+        "copy": 0.4559227228164673,
+        "shuffle": 0.537993848323822
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.9072265625,
+          "frozen": 1.0,
+          "negative": 0.9775390625,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.3740234375,
+          "frozen": 0.0,
+          "negative": 0.029296875,
+          "fixed": 0.083984375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8740234375,
+          "frozen": 1.0,
+          "negative": 0.953125,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.4970703125,
+          "frozen": 0.0,
+          "negative": 0.0068359375,
+          "fixed": 0.0771484375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.857421875,
+          "frozen": 1.0,
+          "negative": 0.9443359375,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.6083984375,
+          "frozen": 0.0,
+          "negative": 0.0048828125,
+          "fixed": 0.091796875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8408203125,
+          "frozen": 1.0,
+          "negative": 0.931640625,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.748046875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0693359375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.8330078125,
+          "frozen": 1.0,
+          "negative": 0.939453125,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.828125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0908203125
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('mlp', 4)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.41053318977355957,
+        "copy": 0.46076202392578125,
+        "shuffle": 0.42468392848968506
+      },
+      {
+        "normal": 0.5732421875,
+        "exchange": 0.4267578125,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.30198532342910767,
+        "copy": 0.46502092480659485,
+        "shuffle": 0.32608920335769653
+      },
+      {
+        "normal": 0.849609375,
+        "exchange": 0.150390625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.2246539145708084,
+        "copy": 0.4649895429611206,
+        "shuffle": 0.26481539011001587
+      },
+      {
+        "normal": 0.806640625,
+        "exchange": 0.193359375,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16755074262619019,
+        "copy": 0.47484898567199707,
+        "shuffle": 0.23242346942424774
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.13410541415214539,
+        "copy": 0.4559227228164673,
+        "shuffle": 0.22730611264705658
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.9521484375,
+          "frozen": 1.0,
+          "negative": 0.931640625,
+          "fixed": 0.8984375
+        },
+        "flip": {
+          "normal": 0.091796875,
+          "frozen": 0.0,
+          "negative": 0.078125,
+          "fixed": 0.208984375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.9462890625,
+          "frozen": 1.0,
+          "negative": 0.916015625,
+          "fixed": 0.875
+        },
+        "flip": {
+          "normal": 0.10546875,
+          "frozen": 0.0,
+          "negative": 0.0771484375,
+          "fixed": 0.20703125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.9501953125,
+          "frozen": 1.0,
+          "negative": 0.923828125,
+          "fixed": 0.890625
+        },
+        "flip": {
+          "normal": 0.1123046875,
+          "frozen": 0.0,
+          "negative": 0.0771484375,
+          "fixed": 0.21484375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.947265625,
+          "frozen": 1.0,
+          "negative": 0.9404296875,
+          "fixed": 0.876953125
+        },
+        "flip": {
+          "normal": 0.099609375,
+          "frozen": 0.0,
+          "negative": 0.0791015625,
+          "fixed": 0.1728515625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.93359375,
+          "frozen": 1.0,
+          "negative": 0.9326171875,
+          "fixed": 0.8974609375
+        },
+        "flip": {
+          "normal": 0.1005859375,
+          "frozen": 0.0,
+          "negative": 0.0947265625,
+          "fixed": 0.2001953125
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('atcu', 5)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.5537109375,
+        "exchange": 0.4462890625,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.40429043769836426,
+        "copy": 0.46455860137939453,
+        "shuffle": 0.37194180488586426
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.0989670678973198,
+        "copy": 0.4644499123096466,
+        "shuffle": 0.357288658618927
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.01148298755288124,
+        "copy": 0.46937939524650574,
+        "shuffle": 0.6581439971923828
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.006325357593595982,
+        "copy": 0.457431823015213,
+        "shuffle": 0.674373984336853
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.0051688519306480885,
+        "copy": 0.4543951153755188,
+        "shuffle": 0.665985643863678
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.419921875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0224609375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.6845703125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.01953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.876953125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0224609375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9853515625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.01953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9990234375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.015625
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('gru', 5)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.5617327690124512,
+        "copy": 0.46455860137939453,
+        "shuffle": 0.5611606240272522
+      },
+      {
+        "normal": 0.662109375,
+        "exchange": 0.337890625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.3269466161727905,
+        "copy": 0.4644499123096466,
+        "shuffle": 0.3304426670074463
+      },
+      {
+        "normal": 0.8876953125,
+        "exchange": 0.1123046875,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.24344448745250702,
+        "copy": 0.46937939524650574,
+        "shuffle": 0.2539684474468231
+      },
+      {
+        "normal": 0.62890625,
+        "exchange": 0.37109375,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.1874433159828186,
+        "copy": 0.457431823015213,
+        "shuffle": 0.20716030895709991
+      },
+      {
+        "normal": 0.9765625,
+        "exchange": 0.0234375,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.15896989405155182,
+        "copy": 0.4543951153755188,
+        "shuffle": 0.20431993901729584
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.681640625,
+          "frozen": 0.978515625,
+          "negative": 0.703125,
+          "fixed": 0.7080078125
+        },
+        "flip": {
+          "normal": 0.39453125,
+          "frozen": 0.021484375,
+          "negative": 0.130859375,
+          "fixed": 0.41015625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.671875,
+          "frozen": 0.9697265625,
+          "negative": 0.69921875,
+          "fixed": 0.701171875
+        },
+        "flip": {
+          "normal": 0.427734375,
+          "frozen": 0.0302734375,
+          "negative": 0.1142578125,
+          "fixed": 0.392578125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.681640625,
+          "frozen": 0.974609375,
+          "negative": 0.6904296875,
+          "fixed": 0.705078125
+        },
+        "flip": {
+          "normal": 0.4755859375,
+          "frozen": 0.025390625,
+          "negative": 0.1171875,
+          "fixed": 0.4169921875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.65625,
+          "frozen": 0.9697265625,
+          "negative": 0.6669921875,
+          "fixed": 0.69921875
+        },
+        "flip": {
+          "normal": 0.4990234375,
+          "frozen": 0.0302734375,
+          "negative": 0.12109375,
+          "fixed": 0.41796875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.6689453125,
+          "frozen": 0.974609375,
+          "negative": 0.6875,
+          "fixed": 0.693359375
+        },
+        "flip": {
+          "normal": 0.5166015625,
+          "frozen": 0.025390625,
+          "negative": 0.1240234375,
+          "fixed": 0.392578125
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('mlp', 5)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.4271193742752075,
+        "copy": 0.46455860137939453,
+        "shuffle": 0.42345601320266724
+      },
+      {
+        "normal": 0.5947265625,
+        "exchange": 0.4052734375,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.2512311041355133,
+        "copy": 0.4644499123096466,
+        "shuffle": 0.2521860897541046
+      },
+      {
+        "normal": 0.505859375,
+        "exchange": 0.494140625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.18971386551856995,
+        "copy": 0.46937939524650574,
+        "shuffle": 0.19249585270881653
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.17052128911018372,
+        "copy": 0.457431823015213,
+        "shuffle": 0.1743137687444687
+      },
+      {
+        "normal": 0.7294921875,
+        "exchange": 0.2705078125,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.16413912177085876,
+        "copy": 0.4543951153755188,
+        "shuffle": 0.17102929949760437
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.701171875,
+          "frozen": 0.7431640625,
+          "negative": 0.6845703125,
+          "fixed": 0.5556640625
+        },
+        "flip": {
+          "normal": 0.298828125,
+          "frozen": 0.2568359375,
+          "negative": 0.314453125,
+          "fixed": 0.4833984375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.6923828125,
+          "frozen": 0.728515625,
+          "negative": 0.6728515625,
+          "fixed": 0.5263671875
+        },
+        "flip": {
+          "normal": 0.318359375,
+          "frozen": 0.271484375,
+          "negative": 0.34375,
+          "fixed": 0.4619140625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.7158203125,
+          "frozen": 0.748046875,
+          "negative": 0.6572265625,
+          "fixed": 0.5654296875
+        },
+        "flip": {
+          "normal": 0.322265625,
+          "frozen": 0.251953125,
+          "negative": 0.3115234375,
+          "fixed": 0.5029296875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.6669921875,
+          "frozen": 0.7138671875,
+          "negative": 0.615234375,
+          "fixed": 0.544921875
+        },
+        "flip": {
+          "normal": 0.3671875,
+          "frozen": 0.2861328125,
+          "negative": 0.35546875,
+          "fixed": 0.48828125
+        }
+      },
+      {
+        "same": {
+          "normal": 0.685546875,
+          "frozen": 0.7314453125,
+          "negative": 0.6416015625,
+          "fixed": 0.5654296875
+        },
+        "flip": {
+          "normal": 0.3359375,
+          "frozen": 0.2685546875,
+          "negative": 0.3251953125,
+          "fixed": 0.48828125
+        }
+      }
+    ],
+    "ok": false
+  },
+  "('atcu', 6)": {
+    "params": 195,
+    "one": [
+      {
+        "normal": 0.4091796875,
+        "exchange": 0.5908203125,
+        "block": 0.5,
+        "actual": 0.0,
+        "mse": 0.2896939814090729,
+        "copy": 0.4599507451057434,
+        "shuffle": 0.36488741636276245
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.04112215340137482,
+        "copy": 0.45581310987472534,
+        "shuffle": 0.49151498079299927
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.008122461847960949,
+        "copy": 0.45447078347206116,
+        "shuffle": 0.6740803122520447
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.0063519724644720554,
+        "copy": 0.4689333736896515,
+        "shuffle": 0.69291752576828
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.005938845686614513,
+        "copy": 0.46272361278533936,
+        "shuffle": 0.7202019095420837
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.5126953125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.095703125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.65234375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.107421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8203125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.08984375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9013671875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.109375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9755859375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1044921875
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('gru', 6)": {
+    "params": 201,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.4340776801109314,
+        "copy": 0.4599507451057434,
+        "shuffle": 0.4348907768726349
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.34826961159706116,
+        "copy": 0.45581310987472534,
+        "shuffle": 0.352342814207077
+      },
+      {
+        "normal": 0.712890625,
+        "exchange": 0.287109375,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.3098622262477875,
+        "copy": 0.45447078347206116,
+        "shuffle": 0.33733129501342773
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.25684645771980286,
+        "copy": 0.4689333736896515,
+        "shuffle": 0.36412400007247925
+      },
+      {
+        "normal": 1.0,
+        "exchange": 0.0,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.15404686331748962,
+        "copy": 0.46272361278533936,
+        "shuffle": 0.4327760636806488
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 0.3154296875,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.759765625,
+          "frozen": 0.0,
+          "negative": 0.1640625,
+          "fixed": 0.2236328125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 0.2763671875,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7783203125,
+          "frozen": 0.0,
+          "negative": 0.154296875,
+          "fixed": 0.2255859375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 0.2412109375,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7900390625,
+          "frozen": 0.0,
+          "negative": 0.1240234375,
+          "fixed": 0.224609375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 0.2216796875,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7939453125,
+          "frozen": 0.0,
+          "negative": 0.0888671875,
+          "fixed": 0.205078125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 0.224609375,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8525390625,
+          "frozen": 0.0,
+          "negative": 0.0556640625,
+          "fixed": 0.2138671875
+        }
+      }
+    ],
+    "ok": true
+  },
+  "('mlp', 6)": {
+    "params": 183,
+    "one": [
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.4083841145038605,
+        "copy": 0.4599507451057434,
+        "shuffle": 0.403230220079422
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.24501386284828186,
+        "copy": 0.45581310987472534,
+        "shuffle": 0.24471347033977509
+      },
+      {
+        "normal": 0.6396484375,
+        "exchange": 0.3603515625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.17348657548427582,
+        "copy": 0.45447078347206116,
+        "shuffle": 0.17608588933944702
+      },
+      {
+        "normal": 0.59375,
+        "exchange": 0.40625,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.17361567914485931,
+        "copy": 0.4689333736896515,
+        "shuffle": 0.1789887249469757
+      },
+      {
+        "normal": 0.5,
+        "exchange": 0.5,
+        "block": 0.5,
+        "actual": 1.0,
+        "mse": 0.17038430273532867,
+        "copy": 0.46272361278533936,
+        "shuffle": 0.1811632663011551
+      }
+    ],
+    "two": [
+      {
+        "same": {
+          "normal": 0.5556640625,
+          "frozen": 0.5,
+          "negative": 0.544921875,
+          "fixed": 0.490234375
+        },
+        "flip": {
+          "normal": 0.447265625,
+          "frozen": 0.5,
+          "negative": 0.4462890625,
+          "fixed": 0.5068359375
+        }
+      },
+      {
+        "same": {
+          "normal": 0.5673828125,
+          "frozen": 0.5068359375,
+          "negative": 0.5498046875,
+          "fixed": 0.5126953125
+        },
+        "flip": {
+          "normal": 0.455078125,
+          "frozen": 0.4931640625,
+          "negative": 0.4521484375,
+          "fixed": 0.5107421875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.4970703125,
+          "frozen": 0.51953125,
+          "negative": 0.5595703125,
+          "fixed": 0.494140625
+        },
+        "flip": {
+          "normal": 0.4423828125,
+          "frozen": 0.48046875,
+          "negative": 0.4765625,
+          "fixed": 0.513671875
+        }
+      },
+      {
+        "same": {
+          "normal": 0.5615234375,
+          "frozen": 0.486328125,
+          "negative": 0.521484375,
+          "fixed": 0.5029296875
+        },
+        "flip": {
+          "normal": 0.4755859375,
+          "frozen": 0.513671875,
+          "negative": 0.451171875,
+          "fixed": 0.5087890625
+        }
+      },
+      {
+        "same": {
+          "normal": 0.541015625,
+          "frozen": 0.484375,
+          "negative": 0.51953125,
+          "fixed": 0.4912109375
+        },
+        "flip": {
+          "normal": 0.484375,
+          "frozen": 0.515625,
+          "negative": 0.4658203125,
+          "fixed": 0.4990234375
+        }
+      }
+    ],
+    "ok": false
+  }
+}

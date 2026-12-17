@@ -46,9 +46,9 @@ def check(m,g):
     return ok,out
 
 
-def fresh(seed,direct,k):
+def fresh(seed,direct,k,factory=None):
     t.manual_seed(seed)
-    c=Core(direct=direct)
+    c=Core(direct=direct) if factory is None else factory()
     g=stream(10000+seed)
     x,u=draw(g,1024)
     u=u[:,:1]
@@ -60,9 +60,9 @@ def fresh(seed,direct,k):
     return rate(c.values(q,v),finish(world(q,v,k),v))
 
 
-def run(seed,direct,path,ref,frozen=False):
-    m=load(seed,direct)
-    m.load_state_dict(t.load(f'runs/plastic_{direct}_{seed}.pt',weights_only=True))
+def run(seed,direct,path,ref,frozen=False,model=None,slow=True):
+    m=load(seed,direct) if model is None else model
+    if model is None: m.load_state_dict(t.load(f'runs/plastic_{direct}_{seed}.pt',weights_only=True))
     c=m.core.requires_grad_(True)
     if frozen:
         c.sense.requires_grad_(False)
@@ -83,10 +83,15 @@ def run(seed,direct,path,ref,frozen=False):
             item=[a[i:i+1] for a in (x,u,y,s)]
             with t.no_grad():
                 d=m.change(*item)[0].T
-            c.observe(*item)
+            if slow:
+                c.observe(*item)
             with t.no_grad():
                 layer=c.body if direct else c.read
-                layer.weight.add_(d)
+                if model is None:
+                    layer.weight.add_(d)
+                else:
+                    layer.weight.add_(d[:,:-1])
+                    layer.bias.add_(d[:,-1])
             if (i+1)%(n//4)==0:
                 row=test(m,h)
                 history.append(row)
@@ -120,4 +125,3 @@ if __name__=='__main__':
     with ProcessPoolExecutor(max_workers=4) as pool:
         out={str(j):r for j,r in zip(jobs,pool.map(worker,jobs))}
     (ROOT/'gate3.json').write_text(json.dumps(out,indent=2))
-
