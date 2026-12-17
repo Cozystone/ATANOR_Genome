@@ -20,7 +20,15 @@ def transform(d, v, stage):
     return (v, v / 2, (v + d) / 2**0.5, (v - d) / 2**0.5)[stage]
 
 
-def train(seed, order_test=False, consolidate=False):
+def reconstruct(remap, endpoint, pred):
+    for step in (2, 1, 0):
+        endpoint = remap(endpoint, pred[step::3])
+    return endpoint
+
+
+def train(seed, order_test=False, consolidate=False, horizon=False):
+    if horizon and (not order_test or consolidate):
+        raise ValueError("horizon requires order-test without consolidation")
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
@@ -39,12 +47,24 @@ def train(seed, order_test=False, consolidate=False):
         angle = t.randint(8, (32, 1), device="cuda") * (t.pi / 4)
         sensors = mix(d, v, angle)
         travel = d + v * (4 * t.rand(32, 1, device="cuda") - 2)
+        if horizon:
+            with t.random.fork_rng(devices=[0]):
+                total = travel.reshape(4, 3, 32, 1).sum(1).repeat_interleave(3, 0)
+                start, end = sights(eye, total, False)
         before, after = sights(eye, travel, False)
+        if horizon and not t.equal(start, before):
+            raise RuntimeError("unmatched first frames")
         stats = t.zeros(32, rule.width, device="cuda")
         pred = []
         for x, y, z in zip(before, after, sensors):
             pred.append((rule.slope(stats) * z).sum(-1, keepdim=True))
             stats = rule(stats, x, y, z)
+        if horizon:
+            return (
+                (reconstruct(remap, end[::3], t.stack(pred)) - before[::3])
+                .square()
+                .mean()
+            )
         return (remap(after, t.stack(pred)) - before).square().mean()
 
     t.manual_seed(404000 + seed)
@@ -75,14 +95,17 @@ def train(seed, order_test=False, consolidate=False):
                     if consolidate:
                         learner.step(rule)
                     count += 1
-                    with t.no_grad():
+                    if not horizon:
                         for a, b in zip(avg.parameters(), rule.parameters()):
-                            a.lerp_(b, 1 / count)
-                if name == "forward":
+                            a.lerp_(b.detach(), 1 / count)
+                if name == "forward" and not horizon:
                     ref = t.load(f"runs/shift_{stage}_{seed}.pt", weights_only=True)
                     for k, v in rule.state_dict().items():
                         t.testing.assert_close(v, ref[k], rtol=0, atol=0)
                 print(seed, name, stage, flush=True)
+            if horizon:
+                t.save(rule.state_dict(), f"runs/order_{name}_three_{seed}.pt")
+                continue
             for tag, m in (("raw", rule), ("avg", avg)):
                 path = f"runs/order_{name}_{tag}_{seed}.pt"
                 if consolidate:
@@ -120,4 +143,9 @@ def train(seed, order_test=False, consolidate=False):
 if __name__ == "__main__":
     import sys
 
-    train(int(sys.argv[1]), "--order-test" in sys.argv, "--consolidate" in sys.argv)
+    train(
+        int(sys.argv[1]),
+        "--order-test" in sys.argv,
+        "--consolidate" in sys.argv,
+        "--three" in sys.argv,
+    )

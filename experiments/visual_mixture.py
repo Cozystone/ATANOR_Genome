@@ -107,14 +107,19 @@ class Mixture(ContactTiming):
         self.audit = []
         self.joint_stats = []
 
-    def compare_shifts(self, seed, order_test=False, consolidate=False):
+    def compare_shifts(self, seed, order_test=False, consolidate=False, horizon=False):
+        if horizon and (not order_test or consolidate):
+            raise ValueError("incompatible horizon options")
         from copy import deepcopy
 
         self.snapshots = [] if order_test else [self.rule]
         paths = (
             [
                 f"runs/order_{name}_{tag}_{seed}.pt"
-                for tag in ("raw", "learned" if consolidate else "avg")
+                for tag in (
+                    "raw",
+                    "three" if horizon else "learned" if consolidate else "avg",
+                )
                 for name in ("forward", "reverse")
             ]
             if order_test

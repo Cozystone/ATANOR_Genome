@@ -78,3 +78,13 @@ def test_order_panel_keeps_distinct_models(monkeypatch):
     ]
     assert [m.keep[0].item() for m in model.snapshots] == [1, 2, 3, 4]
     assert not model.stats.any()
+
+
+def test_backward_reconstruction_order_and_boundaries():
+    from experiments.shift_mix import reconstruct
+
+    z = t.arange(1.0, 7.0).requires_grad_()
+    out = reconstruct(lambda x, d: 10 * x + d, t.zeros(2), z)
+    t.testing.assert_close(out, t.tensor([321.0, 654.0]))
+    out[1].backward()
+    t.testing.assert_close(z.grad, t.tensor([0.0, 0.0, 0.0, 1.0, 10.0, 100.0]))
