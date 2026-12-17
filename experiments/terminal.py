@@ -208,7 +208,7 @@ def train(seed):
 
         assert coverage
         with t.random.fork_rng(devices=[]):
-            twins = Twins()
+            twins = Twins("--split-credit" in sys.argv)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     slow = "--delayed-only" in sys.argv
@@ -356,7 +356,7 @@ def train(seed):
         ctx = t.stack([u, z, v, dz, w], 1)
         if learned:
             events = t.cat([ctx, pos - (z + dz)[:, None]], 1)
-            twins.step(model.heads[0], h, forecast, events, event)
+            twins.step(model.heads[0], h, forecast, events, event, p[0])
             model.observe(events)
             if i % 1000 == 0:
                 print(seed, i, flush=True)
@@ -408,7 +408,12 @@ def train(seed):
     if learned:
         assert not twins.loss
         for m in twins.models:
-            t.save(m.cpu().state_dict(), f"runs/synapses_{int(m.blind)}_{seed}.pt")
+            label = (
+                f"split_{int(m.centered)}"
+                if twins.split
+                else f"synapses_{int(m.blind)}"
+            )
+            t.save(m.cpu().state_dict(), f"runs/{label}_{seed}.pt")
         return
     name = "extend" if extend else "terminal"
     if causal:

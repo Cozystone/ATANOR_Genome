@@ -1,11 +1,15 @@
 """Paired evaluation of contact-driven vs motion-only learned synapses."""
 
+import sys
 import numpy as np
 from .contact_feedback_report import panel
 
 if __name__ == "__main__":
     scores = {}
-    for kind in ("touch", "blind"):
+    arms = (
+        ("split", "uncentered") if "--split-credit" in sys.argv else ("touch", "blind")
+    )
+    for kind in arms:
         print(kind)
         stats, ceilings = zip(
             *(panel(body, kind) for body in ("rigid", "spring", "slide"))
@@ -28,5 +32,5 @@ if __name__ == "__main__":
                 for row, ceiling in zip(scores[kind][1:], ceilings[1:])
             ),
         )
-    diff = scores["touch"] - scores["blind"]
-    print("touch effect", diff.round(4), "gate", (diff[1:, 1] >= 0.02).all())
+    diff = scores[arms[0]] - scores[arms[1]]
+    print(arms[0] + " effect", diff.round(4), "gate", (diff[1:, 1] >= 0.02).all())

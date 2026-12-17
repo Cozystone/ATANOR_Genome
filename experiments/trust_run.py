@@ -147,6 +147,10 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     feedback = None
     calibration = []
     learned = "--learned-contact" in sys.argv
+    split = "--split-credit" in sys.argv
+    centered = "--uncentered" not in sys.argv
+    if split:
+        assert learned and "--blind-contact" not in sys.argv
     if learned or "--contact-feedback" in sys.argv:
         from .contact_feedback import ContactFeedback
 
@@ -159,9 +163,16 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             from .learned_contact import Synapses
 
             blind = "--blind-contact" in sys.argv
-            feedback = Synapses(blind)
+            if split:
+                from .learned_contact import SplitSynapses
+
+                feedback = SplitSynapses(centered)
+                label = f"split_{int(centered)}"
+            else:
+                feedback = Synapses(blind)
+                label = f"synapses_{int(blind)}"
             feedback.load_state_dict(
-                t.load(f"runs/synapses_{int(blind)}_{seed}.pt", weights_only=True)
+                t.load(f"runs/{label}_{seed}.pt", weights_only=True)
             )
         else:
             feedback = ContactFeedback(6 * n, control.heads[0][-1].in_features)
@@ -406,6 +417,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(centered=centered) if split else {}),
                 **(dict(blind_contact=blind) if learned else {}),
                 **(dict(calibration=calibration) if calibration else {}),
                 **(dict(forks=forks) if forks else {}),

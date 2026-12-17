@@ -9,7 +9,11 @@ def panel(body, kind=None):
 
     base = load(f"results/trust/transfer_varied_{body}.jsonl")
     folder = "contact_feedback" if kind is None else f"learned_contact/{kind}"
+    if kind in ("split", "uncentered"):
+        folder = f"split_credit/{kind}"
     new = load(f"results/{folder}/{body}.jsonl")
+    if kind in ("split", "uncentered"):
+        assert all(r["centered"] == (kind == "split") for r in new)
     if kind is not None:
         assert all(row["blind_contact"] == (kind == "blind") for row in new)
     assert len(base) == len(new) == 4
