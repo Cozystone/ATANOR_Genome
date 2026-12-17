@@ -700,3 +700,25 @@ Independent partner laws failed. Own minus exchanged forecast feedback
 gave -1.54 and +1.28 percentage points on paired life means. Reject the
 private feedback advantage claim. No autonomous sampling or lifelong
 retention result. Development starts only. Stop per registration.
+
+### Astra / private sensing preregistration
+
+One differentiable experiment, no survival or action labels. Three
+actuators excite an unknown signed linear response, independent noisy
+readings. Same initial sweep for everyone, then two free unit movements.
+Train through physics on prediction of subsequent independent sensory
+readings under the sweep. Motor sees only its current predicted readings.
+Test on fresh bodies with noise .75 and unseen .95. Compare own vs
+exchanging only the motor input with another body's forecast each turn,
+random movements and stale (first forecast reused for second movement).
+Also compare to blinded constant motor input. No hidden response supplied
+to learner. Zero forecast expected latent MSE 1, true response 0.
+Before training verify headroom by repeating first two axes and by
+sampling the smallest absolute posterior mean (evaluation only).
+Three seeds, 8192 paired starts per condition. Require every seed and
+noise: >=5% less latent MSE than paired exchange and random, >=1% less
+than stale, better final sign choice than exchange, both updates reduce
+MSE, and shuffled motor input hurts with paired 95% lower bound >0.
+Check same-body exchange across independent noisy histories too (same
+5% gate). One fit per seed. Failure stops this claim. Passing only
+establishes active sensing in a simulator, not general self-awareness.
