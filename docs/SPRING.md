@@ -87,3 +87,6 @@ Bank 39900. Train the same visual update with sensor magnitudes 1/2, 1, 2 sample
 
 ### Accumulating evidence for travel gain — Astra
 Gain transfer missed all six. Same data, optimizer, loss and evaluation bank. Replace the single-state rule with recurrent evidence features. Learn a scalar visual difference projection and retain exponentially averaged cross-products with measured travel and travel energy, learned retention, use least squares slope. Fixed form assumes a scalar linear sensor. Require previous criteria plus .03 hidden over first gain training in every window. No tuning.
+
+### Learned combinations of sensory changes — Astra
+Bank 39900. Replace prescribed slope with 16 learned products of projections of concatenated visual change and sensor, learned retention per channel, normalized state and a learned linear readout. No explicit gain labels, division by motion energy or selected cross terms. Same training and all previous criteria. Require hidden noninferiority within .03 of evidence additionally in every window. Report exact control agreement and paired differences. No tuning.
