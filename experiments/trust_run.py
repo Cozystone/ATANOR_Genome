@@ -261,7 +261,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             or oracle_motion
         )
         assert ceiling and "--relook" not in sys.argv
-        if timed:
+        if "--budget" in sys.argv:
+            assert timed and "--four" not in sys.argv
+            from .sensory_budget import Budget
+
+            mixed = Budget(seed, code, n, spring)
+        elif timed:
             from .visual_timing import Timed
 
             mixed = Timed(seed, code, n, spring, "--four" in sys.argv)

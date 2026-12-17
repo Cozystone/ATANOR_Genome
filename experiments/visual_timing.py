@@ -56,13 +56,20 @@ def second_pair(eye, f, g, stable, held):
     return (looks[0] - looks[1]).abs()
 
 
-def train(seed, four=False):
+def train(seed, four=False, budget=False):
     t.manual_seed(212000 + seed)
     rng = np.random.default_rng(212000 + seed)
     eye = Strip().cuda().requires_grad_(False)
     weights = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in weights.items() if k.startswith("eye.")})
     m = Gates().cuda()
+    if budget:
+        from .sensory_budget import Selector, frozen
+
+        assert four
+        with t.random.fork_rng(devices=[]):
+            m = Selector().cuda()
+            two, full = [a.cuda() for a in frozen(seed)]
     opt = t.optim.Adam(m.parameters())
     steps, n = 12, 32
     total = 2 * steps * n
@@ -92,24 +99,31 @@ def train(seed, four=False):
             target = t.where(
                 mask[0, ..., None], reveal[0], reveal[1, idx, np.arange(n)]
             )
-        state = t.zeros_like(x[0, 0])
-        output = []
-        for j, (a, b) in enumerate(zip(x.unbind(1), y.unbind(1))):
-            pred, state = m.step(a, b, state, None if extra is None else extra[:, j])
-            output.append(pred)
-        loss = (t.stack(output) - target).square().mean()
+        if budget:
+            loss = m.loss(x, y, extra, target, two, full)
+        else:
+            state = t.zeros_like(x[0, 0])
+            output = []
+            for j, (a, b) in enumerate(zip(x.unbind(1), y.unbind(1))):
+                pred, state = m.step(
+                    a, b, state, None if extra is None else extra[:, j]
+                )
+                output.append(pred)
+            loss = (t.stack(output) - target).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
         if i % 500 == 0:
             print(seed, i, loss.item(), flush=True)
     label = "four" if four else "visual_timing"
+    if budget:
+        label = "budget"
     t.save(m.cpu().state_dict(), f"runs/{label}_{seed}.pt")
 
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed, "--four" in sys.argv)
+        train(seed, "--four" in sys.argv, "--budget" in sys.argv)
 
 
 class Timed(Mixed):
@@ -123,7 +137,7 @@ class Timed(Mixed):
         label = "four" if four else "visual_timing"
         self.gates.load_state_dict(t.load(f"runs/{label}_{seed}.pt", weights_only=True))
 
-    def sense(self, i, start, eye, h, g, f):
+    def scene(self, i, start, eye, h, g, f):
         n = self.n
         origin = (start[:, 1:3].sum(1) if self.spring else start[:, 1]).reshape(6, n)
         preview = self.show[i]
@@ -147,6 +161,14 @@ class Timed(Mixed):
         pair = t.stack([now, marker])
         stable = t.tensor(np.stack([~self.hidden, preview]))
         y = t.where(stable[..., None], pair, pair.roll(1, 1))
+        return origin, preview, seed, texture, offset, x, y, stable
+
+    def sense(self, i, start, eye, h, g, f):
+        n = self.n
+        origin, preview, seed, texture, offset, x, y, stable = self.scene(
+            i, start, eye, h, g, f
+        )
+        shown = x[1]
         extra = None
         if self.four:
             with t.random.fork_rng(devices=[0]):
