@@ -1,0 +1,5 @@
+# Motor development without calibration · Astra
+
+Use PICTURE_TOUCH world and TERMINAL schedule. No initial pulse and no drive coefficient presented to the developing motor. In 16-reach development lives with constant unknown drive, predict the next first displacement per command via online scalar least squares on executed first commands and sensed displacements. Start at zero. This engineered estimator is a training scaffold and matches the linear physics; test still uses visual WEAVE feedback over conflicting objects. No resets triggered by prediction failure. Retrain the motor from scratch twice. Prior appearance encoder and observation reader retain their separate synthetic pulse training. Do not claim whole-system removal.
+
+Same motor gates on 7000 and 8000 plus untouched 9000 (mean far >=.81, first return >=.85, advantage over shifted >=.20, worst >=.75). Include all starts. Pulse trials are diagnostic only. Compare development with identical 16-reach drive schedule and privileged pulse if needed to attribute differences. No hyperparameter search.
