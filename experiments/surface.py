@@ -7,7 +7,7 @@ from .motifs_test import Feedback, Moments
 from .temporal import Motor, restore_all, LIVE, grid, scene, reach
 
 
-def stream(b, n, rounds=33, stable=False):
+def stream(b, n, rounds=33, stable=False, with_index=False):
     r = np.random.default_rng(710031 + b)
 
     def unit(x):
@@ -22,9 +22,13 @@ def stream(b, n, rounds=33, stable=False):
         for j in r.random((n, 4)).argsort(1).T:
             idx = np.arange(n), j
             f = (other if second else a)[idx] + r.normal(size=(n, 16)) * 0.05 / 4
-            yield i, t.tensor(unit(f)).float(), signs[idx] * (
-                -1 if second else 1
-            ), r.uniform(-1, 1, n)
+            row = (
+                i,
+                t.tensor(unit(f)).float(),
+                signs[idx] * (-1 if second else 1),
+                r.uniform(-1, 1, n),
+            )
+            yield (*row, j) if with_index else row
 
 
 @t.no_grad()

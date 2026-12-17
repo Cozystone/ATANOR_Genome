@@ -1,0 +1,129 @@
+import json, sys
+from .trust import Trust, Bound
+import numpy as np
+import torch as t
+from .rotor import Rotor, bend, P, F, hit
+from .terminal import Terminal
+from .picture_run import (
+    choose,
+    read,
+    stream,
+    Reader,
+    Feedback,
+    Moments,
+    features,
+    view,
+    frames,
+    LIVE,
+)
+from .scale_eye import Fusion
+
+
+@t.no_grad()
+def run(seed, b, bank, n=128):
+    base = Terminal(seed, "extend", "causal_")
+    adapted = Terminal(seed, "extend", "causal_")
+    eye = Fusion()
+    reader = Reader()
+    for m, name in [
+        (base, "causal_extend"),
+        (adapted, "curved"),
+        (eye, "free_eye"),
+        (reader, "free_reader"),
+    ]:
+        m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    for k, v in base.state_dict().items():
+        if k.startswith(("eye.", "heads.0.")):
+            assert t.equal(v, adapted.state_dict()[k])
+    adapted.eye.cuda()
+    eye.cuda()
+    code = bank + 2 * seed + b
+    t.manual_seed(590000 + code)
+    bound = "--bound" in sys.argv
+    name = "bound" if bound else "trust"
+    gate = Bound() if bound else Trust()
+    prev = t.zeros(6 * n, 16)
+    gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    hidden = None
+    last = t.zeros(6 * n, 3)
+    arm = Rotor(b, 6 * n)
+    mem, mom = Feedback(6 * n), Moments(6 * n)
+    rows = []
+    for i, (_, f, s, g, item) in enumerate(stream(code, n, 48, with_index=True)):
+        signs = np.tile(s, 6)
+        if 64 <= i < 128:
+            signs[2 * n : 4 * n] *= -1
+            signs[4 * n :] *= np.tile(np.where(item < 2, 1, -1), 2)
+        start = arm.state.copy()
+        img = t.nn.functional.avg_pool2d(
+            frames(f.cuda(), t.tensor(g, device="cuda"), True), 8
+        )
+        h = adapted.eye(img).cpu().repeat(6, 1)
+        first = eye(img).cpu().repeat(6, 1)
+        ask = reader.choose(
+            features(first[:, None], mem, mom.modal(t.ones(6 * n, 1)))[:, 0]
+        )
+        second = view(eye, f, g, True).repeat(6, 1)
+        key = read(reader, t.stack([first, second], 1), mem, mom, ask)
+        p = mem.read(key)
+        lev = (
+            (t.bmm(mem.inverse, key.double()[:, :, None])[:, :, 0] * key)
+            .sum(1, True)
+            .float()
+        )
+        x = t.cat([p, lev, last], 1)
+        if bound:
+            x = t.cat([x, key, prev], 1)
+        y, hidden = gate(x[:, None], hidden if "--ablate" not in sys.argv else None)
+        forecast = p.clone()
+        for j in [1, 3, 5]:
+            sl = slice(j * n, (j + 1) * n)
+            forecast[sl] = y[sl, 0]
+        c = np.tile([-0.65, 2.5], 3 * n) if 64 <= i < 128 else np.zeros(6 * n)
+        hist = h[:, :0]
+        controls = []
+        for j, (menu, duration) in enumerate(zip([P, P, F], [3, 3, 8])):
+            u = choose(adapted, h, j, hist if j else mom.modal(forecast), menu)
+            raw = bend(u[:, 0].numpy().astype(float), c) * signs
+            controls.append(raw)
+            z = arm.advance(raw, duration)
+            hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+        last = t.cat([p * hist[:, :1], hist[:, 1:2], hist[:, :1].abs()], 1)
+        if bound:
+            pastkey = key
+            if "--shuffle" in sys.argv:
+                pastkey = key.view(6, n, 16).roll(1, 1).flatten(0, 1)
+            prev = pastkey * (hist[:, 1:2] - hist[:, :1] * p) * hist[:, :1].sign()
+        mem.update(key, p, hist[:, :2], True)
+        mom.update(hist[:, :2])
+        target = start[:, 1] + np.tile(g, 6)
+        ok = hit(target, arm.state[:, 1]).reshape(6, n)
+        if "--quiet" not in sys.argv:
+            j = n + i % 2
+            LIVE.write_text(
+                json.dumps(
+                    [
+                        [5, 7.5][b],
+                        target[j],
+                        [u[j] for u in controls],
+                        0,
+                        start[j].tolist(),
+                    ]
+                )
+            )
+        far = abs(g) > 0.55
+        counts = []
+        for mask in [far, far & (item < 2), far & (item >= 2)]:
+            counts.append([int(mask.sum()), *ok[:, mask].sum(1).tolist()])
+        rows.append(counts)
+    assert np.allclose(arm.state[:, 0], 134.4)
+    print(
+        json.dumps(dict(seed=seed, body=b, bank=bank, time=arm.state[0, 0], rows=rows)),
+        flush=True,
+    )
+
+
+if __name__ == "__main__":
+    for seed in (1, 2):
+        for b in (0, 1):
+            run(seed, b, int(sys.argv[1]))
