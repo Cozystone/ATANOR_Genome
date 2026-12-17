@@ -465,3 +465,10 @@ when acting. No contact identity, trigger or exploration reward. This
 contrast includes time and cue effects, not pure information. 720400
 and fresh 722000, both seeds >=58/64 volatile, stable and irrelevant
 checks per round <= half volatile, original world gates unchanged.
+
+### Astra | learn the distribution of prediction errors
+Contrast fails 24/35 and 17/38. Return to unchanged sequential decision
+scores and add auxiliary self prediction. For every hypothetical action
+predict the squared mismatch of the predicted sensory representation
+and the actual next bodily signal (detached targets). Allow gradient to
+shape representation. Zero direct uncertainty bonus. Same gates and banks.

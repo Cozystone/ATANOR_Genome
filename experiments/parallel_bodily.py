@@ -41,6 +41,12 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
+class Contrast(Temporal):
+    def predict(self,h,z,s):
+        near,change=self.head(t.cat([h,z,s[...,None]],-1))[...,:2].unbind(-1)
+        return t.stack((near if self.near else near+change,near),-1)
+
+
 class Motor(Temporal):
     def __init__(self, seed):
         super().__init__(seed)
@@ -81,10 +87,11 @@ def train(
     continuous=False,
     context=False,
     motor=False,
+    contrast=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        Motor(seed)
+        Contrast(seed) if contrast else Motor(seed)
         if motor
         else Context(seed)
         if context
@@ -191,6 +198,9 @@ def train(
             future = val(
                 t.cat([after.view(n, l, 33, 16), outs[..., None]], -1)
             ).squeeze(-1)
+            if contrast:
+                baseline=val(t.cat([hx,outs[...,None]],-1)).squeeze(-1)
+                future = (future-baseline)*(outs>0)-delta
             target = y[..., 0].detach().amax(2)
             if realized:
                 # Query the next independent layout at the actual ending store.
@@ -259,6 +269,7 @@ def train(
         name = "context"
     if motor:
         name = "motor"
+    if contrast: name="contrast"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
