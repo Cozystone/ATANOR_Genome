@@ -15,9 +15,21 @@ class Changing(Field):
         return gain*self.texture+sigma*t.randn(self.n,12,generator=self.g)
 
 
-def moving(seed,net,o,read):
+class Adapted(Changing):
+    energy=0.
+    count=0
+
+    def skin(self):
+        z=super().skin()
+        power=z.square().sum()
+        self.count+=1
+        self.energy=self.energy+power
+        return t.nn.functional.normalize(z,dim=-1)*(self.energy/self.count).sqrt()
+
+
+def moving(seed,net,o,read,adapt=False):
     b=field(seed,net,o,read)
-    b.w.__class__=Changing
+    b.w.__class__=Adapted if adapt else Changing
     b.w.clock=1536 if read else 0
     return b
 
@@ -25,6 +37,8 @@ def moving(seed,net,o,read):
 @t.no_grad()
 def assess(seed,net,mode):
     build=body if mode=='cross' else moving
+    if mode=='adapt':
+        build=lambda seed,net,o,read: moving(seed,net,o,read,True)
     pair=[build(seed,net,o,False) for o in (False,True)]
     out=[]
     for b in pair:
@@ -38,6 +52,11 @@ def assess(seed,net,mode):
             r[name]=x.stream('new')
         v=r['kept']
         r['transfer']=v['meal']>=.8 and v['hit']>=.8 and v['skip']<=.2 and v['whole']>=.79 and v['meal']>=.2+max(r[k]['meal'] for k in ('blank','opposite'))
+        if mode=='adapt':
+            bare=build(seed,net,bool(i),True)
+            bare.base=pair[i].base
+            bare.state=pair[i].state
+            r['steady']=bare.stream('steady')
     Path(f'runs/e13{mode}_{seed}.json').write_text(json.dumps(out,allow_nan=False)+'\n')
 
 

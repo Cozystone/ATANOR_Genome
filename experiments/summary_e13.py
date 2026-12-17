@@ -7,7 +7,7 @@ import sys
 def report(root,tag,start):
     pairs=[json.loads((Path(root)/f'e13{tag}_{i}.json').read_text()) for i in range(start,start+6)]
     rows=sum(pairs,[])
-    if tag in ('x','cross','moving'):
+    if tag in ('x','cross','moving','adapt'):
         print(tag,sum(all(r['transfer'] for r in p) for p in pairs),
               [round(mean(r[k]['meal'] for r in rows),4) for k in ('kept','blank','opposite')])
         return
