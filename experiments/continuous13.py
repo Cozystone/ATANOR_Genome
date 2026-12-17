@@ -16,12 +16,12 @@ def old_sets(seed,b,sets):
 
 
 @t.no_grad()
-def run(seed,net,tag='u',observer=None):
+def run(seed,net,tag='u',observer=None,make_update=updater):
     bodies=[]
     rows=[]
     for opp in (False,True):
         b=Trial(seed,net,opp)
-        u=updater(seed,b,'composite')
+        u=make_update(seed,b,'composite')
         sets=[]
         for i in range(2):
             if i:

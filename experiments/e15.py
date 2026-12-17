@@ -1,0 +1,98 @@
+"""Counterfactual update branches see identical observations, never test labels."""
+from copy import deepcopy
+from .e14 import model, Expanded, t, sys, run
+from .e13 import updater, Path, json
+from atcu.impact import Impact
+
+
+class Proposals(Expanded):
+    def change(self,state,z,p,a,y):
+        shadow = super().change(state[0],z,p,a,y)
+        return shadow,state[1]
+
+    def blank(self):
+        shadow = super().blank()
+        return shadow,shadow[1]
+
+
+class Compare:
+    def __init__(self,seed,b,arm):
+        self.b = b
+        self.u = updater(seed,b,'composite')
+        self.arm = arm
+        self.impact = Impact()
+        self.pending = None
+        self.buf = []
+        self.counts = [0]*4
+
+    @property
+    def step(self):
+        return self.u.step
+
+    def condition(self,k,skin,state):
+        if not self.buf:
+            self.h = getattr(self,"last_h",None)
+        self.k,self.skin = k.transpose(0,1),skin
+        self.u.condition(k,skin,state)
+
+    def errors(self,branches):
+        x,a,y,skin,k = [t.stack(v,1) for v in zip(*self.buf)]
+        out = []
+        for base,weights in branches:
+            p,_ = base(x,self.h)
+            q = self.b.ctx.predict(x,p,k)
+            z = self.b.layer.encode(x,skin,p,q)
+            for w in weights:
+                r = self.b.layer.predict((None,w),z,q)
+                out.append(r[...,0].gather(2,a[...,None]).flatten()-y.flatten())
+        return t.stack(out)
+
+    def __call__(self,x,a,y):
+        self.buf.append((x,a,y,self.skin[:,0],self.k[:,0]))
+        if len(self.buf)<9:
+            self.u(x,a,y)
+            return
+        if self.pending is not None:
+            branches,record = self.pending
+            self.impact.observe(record,self.errors(branches))
+        due = (self.u.count+1)*9 >= 128
+        old = deepcopy(self.b.base) if due else self.b.base
+        self.u(x,a,y)
+        shadow,w = self.b.state
+        weights = (w,shadow[1])
+        branches = [(old,weights)]
+        if due:
+            branches.append((deepcopy(self.b.base),weights))
+        ids = t.arange(1,2*len(branches))
+        features,pred = self.impact.forecast(self.errors(branches),ids)
+        self.pending = branches,(ids,features,pred)
+        choice = len(ids) if self.arm=='a' else int(t.cat((pred.new_zeros(1),pred)).argmin())
+        if due and choice<2:
+            self.b.base.load_state_dict(old.state_dict())
+        self.b.state = shadow,weights[choice%2]
+        self.counts[choice] += 1
+        self.last_h = self.b.h
+        self.buf.clear()
+
+
+def evaluate(seed,arm):
+    t.set_num_threads(1)
+    net = model(seed,'a')
+    net.__class__ = Proposals
+    trials = []
+
+    def make(seed,b,mode):
+        trials.append(Compare(seed,b,arm))
+        return trials[-1]
+
+    rows = run(seed,net,None,make_update=make)
+    for r,u in zip(rows,trials,strict=True):
+        r['choices'] = u.counts
+        r['risk'] = u.impact.stats.tolist()
+        r['behavior'] = r['transfer'] and r['stress']['passed'] and r['stress']['preserved']
+    Path(f'runs/e15{arm}_{seed}.json').write_text(json.dumps(rows,allow_nan=False)+'\n')
+
+
+if __name__=='__main__':
+    for arm in sys.argv[2:]:
+        evaluate(int(sys.argv[1]),arm)
