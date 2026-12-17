@@ -56,8 +56,13 @@ class Shared(Bound):
         )
 
 
-def bind(key, u, z, x):
-    residual = (z - u * x[:, :, 0]) * u.sign()
+def evidence(u, z, p, unit=False):
+    err = (z - u * p) * u.sign()
+    return err / u.abs().masked_fill(u == 0, 1) if unit else err
+
+
+def bind(key, u, z, x, unit=False):
+    residual = evidence(u, z, x[:, :, 0], unit)
     prev = F.pad((key * residual[:, :, None])[:, :-1], (0, 0, 1, 0))
     return t.cat([x, key, prev], 2)
 
@@ -116,16 +121,17 @@ def sequence(key, u, z):
 
 def train(seed):
     t.manual_seed(540000 + seed)
-    shared = "--shared" in sys.argv
+    unit = "--unit" in sys.argv
+    shared = unit or "--shared" in sys.argv
     bound = shared or "--bound" in sys.argv
-    name = "shared" if shared else "bound" if bound else "trust"
+    name = "unit" if unit else "shared" if shared else "bound" if bound else "trust"
     m = (Shared() if shared else Bound() if bound else Trust()).cuda()
     opt = t.optim.Adam(m.parameters())
     for i in range(2000):
         key, u, z = sample()
         x = sequence(key, u, z)
         if bound:
-            x = bind(key, u, z, x)
+            x = bind(key, u, z, x, unit)
         pred = m(x)[0][:, :, 0]
         loss = (pred * u - z).square().mean()
         opt.zero_grad()

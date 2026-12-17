@@ -10,3 +10,6 @@ Retrospective split of the first eight by first and second encounters (stream pe
 
 ## Match the evidence units · Astra
 Feedback.update(unit=True) learns displacement per command. Shared previously received displacement residuals in raw units, making identical actuator surprises depend on the exploratory movement magnitude. Change only the vector drive to signed residual per absolute executed command, zero on silence, in training and inference. No new thresholds. Same loss in displacement units, same RNG, conditions, gates, shuffle, confirmation rule as Shared. Curvature and sensor noise can make small movements misleading. No newborn optics.
+
+## Motor frame symmetry · Astra
+Return to Shared (raw vector drive). The scalar stream sees predicted and actual displacement but only unsigned command magnitude. Align both displacements with the executed command before feeding the GRU. This removes nuisance left/right variation for odd actuator responses and exposes sign agreement across successive different commands. It could hide asymmetric or externally forced motion. Same training, gates, banks, shuffle and confirmation rule. Test that reversing command and motion together preserves both training inputs and predicted response coefficient.

@@ -56,3 +56,20 @@ def test_shared_stream_and_basis():
     q = t.linalg.qr(t.randn(16, 16)).Q
     rotated = t.cat([x[:, :, :5], x[:, :, 5:21] @ q, x[:, :, 21:] @ q], 2)
     t.testing.assert_close(net(rotated)[0], expected)
+
+
+def test_motion_evidence_units():
+    from experiments.trust import evidence, bind
+
+    u = t.tensor([[0.0, 0.13, -0.26, 0.52]])
+    z = 0.5 * u
+    z[0, 0] = 0.01
+    p = t.full_like(u, -0.25)
+    err = evidence(u, z, p, True)
+    t.testing.assert_close(err, t.tensor([[0.0, 0.75, 0.75, 0.75]]))
+    key = t.randn(1, 4, 16)
+    x = t.zeros(1, 4, 5)
+    x[:, :, 0] = p
+    inputs = bind(key, u, z, x, True)
+    t.testing.assert_close(inputs[:, 1:, 21:], (key * err.unsqueeze(-1))[:, :-1])
+    assert not inputs[:, 0, 21:].any()

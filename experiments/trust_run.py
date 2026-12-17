@@ -1,5 +1,5 @@
 import json, sys
-from .trust import Trust, Bound, Shared
+from .trust import Trust, Bound, Shared, evidence
 import numpy as np
 import torch as t
 from .rotor import Rotor, bend, P, F, hit
@@ -39,9 +39,10 @@ def run(seed, b, bank, n=128):
     eye.cuda()
     code = bank + 2 * seed + b
     t.manual_seed(590000 + code)
-    shared = "--shared" in sys.argv
+    unit = "--unit" in sys.argv
+    shared = unit or "--shared" in sys.argv
     bound = shared or "--bound" in sys.argv
-    name = "shared" if shared else "bound" if bound else "trust"
+    name = "unit" if unit else "shared" if shared else "bound" if bound else "trust"
     gate = Shared() if shared else Bound() if bound else Trust()
     prev = t.zeros(6 * n, 16)
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
@@ -94,7 +95,7 @@ def run(seed, b, bank, n=128):
             pastkey = key
             if "--shuffle" in sys.argv:
                 pastkey = key.view(6, n, 16).roll(1, 1).flatten(0, 1)
-            prev = pastkey * (hist[:, 1:2] - hist[:, :1] * p) * hist[:, :1].sign()
+            prev = pastkey * evidence(hist[:, :1], hist[:, 1:2], p, unit)
         mem.update(key, p, hist[:, :2], True)
         mom.update(hist[:, :2])
         target = start[:, 1] + np.tile(g, 6)
