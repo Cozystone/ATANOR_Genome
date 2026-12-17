@@ -20,7 +20,7 @@ def transform(d, v, stage):
     return (v, v / 2, (v + d) / 2**0.5, (v - d) / 2**0.5)[stage]
 
 
-def train(seed, order_test=False):
+def train(seed, order_test=False, consolidate=False):
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
@@ -58,6 +58,10 @@ def train(seed, order_test=False):
             )
             opt = t.optim.Adam(rule.parameters())
             avg = deepcopy(rule).requires_grad_(False)
+            if consolidate:
+                from .consolidate_mix import Consolidator
+
+                learner = Consolidator(rule)
             count = 0
             for stage in stages:
                 if name == "forward":
@@ -68,6 +72,8 @@ def train(seed, order_test=False):
                     opt.zero_grad()
                     batch(stage).backward()
                     opt.step()
+                    if consolidate:
+                        learner.step(rule)
                     count += 1
                     with t.no_grad():
                         for a, b in zip(avg.parameters(), rule.parameters()):
@@ -78,7 +84,18 @@ def train(seed, order_test=False):
                         t.testing.assert_close(v, ref[k], rtol=0, atol=0)
                 print(seed, name, stage, flush=True)
             for tag, m in (("raw", rule), ("avg", avg)):
-                t.save(m.state_dict(), f"runs/order_{name}_{tag}_{seed}.pt")
+                path = f"runs/order_{name}_{tag}_{seed}.pt"
+                if consolidate:
+                    ref = t.load(path, weights_only=True)
+                    for k, v in m.state_dict().items():
+                        t.testing.assert_close(v, ref[k], rtol=0, atol=0)
+                else:
+                    t.save(m.state_dict(), path)
+            if consolidate:
+                assert t.isfinite(learner.mean).all()
+                t.nn.utils.vector_to_parameters(learner.mean, avg.parameters())
+                t.save(avg.state_dict(), f"runs/order_{name}_learned_{seed}.pt")
+                print(name, seed, learner.theta.tolist(), flush=True)
         return
     rows = []
     for stage in range(4):
@@ -103,4 +120,4 @@ def train(seed, order_test=False):
 if __name__ == "__main__":
     import sys
 
-    train(int(sys.argv[1]), "--order-test" in sys.argv)
+    train(int(sys.argv[1]), "--order-test" in sys.argv, "--consolidate" in sys.argv)

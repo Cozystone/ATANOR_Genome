@@ -107,14 +107,14 @@ class Mixture(ContactTiming):
         self.audit = []
         self.joint_stats = []
 
-    def compare_shifts(self, seed, order_test=False):
+    def compare_shifts(self, seed, order_test=False, consolidate=False):
         from copy import deepcopy
 
         self.snapshots = [] if order_test else [self.rule]
         paths = (
             [
                 f"runs/order_{name}_{tag}_{seed}.pt"
-                for tag in ("raw", "avg")
+                for tag in ("raw", "learned" if consolidate else "avg")
                 for name in ("forward", "reverse")
             ]
             if order_test

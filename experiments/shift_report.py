@@ -26,8 +26,19 @@ def losses():
         yield worst <= 1.1
 
 
-def panel(task, body, order_test=False):
+def panel(task, body, order_test=False, consolidate=False):
     folder = "orders" if order_test else "shifts"
+    if consolidate:
+        assert order_test
+        folder = "consolidation"
+        equal = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/orders/{task}/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
     base, _ = load(f"sequential_mix/{task}/varied", body)
     rows = [
         json.loads(s)
@@ -61,6 +72,9 @@ def panel(task, body, order_test=False):
         np.testing.assert_array_equal(
             x[..., [0, 1, 5, 6, 7, 11, 12]], base[..., [0, 2, 1, 6, 8, 7, 12]]
         )
+    if consolidate:
+        cols = [0, 1, 2, 5, 6, 7, 8, 11, 12]
+        np.testing.assert_array_equal(x[..., cols], equal[..., cols])
     for l in (96, 160):
         y = x[:, l : l + 32].sum(1)
         rates = y[:, :, 1:7] / y[:, :, :1]
@@ -89,7 +103,13 @@ def panel(task, body, order_test=False):
                 progress,
                 full,
             )
-            yield raw >= 0.03, keep, progress, full
+            if consolidate:
+                y0 = equal[:, l : l + 32, 0].sum(1)
+                gain = floor - (y0[:, 3:5] / y0[:, :1]).mean(0).min()
+                print("vs equal", round(gain, 5))
+                yield gain >= 0.01, keep, progress, full
+            else:
+                yield raw >= 0.03, keep, progress, full
             continue
         keep = (h[1:4] >= h[0] - 0.03) & (v[1:4] >= v[5] - 0.03)
         progress = h[3] >= h[0] + 0.03
@@ -114,17 +134,21 @@ if __name__ == "__main__":
     import sys
 
     order_test = "--order-test" in sys.argv
+    consolidate = "--consolidate" in sys.argv
     if not order_test:
         print("prediction", all(list(losses())))
     for task, bodies in (
         ("joint", ("spring", "slide")),
         ("old", ("spring", "slide", "rigid")),
     ):
-        scores = np.array([s for b in bodies for s in panel(task, b, order_test)])
+        scores = np.array(
+            [s for b in bodies for s in panel(task, b, order_test, consolidate)]
+        )
         print(
             task,
             (
-                "sensitive, retained, improved, calibrated"
+                ("advantage" if consolidate else "sensitive")
+                + ", retained, improved, calibrated"
                 if order_test
                 else "retained, improved, calibrated"
             ),
