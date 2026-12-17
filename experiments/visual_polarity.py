@@ -29,7 +29,26 @@ def sights(eye, d, held):
     return eye(nn.functional.avg_pool2d(pair, 8)).reshape(2, *d.shape[:-1], 17)
 
 
+class Products(nn.Module):
+    width = 16
+
+    def __init__(self):
+        super().__init__()
+        self.project = nn.Linear(18, 2 * self.width, bias=False)
+        self.keep = nn.Parameter(t.zeros(self.width))
+        self.read = nn.Linear(self.width, 1, bias=False)
+
+    def forward(self, state, x, y, z):
+        a, b = self.project(t.cat([y - x, z], -1)).chunk(2, -1)
+        return self.keep.sigmoid() * state + a * b
+
+    def slope(self, state):
+        return self.read(nn.functional.normalize(state, dim=-1))
+
+
 class Evidence(nn.Module):
+    width = 2
+
     def __init__(self):
         super().__init__()
         self.visual = nn.Linear(17, 1, bias=False)
@@ -46,7 +65,9 @@ class Evidence(nn.Module):
         return t.where(b > 0, a / b.clamp_min(t.finfo(b.dtype).tiny), t.ones_like(b))
 
 
-def train(seed, gain=False, evidence=False):
+def train(seed, gain=False, evidence=False, products=False):
+    if products and not (gain and evidence):
+        raise ValueError("products needs gain and evidence")
     rng = np.random.default_rng(399000 + seed)
     t.manual_seed(398000 + seed)
     eye = Strip()
@@ -56,7 +77,7 @@ def train(seed, gain=False, evidence=False):
     remap.load_state_dict(t.load(f"runs/remap_{seed}.pt", weights_only=True))
     eye.cuda().requires_grad_(False)
     remap.cuda().requires_grad_(False)
-    rule = (Evidence() if evidence else Update()).cuda()
+    rule = (Products() if products else Evidence() if evidence else Update()).cuda()
     opt = t.optim.Adam(rule.parameters())
     basis = t.tensor(
         np.array(list(family()))[:, :, 0, 2], device="cuda", dtype=t.float32
@@ -75,7 +96,7 @@ def train(seed, gain=False, evidence=False):
             )
         before, after = sights(eye, d, False)
         w = t.ones_like(d[0])
-        stats = t.zeros(32, 2, device="cuda")
+        stats = t.zeros(32, getattr(rule, "width", 2), device="cuda")
         weights = []
         for x, y, z in zip(before, after, d * sign):
             weights.append(w)
@@ -94,6 +115,8 @@ def train(seed, gain=False, evidence=False):
                 seed, i, loss.item(), (w * sign > 0).float().mean().item(), flush=True
             )
     key = "evidence" if evidence else ("gain" if gain else "polarity")
+    if products:
+        key = "products"
     t.save(rule.state_dict(), f"runs/{key}_{seed}.pt")
 
 
@@ -103,7 +126,11 @@ from .contact_timing import ContactTiming
 class VisualPolarity(ContactTiming):
     cross = True
 
-    def __init__(self, seed, code, n, spring, gain=False, evidence=False):
+    def __init__(
+        self, seed, code, n, spring, gain=False, evidence=False, products=False
+    ):
+        if products and not (gain and evidence):
+            raise ValueError("products needs gain and evidence")
         super().__init__(seed, code, n, spring)
         self.uniform_gate = self.twins[0]
         with t.random.fork_rng(devices=[]):
@@ -128,15 +155,19 @@ class VisualPolarity(ContactTiming):
             )
             if evidence:
                 with t.random.fork_rng(devices=[]):
-                    self.rule = Evidence()
+                    self.rule = Products() if products else Evidence()
                 self.rule.load_state_dict(
                     t.load(
-                        f"runs/evidence_{seed}.pt",
+                        (
+                            f"runs/products_{seed}.pt"
+                            if products
+                            else f"runs/evidence_{seed}.pt"
+                        ),
                         map_location="cpu",
                         weights_only=True,
                     )
                 )
-                self.stats = t.zeros(3, n, 2)
+                self.stats = t.zeros(3, n, self.rule.width)
             self.scale = balanced_scale(sign, rng)
             self.errors = []
 
@@ -205,4 +236,9 @@ if __name__ == "__main__":
     if "--evidence" in sys.argv and "--gain" not in sys.argv:
         raise ValueError("evidence needs gain")
     for seed in (1, 2):
-        train(seed, "--gain" in sys.argv, "--evidence" in sys.argv)
+        train(
+            seed,
+            "--gain" in sys.argv,
+            "--evidence" in sys.argv,
+            "--products" in sys.argv,
+        )

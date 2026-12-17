@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 
-def panel(body, bank=39800, evidence=False):
+def panel(body, bank=39800, evidence=False, products=False):
     gain = bank == 39900
     folder = "visual_gain" if gain else "visual_polarity"
     if evidence:
@@ -15,6 +15,17 @@ def panel(body, bank=39800, evidence=False):
             [
                 json.loads(line)["mixed_reaches"]
                 for line in Path(f"results/visual_gain/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
+    if products:
+        assert evidence and gain
+        folder = "visual_products"
+        baseline = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/visual_evidence/{body}.jsonl")
                 .read_text()
                 .splitlines()
             ]
@@ -53,6 +64,8 @@ def panel(body, bank=39800, evidence=False):
     if evidence:
         cols = [0, 1, 3, 4, 6, 7, 9, 10, 12]
         np.testing.assert_array_equal(prev[..., cols], x[..., cols])
+        if products:
+            np.testing.assert_array_equal(baseline[..., cols], x[..., cols])
     passed = True
     for l in (96, 160):
         y = x[:, l : l + 32].sum(1)
@@ -74,6 +87,11 @@ def panel(body, bank=39800, evidence=False):
                 diff = rates[:, 0, 1] - ref[:, 2] / ref[:, 0]
                 print("gain over scalar", diff.round(4))
                 ok &= diff.mean() >= 0.03
+                if products:
+                    old = baseline[:, l : l + 32, 0].sum(1)
+                    delta = rates[:, 0, 1] - old[:, 2] / old[:, 0]
+                    print("vs regression", delta.round(4), delta.mean().round(4))
+                    ok &= delta.mean() >= -0.03
         print(
             l,
             h[:5].round(4),
@@ -94,6 +112,7 @@ if __name__ == "__main__":
                     b,
                     39900 if "--gain" in sys.argv else 39800,
                     "--evidence" in sys.argv,
+                    "--products" in sys.argv,
                 )
                 for b in ("rigid", "spring", "slide")
             ]

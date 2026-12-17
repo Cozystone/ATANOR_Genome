@@ -39,3 +39,19 @@ def test_evidence_uses_no_cross_life_data():
     slope = m.slope(m(state, x, t.zeros_like(x), z))
     grad = t.autograd.grad(slope[0], x)[0]
     assert grad[0].abs().sum() > 0 and not grad[1:].any()
+
+
+def test_products_history_is_individual_and_differentiable():
+    from experiments.visual_polarity import Products
+
+    m = Products()
+    x = t.randn(4, 17, requires_grad=True)
+    y = t.randn_like(x)
+    z = t.randn(4, 1)
+    state = t.zeros(4, m.width)
+    assert (m.slope(state) == 0).all()
+    next_state = m(state, x, y, z)
+    t.testing.assert_close(next_state, m(state, y, x, -z))
+    m.slope(m(next_state, y, y, z))[0].backward()
+    assert x.grad[0].abs().sum() > 0 and not x.grad[1:].any()
+    assert all(p.grad.abs().sum() > 0 for p in m.parameters())

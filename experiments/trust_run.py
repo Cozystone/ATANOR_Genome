@@ -297,6 +297,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                         spring,
                         gain="--gain" in sys.argv,
                         evidence="--evidence" in sys.argv,
+                        products="--products" in sys.argv,
                     )
                 elif online and "--meta-motion" in sys.argv:
                     from .meta_motion import MetaMotion
