@@ -16,6 +16,19 @@ class Proposals(Expanded):
         return shadow,shadow[1]
 
 
+def matched(counts,seed):
+    n,f,s,j = counts
+    g = t.Generator().manual_seed(seed)
+    due = t.arange(14,sum(counts),15)
+    slots = due[t.randperm(len(due),generator=g)[:s+j]]
+    schedule = t.full((sum(counts),),-1)
+    schedule[slots[:s]] = 2
+    schedule[slots[s:]] = 3
+    rest = (schedule<0).nonzero().flatten()
+    schedule[rest[t.randperm(len(rest),generator=g)]] = t.tensor([0]*n+[1]*f)
+    return schedule.tolist()
+
+
 class Compare:
     def __init__(self,seed,b,arm):
         self.b = b
@@ -69,6 +82,8 @@ class Compare:
         features,pred = self.impact.forecast(self.errors(branches),ids)
         self.pending = branches,(ids,features,pred)
         choice = len(ids) if self.arm=='a' else int(t.cat((pred.new_zeros(1),pred)).argmin())
+        if self.arm=='r':
+            choice = self.schedule[sum(self.counts)]
         if due and self.arm=='c' and self.step-4000 > 1536//135:
             self.audit.score(self.b,branches,pred,self.step)
         if due and choice<2:
@@ -87,6 +102,10 @@ def evaluate(seed,arm):
 
     def make(seed,b,mode):
         trials.append(Compare(seed,b,arm))
+        if arm=='r':
+            i = len(trials)-1
+            counts = json.loads(Path(f'runs/e15b_{seed}.json').read_text())[i]['choices']
+            trials[-1].schedule = matched(counts,seed+5700000+i*100)
         return trials[-1]
 
     rows = run(seed,net,None,make_update=make)

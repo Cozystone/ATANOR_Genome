@@ -86,3 +86,4 @@ distractor test 5/6. The primary joint result including old skills was
 [E14](../results/e14) tested learned reversible gating in one continuous life.
 C passed all gates in 2/6 pairs, D in 1/6. Dense controls also showed
 selective lesion effects. No autonomous physical growth demonstrated.
+See [E15](../results/e15) for the failed prospective interference tests and matched-count control.
