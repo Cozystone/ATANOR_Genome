@@ -9,7 +9,7 @@ from .contact_world.evaluator import tally, pool
 
 
 @t.no_grad()
-def life(m, seed, regime, clear=False, live=False, audit=None):
+def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
     h = t.zeros(1, 1, 16)
@@ -31,7 +31,7 @@ def life(m, seed, regime, clear=False, live=False, audit=None):
             if audit:
                 audit.before(w)
             light = 1.0
-            for j in range(32):
+            for j in range(16 + abs(i - 16) if variable else 32):
                 sense, body, done = w.step(torque(i, j))
                 if done:
                     break
@@ -62,7 +62,7 @@ def life(m, seed, regime, clear=False, live=False, audit=None):
 
 def run(seed, name, live, fresh=False):
     m = Consequence(seed)
-    base = "contact_cross" if name == "muted_cross" else name
+    base = "contact_cross" if name in ("muted_cross", "duration") else name
     if base == "contact_cross":
         m.interactions()
     m.load_state_dict(t.load(f"runs/{base}_{seed}.pt", weights_only=True))
@@ -80,6 +80,7 @@ def run(seed, name, live, fresh=False):
                         regime,
                         clear,
                         live and not clear and regime == "volatile" and i == 0,
+                        variable=name == "duration",
                     )
                     for i in range(64 if fresh else 32)
                 ]
