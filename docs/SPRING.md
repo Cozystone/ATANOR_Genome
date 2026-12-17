@@ -722,3 +722,10 @@ MSE, and shuffled motor input hurts with paired 95% lower bound >0.
 Check same-body exchange across independent noisy histories too (same
 5% gate). One fit per seed. Failure stops this claim. Passing only
 establishes active sensing in a simulator, not general self-awareness.
+
+Post-result specificity audit, no changes to training. Repeat the same
+fits and verify exact primary reproduction. Reverse forecast signs at
+motor only vs permute magnitudes within body keeping signs. If magnitude
+matters more, magnitude permutation should hurt more. Also report fixed
+alternating probes with the learned decoder and same-body exchange of
+the second move alone. This is exploratory, not a new pass criterion.
