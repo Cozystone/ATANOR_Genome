@@ -5,6 +5,17 @@ from atcu.response import Response, General
 from copy import deepcopy
 
 
+class Population(Response):
+    def __init__(self):
+        super().__init__()
+        samples = [r['response'] for s in range(11101,11107)
+                   for r in json.loads(Path(f'runs/e16b_{s}.json').read_text())]
+        self.w = t.tensor(samples,dtype=t.double).mean(0)
+
+    def fit(self,x,y):
+        pass
+
+
 class Adaptive(Expanded):
     def decode(self,z,q,r):
         actual = super().decode(z,q,r)
@@ -47,6 +58,8 @@ class Life:
         self.u = updater(seed,b,'composite')
         self.probe = Probe(seed,b)
         self.response = b.layer.response = General() if b.layer.arm in ('d','f') else Response()
+        if b.layer.arm=='k':
+            self.response = b.layer.response = Population()
         self.start = b.state[1]
         self.buf = []
         self.last = None
