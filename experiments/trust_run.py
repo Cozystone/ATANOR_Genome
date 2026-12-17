@@ -188,6 +188,14 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         )
         assert not {"--lag", "--asymmetric", "--fork-actions"} & set(sys.argv)
         relook = Relook(b, spring, linear)
+        if "--moving-eye" in sys.argv:
+            from .visual_remap import Remap
+
+            with t.random.fork_rng(devices=[]):
+                relook.remap = Remap()
+            relook.remap.load_state_dict(
+                t.load(f"runs/remap_{seed}.pt", weights_only=True)
+            )
     forks = []
     branching = "--fork-actions" in sys.argv
     if branching:

@@ -16,6 +16,7 @@ def targets(g):
 class Relook:
     def __init__(self, b, spring, linear):
         self.arm = Spring(b, 1, linear) if spring else Rotor(b, 1)
+        self.remap = None
         self.spring = spring
         self.linear = linear
         d = self.arm.state.shape[1]
@@ -45,13 +46,35 @@ class Relook:
     def run(self, model, f, g, seed, start, state, hist, c, s):
         n = len(g)
         goals = targets(g)
+        travel = hist[n : 2 * n, 1:2]
+        camera = goals if self.remap is None else goals - travel.numpy().T
         views = []
         with t.random.fork_rng(devices=[0]):
-            for goal in goals:
+            for goal in camera:
                 t.cuda.default_generators[0].manual_seed(seed)
                 img = frames(f.cuda(), t.tensor(goal, device="cuda"), True)
                 views.append(model.eye(t.nn.functional.avg_pool2d(img, 8)).cpu())
         h = t.cat(views)
+        origin = start[:, 1:3].sum(1) if self.spring else start[:, 1]
+        options = self.possible(state, c, s)
+        if self.remap is None:
+            return (
+                origin + goals,
+                self.finish(model, h, hist, state, c, s, options),
+                options,
+            )
+        variants = [
+            h,
+            self.remap(h, travel.repeat(3, 1)),
+            self.remap(h, travel.roll(2, 0).repeat(3, 1)),
+        ]
+        return [
+            (origin + goals, self.finish(model, x, hist, state, c, s, options), options)
+            for x in variants
+        ]
+
+    def finish(self, model, h, hist, state, c, s, options):
+        n = len(state)
         brain = copy(model)
         brain.context = model.context[n : 2 * n].repeat(3, 1)
         past = hist[n : 2 * n].repeat(3, 1)
@@ -64,13 +87,16 @@ class Relook:
             z = self.arm.advance(raw, duration)
             past = t.cat([past, u, t.tensor(z).float()[:, None]], 1)
         pos = self.tip().reshape(3, n)
-        options = self.possible(state, c, s)
         err = np.abs(pos[:, :, None] - options).min(2)
         assert err.max() < 1e-6
-        origin = start[:, 1:3].sum(1) if self.spring else start[:, 1]
-        return origin + goals, pos, options
+        return pos
 
     def score(self, trial, original):
+        if self.remap is not None:
+            return [self.counts(x, original) for x in trial]
+        return self.counts(trial, original)
+
+    def counts(self, trial, original):
         goals, pos, options = trial
         hit = lambda a, b: contact(self.linear, a, b)
         ok = hit(goals, pos)
