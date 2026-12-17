@@ -3,3 +3,5 @@ Prior matched return improvement .878 to .918 with three views only at return. K
 Two frozen scale eyes, both orders/bodies, new worlds 3000+2*seed+body, 256 lives, four returns per life. Against identical prior compare one, three learned, selected and permuted selection at equal frame count. Require mean far contact >=.90, >=.01 above permuted and within .01 of three, <=2 frames on average. Report individual cells and carry paired retention separately. No tuning. Counts refer to encoder calls, shared evaluator renders counterfactual frames. Development uses 64 other lives per seed, bright illumination.
 
 Initial bank failed cost at 2.411 frames. Follow-up on 4000+2*seed+body: same frozen reader, one additional look if requested. Same four gates, compare with three trained-view integration as before. Physically process selected rows only on this arm and check agreement with dense two-view evaluation. No training-median adjustments. Run permuted arm at same count.
+
+Sparse gate passed narrowly. Lock independent bank 5000+2*seed+body without retuning to test same four mean gates. Same networks, no seed independence claim.
