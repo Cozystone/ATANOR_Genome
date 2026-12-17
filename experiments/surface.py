@@ -28,16 +28,22 @@ def stream(b, n):
 
 
 @t.no_grad()
-def run(seed, order, b, q, delta, n=256):
+def run(seed, order, b, q, delta, n=256, eye=None, bank=100):
     models = restore_all(seed, order)
     net = Motor()
     net.load_state_dict(
         t.load(LIVE.parent / f"motifs_{seed}_{order}.pt", weights_only=True)
     )
+    if bank >= 200 and eye is not None:
+        t.manual_seed(113501 + b + bank - 200)
     corr = Feedback(n)
     mom = Moments(n)
     out = {}
-    for i, f, s, g in stream(b, n):
+    for i, f, s, g in stream(b if eye is None else b + bank, n):
+        if eye is not None:
+            from .eye import render
+
+            f = eye(render(f, t.tensor(g), True))
         h = models[0].core(scene(g)[:, :1])[1][0]
         k = corr.read(f)
         probes = {str(i): k}
@@ -74,6 +80,7 @@ def run(seed, order, b, q, delta, n=256):
                 order=order,
                 body=b,
                 delta=delta,
+                **({} if eye is None else {"random_eye": eye.random_eye}),
                 counts={k: v.tolist() for k, v in out.items()},
             )
         ),
