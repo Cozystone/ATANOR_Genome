@@ -286,7 +286,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed = JointTiming(seed, code, n, spring, composed=composed)
             else:
                 assert not composed
-                if "--visual-polarity" in sys.argv:
+                if "--visual-mixture" in sys.argv:
+                    assert not online and "--visual-polarity" not in sys.argv
+                    from .visual_mixture import Mixture
+
+                    mixed = Mixture(seed, code, n, spring)
+                elif "--visual-polarity" in sys.argv:
                     assert not online
                     from .visual_polarity import VisualPolarity
 
@@ -586,6 +591,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(mixture=mixed.audit) if "--visual-mixture" in sys.argv else {}),
                 **(dict(privileged=True) if oracle_motion else {}),
                 **(dict(reserve=True) if "--reserve" in sys.argv else {}),
                 **(dict(optional=True) if optional else {}),

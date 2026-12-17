@@ -1,0 +1,117 @@
+"""Can learned sensory products separate a changing mixture?"""
+
+import torch as t
+from torch import nn
+import numpy as np
+from .visual_polarity import Products, Strip, Remap, family, P, sights, ContactTiming
+
+
+def mix(d, noise, angle):
+    c, s = angle.cos(), angle.sin()
+    return t.cat([d * c - noise * s, d * s + noise * c], -1)
+
+
+def sample(basis, actions, shape, generator=None):
+    def draw(n):
+        return t.randint(n, shape, device=basis.device, generator=generator)
+
+    return actions[draw(len(actions))] * basis[draw(len(basis))]
+
+
+def sources(device):
+    return (
+        t.tensor(
+            np.array(list(family()))[:, :, 0, 2], device=device, dtype=t.float32
+        ).flatten(),
+        t.tensor(P, device=device, dtype=t.float32),
+    )
+
+
+def train(seed):
+    t.manual_seed(400000 + seed)
+    eye = Strip()
+    state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
+    eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
+    remap = Remap()
+    remap.load_state_dict(t.load(f"runs/remap_{seed}.pt", weights_only=True))
+    eye.cuda().requires_grad_(False)
+    remap.cuda().requires_grad_(False)
+    rule = Products(2).cuda()
+    opt = t.optim.Adam(rule.parameters())
+    src = sources("cuda")
+    for i in range(1000):
+        d, noise = sample(*src, (2, 12, 32, 1))
+        angle = t.randint(8, (32, 1), device="cuda") * (t.pi / 4)
+        sensors = mix(d, noise, angle)
+        before, after = sights(eye, d, False)
+        state = t.zeros(32, rule.width, device="cuda")
+        pred = []
+        for x, y, z in zip(before, after, sensors):
+            pred.append((rule.slope(state) * z).sum(-1, keepdim=True))
+            state = rule(state, x, y, z)
+        loss = (remap(after, t.stack(pred)) - before).square().mean()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if i % 250 == 0:
+            print(seed, i, loss.item(), flush=True)
+    t.save(rule.state_dict(), f"runs/mixture_{seed}.pt")
+
+
+if __name__ == "__main__":
+    for seed in (1, 2):
+        train(seed)
+
+
+class Mixture(ContactTiming):
+    cross = True
+
+    def __init__(self, seed, code, n, spring):
+        super().__init__(seed, code, n, spring)
+        self.uniform_gate = self.twins[0]
+        with t.random.fork_rng(devices=[]):
+            self.rule = Products(2)
+        self.rule.load_state_dict(
+            t.load(f"runs/mixture_{seed}.pt", map_location="cpu", weights_only=True)
+        )
+        self.rng = t.Generator().manual_seed(400000 + code)
+        assert n % 16 == 0
+        self.angle = t.empty(n, 1)
+        for parity in range(2):
+            self.angle[parity::2, 0] = (
+                t.randperm(n // 2, generator=self.rng) % 8 + 0.5
+            ) * (t.pi / 4)
+        self.src = sources("cpu")
+        self.stats = t.zeros(2, n, self.rule.width)
+        self.audit = []
+
+    def sense(self, i, start, eye, h, g, f):
+        self.eye = eye
+        return super().sense(i, start, eye, h, g, f)
+
+    def move(self, z):
+        j = len(self.audit)
+        d = z.view(6, self.n, 1)
+        angle = self.angle + (t.pi / 2 if 192 <= j < 384 else 0)
+        sensor = mix(d, sample(*self.src, (self.n, 1), self.rng), angle)
+        lanes = [1, 4]
+        w = self.rule.slope(self.stats)
+        estimate = d[:5].clone()
+        estimate[lanes] = (w * sensor[lanes]).sum(-1, keepdim=True)
+        estimate[2] = sensor[2, :, :1]
+        estimate[3] = sensor[3, :, 1:]
+        self.codebook[:5] = self.single(self.codebook[:5], -estimate)
+        axis = t.cat([angle.cos(), angle.sin()], -1)
+        self.audit.append(
+            nn.functional.cosine_similarity(w, axis, dim=-1).mean(1).tolist()
+        )
+        with t.random.fork_rng(devices=[0]):
+            pairs = []
+            for lane in lanes:
+                t.cuda.default_generators[0].manual_seed(
+                    1000 * self.code + j + 100000000
+                )
+                pairs.append(sights(self.eye, d[lane].cuda(), True))
+            x, y = t.stack(pairs, 1).cpu()
+        y[1] = y[1].roll(1, 0)
+        self.stats = self.rule(self.stats, x, y, sensor[lanes])

@@ -32,11 +32,11 @@ def sights(eye, d, held):
 class Products(nn.Module):
     width = 16
 
-    def __init__(self):
+    def __init__(self, channels=1):
         super().__init__()
-        self.project = nn.Linear(18, 2 * self.width, bias=False)
+        self.project = nn.Linear(17 + channels, 2 * self.width, bias=False)
         self.keep = nn.Parameter(t.zeros(self.width))
-        self.read = nn.Linear(self.width, 1, bias=False)
+        self.read = nn.Linear(self.width, channels, bias=False)
 
     def forward(self, state, x, y, z):
         a, b = self.project(t.cat([y - x, z], -1)).chunk(2, -1)
