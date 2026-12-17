@@ -29,3 +29,27 @@ class Impact:
             gain = d/(1+row@d)
             self.inv -= t.outer(gain,d)
             self.w += gain*(y-row@self.w)
+
+
+class Slope(Impact):
+    def __init__(self):
+        super().__init__()
+        self.energy = t.zeros(3,dtype=t.double)
+        self.peak = self.energy.clone()
+        self.product = self.energy.clone()
+
+    def forecast(self, errors, ids):
+        loss = errors.double().square().mean(1)
+        x = loss[1:]-loss[0]
+        slope = self.product/(self.energy+self.peak).clamp_min(t.finfo(t.double).tiny)
+        return x, x*slope[ids-1]
+
+    def observe(self, pending, errors):
+        ids,x,pred = pending
+        loss = errors.double().square().mean(1)
+        y = loss[1:]-loss[0]
+        i = ids-1
+        self.stats[i] += t.stack((t.ones_like(pred),y.square(),(pred-y).square()),1)
+        self.energy[i] += x.square()
+        self.peak[i] = t.maximum(self.peak[i],x.square())
+        self.product[i] += x*y

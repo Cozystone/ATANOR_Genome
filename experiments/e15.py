@@ -2,7 +2,8 @@
 from copy import deepcopy
 from .e14 import model, Expanded, t, sys, run
 from .e13 import updater, Path, json
-from atcu.impact import Impact
+from atcu.impact import Impact, Slope
+from .audit15 import Audit
 
 
 class Proposals(Expanded):
@@ -20,7 +21,8 @@ class Compare:
         self.b = b
         self.u = updater(seed,b,'composite')
         self.arm = arm
-        self.impact = Impact()
+        self.impact = Slope() if arm=='c' else Impact()
+        self.audit = Audit(seed,b)
         self.pending = None
         self.buf = []
         self.counts = [0]*4
@@ -67,6 +69,8 @@ class Compare:
         features,pred = self.impact.forecast(self.errors(branches),ids)
         self.pending = branches,(ids,features,pred)
         choice = len(ids) if self.arm=='a' else int(t.cat((pred.new_zeros(1),pred)).argmin())
+        if due and self.arm=='c' and self.step-4000 > 1536//135:
+            self.audit.score(self.b,branches,pred,self.step)
         if due and choice<2:
             self.b.base.load_state_dict(old.state_dict())
         self.b.state = shadow,weights[choice%2]
@@ -87,6 +91,8 @@ def evaluate(seed,arm):
 
     rows = run(seed,net,None,make_update=make)
     for r,u in zip(rows,trials,strict=True):
+        if arm=='c':
+            r['audit'] = u.audit.stats.tolist()
         r['choices'] = u.counts
         r['risk'] = u.impact.stats.tolist()
         r['behavior'] = r['transfer'] and r['stress']['passed'] and r['stress']['preserved']
