@@ -1,0 +1,33 @@
+{
+ "horizon_random": {
+  "states": 547,
+  "active": 473,
+  "decidable": {
+   "1": 2,
+   "2": 4,
+   "4": 13,
+   "8": 43,
+   "16": 304,
+   "32": 452
+  }
+ },
+ "horizon_scripted": {
+  "states": 2844,
+  "active": 2771,
+  "decidable": {
+   "1": 170,
+   "2": 323,
+   "4": 803,
+   "8": 1665,
+   "16": 2657,
+   "32": 2833
+  }
+ },
+ "state": {
+  "choices": 4041,
+  "held": 1347,
+  "from_observation": 0.5003711952487008,
+  "from_observation_and_own_last_meal": 0.7750556792873051,
+  "base_rate": 0.5107646622123236
+ }
+}
