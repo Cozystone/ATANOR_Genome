@@ -195,6 +195,7 @@ class ContactTiming(Timed):
         motor = h.view(6, self.n, 17)
         audit = []
         for lane, model in enumerate((self.gates, *self.twins, None, self.twins[0])):
+            model = getattr(self, "uniform_gate", model)
             if model is None:
                 self.codebook[lane, preview] = x[1, preview]
                 motor[lane, self.hidden] = self.codebook[lane, self.hidden]

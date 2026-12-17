@@ -286,7 +286,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed = JointTiming(seed, code, n, spring, composed=composed)
             else:
                 assert not composed
-                if online and "--meta-motion" in sys.argv:
+                if "--visual-polarity" in sys.argv:
+                    assert not online
+                    from .visual_polarity import VisualPolarity
+
+                    mixed = VisualPolarity(seed, code, n, spring)
+                elif online and "--meta-motion" in sys.argv:
                     from .meta_motion import MetaMotion
 
                     mixed = MetaMotion(seed, code, n, spring)
@@ -577,6 +582,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 **(dict(reserve=True) if "--reserve" in sys.argv else {}),
                 **(dict(optional=True) if optional else {}),
                 **(dict(selected=True) if "--selected" in sys.argv else {}),
+                **(
+                    dict(polarity=mixed.audit)
+                    if "--visual-polarity" in sys.argv
+                    else {}
+                ),
                 **(dict(plastic=mixed.audit) if online else {}),
                 **(dict(timing=mixed.diagnostics) if timed else {}),
                 **(dict(mixed_reaches=mixed.rows) if mixed else {}),
