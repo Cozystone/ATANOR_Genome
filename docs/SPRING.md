@@ -75,3 +75,6 @@ Bank 39500 paired development. Start from gates-only contact, adapt a separate f
 
 ### Motion-relative plasticity — Astra
 Unrestricted online adaptation missed all six windows. Same protocol and criteria. Only change: plastic branch receives feature difference between measured displacement and zero displacement at the same state. Thus no added update at rest; frozen path unchanged. Report retention within .03 of frozen and visible separately. Do not infer learning from retention.
+
+### Learning a per-life motion update — Astra
+Paired bank 39500. Learn a 17-output correction slope on signed motion, updated after each reach by a small network predicting retention and signed innovation from motor input, executed commands, travel, predicted and actual overlap. No target slopes. Train only this network by future terminal BCE through 12 reaches, same 1000 rigid batches. Check held BCE vs zero and shuffled outcome in both seeds. Require same online behavior criteria, retention separately, unchanged controls and first two reaches (first update after all three moves). No tuning.
