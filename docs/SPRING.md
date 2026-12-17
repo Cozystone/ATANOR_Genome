@@ -301,3 +301,7 @@ Same gates as 2536089, same own_pair, 518000 banks. Each life has independent or
 ### Astra | stable-signal upper diagnostic
 
 After paired_views underperformed averaging, isolate nuisance removal from factor separation. Reuse two_views and suppress only synthetic nuisance in both views before mixing (evaluator-only, inaccessible at deployment). Same gates. Expect residual failure to retain old law. If all pass, investigate sensor stability. If sign or old read still fails, noise removal alone does not suffice for frozen projections. This is not a universal bound.
+
+### Astra | retention read audit before 3D transfer
+
+Replay clean_views exactly. At end A save evaluator-only routing weights. At end B test both single projections, the end-A mixture and current mixture against old signs on identical clean probes. Fit diagnostic ridge on first 128 lives per order and evaluate last 128 (both projections, no life identifiers), separately at A and B. Compare same held cues and sign balance, no writes. Evidence of access limitation if B held-out decoder exceeds forced B by .05, evidence of reduced accessibility if matched decoder falls .05 from A. Neither proves erasure. No model changes.
