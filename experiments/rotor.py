@@ -12,10 +12,12 @@ class Rotor:
         self.d = mj.MjData(self.model)
         self.state = np.zeros((n, 3))
 
-    def advance(self, u, length):
+    def advance(self, u, length, trace=None):
         start = self.state[:, 1].copy()
         controls = np.repeat(u[:, None, None], length, 1)
         path, _ = rollout.rollout(self.model, self.d, self.state, controls)
+        if trace is not None:
+            trace.append(np.diff(path[:, :, 1], axis=1, prepend=start[:, None]))
         self.state = path[:, -1].copy()
         return self.state[:, 1] - start
 

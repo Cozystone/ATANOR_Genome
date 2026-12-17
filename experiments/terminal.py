@@ -29,8 +29,8 @@ class Terminal(Touch):
 
 
 class Conditioned(Terminal):
-    def enable(self, all_steps=False):
-        self.cell = nn.GRUCell(6, 16)
+    def enable(self, all_steps=False, ticks=False):
+        self.cell = nn.GRUCell(17 if ticks else 6, 16)
         self.modulation = nn.Linear(16, 128)
         nn.init.zeros_(self.modulation.weight)
         nn.init.zeros_(self.modulation.bias)
@@ -88,6 +88,18 @@ def retained_loss(logits, event, prior, uniform=False):
     return bce(logits, event) + (likelihood * bce(logits, p, reduction="none")).mean()
 
 
+def proprio(commands, deltas, pooled):
+    if pooled:
+        deltas = t.cat(
+            [
+                x.mean(1, keepdim=True).expand_as(x)
+                for x in deltas.split((3, 3, 8), dim=1)
+            ],
+            1,
+        )
+    return t.cat((commands, deltas), 1)
+
+
 def train(seed):
     t.manual_seed(430500 + seed)
     prefix = "causal_" if "--causal" in sys.argv else ""
@@ -120,13 +132,16 @@ def train(seed):
 
         assert sequential and conditioned and not protected
         prior = deepcopy(model.heads[1:]).requires_grad_(False)
+    ticks = "--ticks" in sys.argv
+    if ticks:
+        assert sequential and conditioned and not retain and not protected
     if protected:
         assert sequential and conditioned
         model.requires_grad_(False)
     if conditioned:
         assert "--mixed" in sys.argv and curved
         with t.random.fork_rng(devices=[]):
-            model.enable("--all-steps" in sys.argv)
+            model.enable("--all-steps" in sys.argv, ticks)
         model.cuda()
     reflect = "--reflect" in sys.argv
     if reflect:
@@ -237,6 +252,16 @@ def train(seed):
             opt.step()
         if conditioned:
             events = t.cat([ctx, pos - (z + dz)[:, None]], 1)
+            if ticks:
+                commands = events[:, ::2]
+                path = (
+                    t.stack([motor(u), motor(v), motor(w)], 1)[:, :, None] * drive
+                ).sum(1)
+                events = proprio(
+                    commands,
+                    t.diff(path, dim=1, prepend=t.zeros_like(path[:, :1])),
+                    "--pool" in sys.argv,
+                )
             model.observe(reflect_commands(events, polarity) if reflect else events)
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
@@ -253,6 +278,8 @@ def train(seed):
         name = "seq_" + ("protected" if protected else name)
     if retain:
         name = "seq_uniform" if uniform else "seq_retain"
+    if ticks:
+        name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

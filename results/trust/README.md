@@ -93,3 +93,6 @@ Weight interventions: python -m experiments.trust_run 24000 --frame --transplant
 
 ## Evidence-weighted retention
 Repeat seq_conditioned with --retain for train and evaluation. Add --uniform to both for mean weight. Selective instant / delay late .8153 / .7529, uniform .8176 / .7440, previous .8264 / .7549. Selectivity and joint gates fail. Both pass instant TRUST only. Reject and leave 25000 closed. Both use two frozen prior heads in training, discarded at inference.
+
+## Temporal proprioception
+Repeat seq_conditioned with --ticks, add --pool to training and evaluation for control. Scores from python -m experiments.sequential_report. Late instant / delay .8193 / .7649 vs .8031 / .7593 pooled. Weaker condition benefit .0056 misses .02. Instant early .4003 vs reference .4325 loses .0322; late gap .0544 exceeds .05. All four TRUST screens failed. Late delayed .7519/.7605/.7959/.7514, all cells above .75 but no joint pass. No 25000 confirmation. Training observations use motion from rest whereas the continuous test carries inertia and last command. This tests completed motion history only, not feedback within the ongoing reach.

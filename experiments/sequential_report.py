@@ -87,3 +87,12 @@ if __name__ == "__main__":
         candidate.min() >= control.min() + 0.02
         and (candidate >= previous - 0.03).all(),
     )
+
+if __name__ == "__main__":
+    scores = []
+    for branch in ("seq_ticks", "seq_pool"):
+        instant = rates(branch + "_instant")
+        delay = rates(branch + "_delay")
+        print(branch, "joint", passed(instant, delay, old, lag))
+        scores.append(min(instant[2], delay[2]))
+    print("timing benefit", scores[0] >= scores[1] + 0.02)

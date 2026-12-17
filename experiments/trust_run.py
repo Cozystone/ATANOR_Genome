@@ -5,7 +5,7 @@ import torch as t
 from .rotor import Rotor, P, F, hit
 from .latency import Delayed
 from .asymmetric import Ceiling, drive
-from .terminal import Terminal, Conditioned
+from .terminal import Terminal, Conditioned, proprio
 from .picture_run import (
     choose,
     read,
@@ -23,11 +23,12 @@ from .scale_eye import Fusion
 
 @t.no_grad()
 def run(seed, b, bank, n=128, *, capture=None, donor=None):
+    ticks = "--ticks" in sys.argv
     base = Terminal(seed, "extend", "causal_")
     conditioned = "--conditioned" in sys.argv
     adapted = (Conditioned if conditioned else Terminal)(seed, "extend", "causal_")
     if conditioned:
-        adapted.enable("--all-steps" in sys.argv)
+        adapted.enable("--all-steps" in sys.argv, ticks)
     eye = Fusion()
     reader = Reader()
     for m, name in [
@@ -53,6 +54,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     ]:
         if m is adapted and "--continue-motor" in sys.argv:
             name = "seq_" + ("protected" if "--protect" in sys.argv else name)
+            if ticks:
+                name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
             if "--retain" in sys.argv:
                 name = "seq_uniform" if "--uniform" in sys.argv else "seq_retain"
         m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
@@ -153,6 +156,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 if i == 64:
                     t.testing.assert_close(control.context, donor[0])
                 control.context = donor[i - 64]
+        trace = [] if ticks else None
         controls = []
         delayed = lag and 64 <= i < 128
         if delayed:
@@ -162,16 +166,26 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
             if delayed:
                 controls.extend([last_raw] + [raw] * (duration - 1))
-                z = arm.advance(last_raw, 1) + arm.advance(raw, duration - 1)
+                z = arm.advance(last_raw, 1, trace) + arm.advance(
+                    raw, duration - 1, trace
+                )
             else:
                 controls.append(raw)
-                z = arm.advance(raw, duration)
+                z = arm.advance(raw, duration, trace)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
         if executed:
             choices.append(control.weight.argmax(1).view(6, n).sum(1).tolist())
         if blend or conditioned:
-            control.observe(hist)
+            control.observe(
+                proprio(
+                    hist[:, ::2],
+                    t.tensor(np.concatenate(trace, axis=1)).float(),
+                    "--pool" in sys.argv,
+                )
+                if ticks
+                else hist
+            )
             if conditioned and "--zero" in sys.argv:
                 control.context.zero_()
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
