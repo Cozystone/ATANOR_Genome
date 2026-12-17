@@ -7,9 +7,10 @@ from pathlib import Path
 import sys
 
 
-def run(seed,h,paths):
+def run(seed,h,paths,variant=None):
     t.manual_seed(seed)
-    base = Weave(7*h)
+    from .temporal import TemporalWeave
+    base = Weave(7*h) if variant is None else TemporalWeave(7*h,variant)
     nets = {name:deepcopy(base) for name in ('issued','zero','stale')}
     opts = {name:t.optim.Adam(net.parameters()) for name,net in nets.items()}
     rows = []
@@ -23,7 +24,8 @@ def run(seed,h,paths):
         for i in indices:
             cmd = a[i+1:i+h+1].reshape(1,-1)
             inputs = dict(issued=cmd,zero=t.zeros_like(cmd),stale=a[i:i+h].reshape(1,-1))
-            forecasts = {k:net(x[i:i+1],inputs[k])[0] for k,net in nets.items()}
+            prior = () if variant is None else (x[max(0,i-1)][None],)
+            forecasts = {k:net(x[i:i+1],inputs[k],*prior)[0] for k,net in nets.items()}
             forecasts.update(copy=x[i],velocity=x[i]+h*(x[i]-x[max(i-1,0)]))
             for k,pred in forecasts.items():
                 loss = (pred-x[i+h]).square().mean()

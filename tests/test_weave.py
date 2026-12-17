@@ -25,3 +25,29 @@ class TestField(unittest.TestCase):
         net(t.rand(3,6,8,3),t.randn(3,1)).square().mean().backward()
         for branch in (net.local,net.command,net.edges):
             self.assertTrue(all(p.grad.abs().sum()>0 for p in branch.parameters()))
+
+
+class TestTemporalField(unittest.TestCase):
+    def test_static_control(self):
+        from weave.temporal import TemporalWeave
+        net = TemporalWeave(7,'static')
+        t.nn.init.normal_(net.edges.weight)
+        x,a = t.rand(2,6,8,3),t.randn(2,7)
+        t.testing.assert_close(net(x,a,x),net(x,a,1-x))
+
+    def test_initial_copy_learns(self):
+        from weave.temporal import TemporalWeave
+        net = TemporalWeave(7,'signed')
+        x,a = t.rand(2,6,8,3),t.randn(2,7)
+        y = net(x,a,1-x)
+        t.testing.assert_close(y,x)
+        y.square().mean().backward()
+        self.assertGreater(float(net.edges.weight.grad.norm()),0)
+
+    def test_forward_history_independent(self):
+        from weave.temporal import TemporalWeave
+        net = TemporalWeave(7,'time')
+        x,a = t.rand(2,6,8,3),t.randn(2,7)
+        y = net(x,a,1-x)
+        net(x,-a,x)
+        t.testing.assert_close(net(x,a,1-x),y,atol=0,rtol=0)

@@ -17,3 +17,12 @@ and original command gates vs zero, stale and archived GRU (one step).
 Require 5/6 on both recordings for each horizon. Development only.
 Check nine-step paired MuJoCo gate unchanged with duplicate initial image.
 No adoption if any original gate fails.
+## Independent moving start test
+The original paired scene resets velocity to zero. Use new scenes 81/82.
+Create four branches per pose: two equal opposite velocities arriving
+at the same image, crossed with opposite torques. Give only a previous
+and current image plus command. Train time and signed on one randomly
+oriented branch per pose (512); score all four on 128 fresh poses.
+Require >80% assignment on BOTH axes, lower MSE than zeroing motion
+or command and copy, in 5/6. This is a separate diagnostic, no Isaac
+waiver. No free movement or action selection claim.

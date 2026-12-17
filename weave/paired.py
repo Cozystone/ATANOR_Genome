@@ -22,9 +22,10 @@ def score(x,y,z,a,b,zero):
                 paired=(truth<wrong).float().mean().item())
 
 
-def fit(seed,train,test):
+def fit(seed,train,test,variant=None):
     t.manual_seed(seed)
-    net = Weave(1)
+    from .temporal import TemporalWeave
+    net = Weave(1) if variant is None else TemporalWeave(1,variant)
     opt = t.optim.Adam(net.parameters())
     for frame,cmd,target in zip(*train,strict=True):
         pred = net(frame[None],cmd.reshape(1,1))
