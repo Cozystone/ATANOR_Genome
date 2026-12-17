@@ -84,3 +84,6 @@ At identical reading +.5 opposite travels separate an initially centered landmar
 
 ### Travel gain transfer — Astra
 Bank 39900. Train the same visual update with sensor magnitudes 1/2, 1, 2 sampled independently per life. Test balanced unseen 5/8 and 8/5, swapped at each polarity reversal. Replace redundant reset lane with frozen sign-only training (same sensory pairs when trajectories coincide). Other lanes as before. Keep polarity behavior criteria (excluding lane 3 from negative controls). Additionally require lower mean absolute effective gain error than sign-only and >=.03 hidden advantage over sign-only in each window for gain transfer. Report errors before movement. No tuning.
+
+### Accumulating evidence for travel gain — Astra
+Gain transfer missed all six. Same data, optimizer, loss and evaluation bank. Replace the single-state rule with recurrent evidence features. Learn a scalar visual difference projection and retain exponentially averaged cross-products with measured travel and travel energy, learned retention, use least squares slope. Fixed form assumes a scalar linear sensor. Require previous criteria plus .03 hidden over first gain training in every window. No tuning.
