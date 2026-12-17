@@ -45,10 +45,16 @@ def life(m, seed, regime, clear=False, live=False):
     finally:
         if view:
             view.close()
-    return tally(w)
+    row = tally(w)
+    meals = {e["k"]: e["change"] for e in w._log if e["type"] == "fruit"}
+    row["repaired"] = sum(v < 0 and meals.get(k + 1, 0) > 0 for k, v in meals.items())
+    flips = [e["k"] for e in w._log if e["type"] == "round" and e["flipped"]]
+    row["flips"] = len(flips)
+    row["flip_next"] = sum(meals.get(k + 1, 0) > 0 for k in flips)
+    return row
 
 
-def run(seed, name, live):
+def run(seed, name, live, fresh=False):
     m = Consequence(seed)
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     result = {}
@@ -59,12 +65,12 @@ def run(seed, name, live):
                 [
                     life(
                         m,
-                        720000 + i,
+                        (720100 if fresh else 720000) + i,
                         regime,
                         clear,
                         live and not clear and regime == "volatile" and i == 0,
                     )
-                    for i in range(32)
+                    for i in range(64 if fresh else 32)
                 ]
             )
             rows[regime] = r
@@ -76,10 +82,10 @@ def run(seed, name, live):
                 flush=True,
             )
         result["clear" if clear else "intact"] = rows
-    folder = Path("results", name)
+    folder = Path("results", name + ("_fresh" if fresh else ""))
     folder.mkdir(exist_ok=True)
     (folder / f"{seed}.json").write_text(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), sys.argv[2], "--live" in sys.argv)
+    run(int(sys.argv[1]), sys.argv[2], "--live" in sys.argv, "--fresh" in sys.argv)

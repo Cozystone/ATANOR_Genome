@@ -49,7 +49,7 @@ class Consequence(nn.Module):
         return t.cat([z, t.stack([(a - 16) / 16, store, delta, light], -1)], -1)
 
 
-def sample(p, centres):
+def sample(p, centres, scenes=False):
     n, l = 384, 32
 
     def rand(*dims):
@@ -62,13 +62,6 @@ def sample(p, centres):
     width = p.new_tensor([0.16, 0.16, 0.09])
     bumps = (-0.5 * (dist / width[:, None]).square()).exp()
     retina = t.stack([bumps[:, :, 0] + 0.6 * bumps[:, :, 2], bumps[:, :, 1]], 2)
-    motion = p[a]
-    near = (
-        2 * ((pos[..., None] - motion[:, :, None, :, 0]) * 0.5).sin().abs()
-        <= TIP + p.new_tensor([0.105, 0.105, 0.06])[:, None]
-    )
-    still = near & (motion[:, :, None, :, 1].abs() < SLOW)
-    taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
     light = (rand() > 0.5).float()
     regime = t.randint(3, (n, 1), device=p.device)
     flip = (rand() < 0.5) & (light == 0) & (regime != 0)
@@ -82,6 +75,19 @@ def sample(p, centres):
         -1,
     )
     store = rand()
+    if scenes:
+        return retina, pos, store, light, gains
+    return outcome(p, retina, pos, a, store, light, gains)
+
+
+def outcome(p, retina, pos, a, store, light, gains):
+    motion = p[a]
+    near = (
+        2 * ((pos[..., None] - motion[:, :, None, :, 0]) * 0.5).sin().abs()
+        <= TIP + p.new_tensor([0.105, 0.105, 0.06])[:, None]
+    )
+    still = near & (motion[:, :, None, :, 1].abs() < SLOW)
+    taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
     after = (store - 32 * DRAIN + (taken * gains).sum(-1)).clamp(0, 1)
     return retina, a, store, after - store, light, near.any(-1).any(-1).float()
 
