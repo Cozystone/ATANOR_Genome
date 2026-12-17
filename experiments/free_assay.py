@@ -94,29 +94,33 @@ def summarize(lives):
     )
 
 
-def load(seed):
-    m = Free()
-    m.load_state_dict(
-        t.load(f"runs/free_{seed}.pt", map_location="cpu", weights_only=True)
+def load(seed, arm="base"):
+    path = (
+        f"runs/freehistory_{seed}_{arm[-1]}.pt"
+        if arm.startswith("history")
+        else f"runs/free_{seed}.pt"
     )
+    m = Free()
+    m.load_state_dict(t.load(path, map_location="cpu", weights_only=True))
     return m.eval()
 
 
 if __name__ == "__main__":
     t.set_num_threads(1)
     seed = int(sys.argv[1])
-    m = load(seed)
-    if "view" in sys.argv:
-        life(m, 723000, "volatile", live=True)
-        sys.exit()
     arm = sys.argv[2] if len(sys.argv) > 2 else "base"
+    m = load(seed, arm)
+    motor = "var" if arm.startswith("history") else arm
+    if "view" in sys.argv:
+        life(m, 723200, "volatile", live=True, arm=motor)
+        sys.exit()
     root = (
         Path("results/free_contact") / arm
         if arm != "base"
         else Path("results/free_contact")
     )
     root.mkdir(exist_ok=True)
-    for start in [723000, 723100]:
+    for start in ([723200, 723300] if arm.startswith("history") else [723000, 723100]):
         results = {}
         for regime, mode in [
             ("volatile", "own"),
@@ -125,7 +129,9 @@ if __name__ == "__main__":
             ("volatile", "near"),
             ("volatile", "mask"),
         ]:
-            rows = [life(m, i, regime, mode, arm=arm) for i in range(start, start + 32)]
+            rows = [
+                life(m, i, regime, mode, arm=motor) for i in range(start, start + 32)
+            ]
             summary = summarize(rows)
             print(seed, start, regime, mode, *summary.values(), flush=True)
             results[regime + "_" + mode] = dict(summary=summary, lives=rows)

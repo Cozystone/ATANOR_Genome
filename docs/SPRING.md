@@ -771,3 +771,10 @@ Simulator uses independent layouts between commands, not actual timing
 of gaps or removal of sampled objects. Original world only at test.
 Fresh starts 723200..231 and 723300..331. Do not promote if any gate
 fails. Causal claim about training requires improvement vs paired arm.
+
+Supplement before reading history results: on each live dark return
+after a positive fruit, keep the same scene and replay just the same
+last movement and sensory outcome from empty state. Compare the next
+round with original history. Does removing earlier evidence restore
+sampling in stable worlds more than volatile ones? This intervention
+may be off distribution. No upgrade of main gates.
