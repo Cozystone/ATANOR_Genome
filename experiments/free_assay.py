@@ -9,10 +9,15 @@ from .contact_world.world import ContactWorld, MODEL, GAP
 
 
 @t.no_grad()
-def life(m, start, regime, mode="own", live=False, arm="base"):
+def life(m, start, regime, mode="own", live=False, arm="base", branch=None):
     w = ContactWorld(regime)
     s, b, done = w.reset(start)
     h = t.zeros(1, 1, WIDTH)
+    if branch:
+        w, h = branch
+        s, b, done = w._out()
+        initial = w._h.k
+    paired = {}
     masked = False
     view = None
     if live:
@@ -45,6 +50,8 @@ def life(m, start, regime, mode="own", live=False, arm="base"):
                     time.sleep(0.014)
                 if done:
                     break
+            if branch and (w._h.k != initial or done):
+                return any(e["type"] == "bud" and e["k"] == initial for e in w._log)
             if done:
                 break
             if mode == "mask" and not masked:
@@ -56,6 +63,21 @@ def life(m, start, regime, mode="own", live=False, arm="base"):
             d = sum(changes) - duration * changes[0]
             inp = m.trace(z[a], t.tensor(d), t.tensor(light))
             _, h = m.cell(inp.view(1, 1, -1), h)
+            if (
+                not branch
+                and mode == "own"
+                and any(
+                    e["type"] == "round" and e["dark"] and e["k"] == w._h.k
+                    for e in w._log[offset:]
+                )
+                and any(
+                    e["type"] == "fruit" and e["change"] > 0 for e in w._log[offset:]
+                )
+            ):
+                _, short = m.cell(inp.view(1, 1, -1))
+                paired[w._h.k] = life(
+                    m, start, regime, arm=arm, branch=(w.fork(), short)
+                )
     finally:
         if view:
             view.close()
@@ -69,6 +91,9 @@ def life(m, start, regime, mode="own", live=False, arm="base"):
             rows[-1]["bud"] = True
         elif e["type"] == "fruit":
             rows[-1]["fruit"] = 1 if e["change"] > 0 else -1
+    for k, v in paired.items():
+        if k < len(rows):
+            rows[k]["recent_only"] = v
     return rows
 
 
@@ -119,7 +144,7 @@ if __name__ == "__main__":
         if arm != "base"
         else Path("results/free_contact")
     )
-    root.mkdir(exist_ok=True)
+    root.mkdir(exist_ok=True, parents=True)
     for start in ([723200, 723300] if arm.startswith("history") else [723000, 723100]):
         results = {}
         for regime, mode in [

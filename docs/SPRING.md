@@ -778,3 +778,13 @@ last movement and sensory outcome from empty state. Compare the next
 round with original history. Does removing earlier evidence restore
 sampling in stable worlds more than volatile ones? This intervention
 may be off distribution. No upgrade of main gates.
+
+History arm passes both groups only in seed 2. Earlier history changes
+choices within identical scenes. Found a structural defect: zero image
+always means 33 identical scores even though commands differ in duration.
+Test one correction: add a learned bias to each motor projection, zero
+initialization, otherwise identical to history1. No prescribed action.
+Compare history1 unchanged on same fresh starts 723400..431, 723500..531.
+Keep gates. Require differentiated blank scores. Prespecified stop
+following this repair, no seed selection. No claims of learned stopping
+within a scene or proof of uncertainty representation.
