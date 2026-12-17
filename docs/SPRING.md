@@ -456,3 +456,12 @@ volatile 45/51 and 46/47. Reject. Keep sequential 4000 as experimental
 reference only. See results/sequential_720400/README.md. No changes to
 ContactWorld or original gates. Social observation harness from Claude
 merged at 7c1881d, tests only, no model result.
+
+### Astra | matched reserve contrast
+Sequential 4000 as control. Compare predicted value after observation vs
+previous recurrent state at exactly the same resulting reserve. Train
+second output on difference alone, sum with predicted immediate change
+when acting. No contact identity, trigger or exploration reward. This
+contrast includes time and cue effects, not pure information. 720400
+and fresh 722000, both seeds >=58/64 volatile, stable and irrelevant
+checks per round <= half volatile, original world gates unchanged.
