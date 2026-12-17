@@ -59,12 +59,15 @@ def load():
     return data
 
 
-def run(seed):
+def run(seed,capped=False):
     t.set_num_threads(1)
     train,body,internal = load()
     rand = t.Generator().manual_seed(seed)
     batches = t.randint(len(train),(512,16),generator=rand)
     flip = t.randint(2,(512,16),generator=rand)
+    if capped:
+        batches = t.cat((batches,t.randint(len(train),(8192,16),generator=rand)))
+        flip = t.cat((flip,t.randint(2,(8192,16),generator=rand)))
     result = {}
     for name,cls in [('weave',Direction),('ridge',lambda:Direction(False)),('gru',GRU),
                      ('mamba_ref',Selective),('angular',None),('linear',None),('rbf',None)]:
@@ -74,7 +77,9 @@ def run(seed):
             t.manual_seed(seed)
             net = cls()
             opt = t.optim.Adam(net.parameters())
-            start = time.perf_counter()
+            clock = time.process_time if capped else time.perf_counter
+            start = clock()
+            steps = 0
             for ids,order in zip(batches,flip):
                 sample = train[ids[:,None],t.stack((order,1-order),1)]
                 x,y,q,z = split(sample)
@@ -83,12 +88,16 @@ def run(seed):
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 opt.step()
-            stats.update(seconds=time.perf_counter()-start,params=sum(p.numel() for p in net.parameters()))
+                steps += 1
+                if capped and clock()-start>=2.:
+                    break
+            stats.update(steps=steps,seconds=clock()-start,params=sum(p.numel() for p in net.parameters()))
         for domain,d in [('body',body),('internal',internal)]:
             stats[domain] = evaluate(net,d)
         result[name] = stats
-    Path(f'runs/direction_{seed}.json').write_text(json.dumps(result,allow_nan=False)+'\n')
+    prefix = 'cpu' if capped else 'direction'
+    Path(f'runs/{prefix}_{seed}.json').write_text(json.dumps(result,allow_nan=False)+'\n')
 
 
 if __name__=='__main__':
-    run(int(sys.argv[1]))
+    run(int(sys.argv[1]),'--cpu' in sys.argv)

@@ -3,8 +3,8 @@ import json
 from pathlib import Path
 
 
-def report(root):
-    rows = [json.loads((root/f'direction_{s}.json').read_text()) for s in range(17001,17007)]
+def report(root,prefix="direction"):
+    rows = [json.loads((root/f'{prefix}_{s}.json').read_text()) for s in range(17001,17007)]
     def passes(r,domain):
         entry = r['weave'][domain]
         return entry['drift']<.01 and all(
@@ -22,4 +22,5 @@ def report(root):
 
 
 if __name__=='__main__':
-    report(Path('results/direction'))
+    for prefix in ('direction','cpu'):
+        report(Path('results/direction'),prefix)
