@@ -1,23 +1,25 @@
 """Social motor prediction. World state is used only for synthetic data and scoring."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import torch as t
 from torch import nn
+
 from .consequence import paths
 from .social_world.world import (
-    CENTRES,
+    ABLE,
+    ABSENT,
     APART,
-    SHAPE,
-    MEAL,
-    HARM,
-    TIP,
-    RADIUS,
-    SLOW,
+    CENTRES,
     DWELL,
     FLIP,
-    ABSENT,
-    ABLE,
+    HARM,
+    MEAL,
+    RADIUS,
+    SHAPE,
+    SLOW,
+    TIP,
 )
 
 
@@ -67,7 +69,20 @@ class Agent(nn.Module):
     def score(self, b, r):
         return r if self.direct else b + r
 
-    def loss(self, x, trace, target):
+    @t.no_grad()
+    def rollout(self, c, b, target):
+        h = b.new_zeros(1, b.shape[0], 32)
+        forecasts = []
+        for j in range(c.shape[1]):
+            z, prior = c[:, j : j + 1], b[:, j : j + 1]
+            forecast = self.score(prior, self.read(z, prior, h.transpose(0, 1)))
+            a = forecast.argmax(-1)
+            value = target[:, j : j + 1].gather(-1, a[..., None]).squeeze(-1)
+            _, h = self.update(z, forecast, a, value, h)
+            forecasts.append(forecast)
+        return t.cat(forecasts, 1)
+
+    def loss(self, x, trace, target, closed=False):
         c, b = self.encode(x, trace)
         with t.no_grad():
             # One scouting pass, no outcome enters its own command.
@@ -76,7 +91,13 @@ class Agent(nn.Module):
             a = self.score(
                 b, self.read(c, b, nn.functional.pad(h[:, :-1], (0, 0, 1, 0)))
             ).argmax(-1)
-        states, _ = self.update(c, b, a, target.gather(-1, a[..., None]).squeeze(-1))
+        prior = b
+        if closed:
+            prior = closed(c.detach(), b.detach(), target)
+            a = prior.argmax(-1)
+        states, _ = self.update(
+            c, prior, a, target.gather(-1, a[..., None]).squeeze(-1)
+        )
         r = self.read(c, b, nn.functional.pad(states[:, :-1], (0, 0, 1, 0)))
         return (b - target).square().mean() + (
             self.score(b.detach(), r) - target
@@ -151,22 +172,46 @@ def sample(p, c, shape, n=32, l=16):
     )
 
 
-def train(seed, direct=False):
+class Capture:
+    def __init__(self, m):
+        self.m = m
+        self.count = 0
+
+    def __call__(self, *args):
+        self.count += 1
+        if self.count <= 3:
+            return self.m.rollout(*args)
+        if self.count == 4:
+            self.buffers = [a.clone() for a in args]
+            self.graph = t.cuda.CUDAGraph()
+            with t.cuda.graph(self.graph):
+                self.out = self.m.rollout(*self.buffers)
+        for b, a in zip(self.buffers, args, strict=True):
+            b.copy_(a)
+        self.graph.replay()
+        if self.count == 4:
+            t.testing.assert_close(self.out, self.m.rollout(*args))
+        return self.out.clone()
+
+
+def train(seed, direct=False, closed=False):
     t.manual_seed(810000 + seed)
     m = Agent(direct).cuda()
     opt = t.optim.Adam(m.parameters())
     p = paths()[:, :30].cuda()
     c = t.tensor(CENTRES, device="cuda").float()
     shape = t.tensor([0.0, *SHAPE, 0.0], device="cuda")
+    actor = Capture(m) if closed else None
     for i in range(4000):
-        loss = m.loss(*sample(p, c, shape))
+        loss = m.loss(*sample(p, c, shape), closed=actor)
         opt.zero_grad()
         loss.backward()
         opt.step()
         if i % 1000 == 0:
             print(seed, direct, i, loss.item(), flush=True)
     Path("runs").mkdir(exist_ok=True)
-    t.save(m.cpu().state_dict(), f"runs/social_{seed}_{int(direct)}.pt")
+    prefix = "closed" if closed else "social"
+    t.save(m.cpu().state_dict(), f"runs/{prefix}_{seed}_{int(direct)}.pt")
 
 
 if __name__ == "__main__":

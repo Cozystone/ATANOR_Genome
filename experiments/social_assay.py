@@ -1,15 +1,20 @@
 """MuJoCo social-world evaluation. Hidden fields are used only to fork and score."""
 
-import sys, time, json, copy
+import copy
+import json
+import sys
+import time
 from pathlib import Path
+
 import numpy as np
 import torch as t
+
+from .consequence import torque
 from .social_loop import Agent
-from .social_world.world import SocialWorld, MODEL, OTHER_AT, REGIMES, GAP
-from .social_world.evaluator import tally, pool
+from .social_world.evaluator import pool, tally
 from .social_world.preflight import VARIANTS
 from .social_world.seeds import DEV_FIRST
-from .consequence import torque
+from .social_world.world import GAP, MODEL, OTHER_AT, SocialWorld
 
 
 class Body:
@@ -19,9 +24,12 @@ class Body:
         self.h = t.zeros(1, 1, 32)
         self.j = 29
         self.errors = []
+        self.shadow = t.zeros_like(self.h)
         self.last = None
 
     def act(self, m, x, body, mode):
+        if mode == "color":
+            x = np.concatenate((x[32:64], x[:32], x[64:]))
         self.trace[self.j] = np.array(
             [x[:32].sum(), x[32:64].sum(), x[OTHER_AT:].sum()]
         ) / (0.1 * 32 / (2 * np.pi) ** 0.5)
@@ -35,6 +43,9 @@ class Body:
                 )
                 if hasattr(self, "previous"):
                     self.errors.append([(x - float(value)) ** 2 for x in self.previous])
+                if hasattr(self, "other_last"):
+                    z2, p2 = self.other_last
+                    _, self.shadow = m.peer.update(z2, p2, a, value, self.shadow)
                 _, self.h = m.update(old, prior, a, value, self.h)
             c, b = m.encode(
                 t.from_numpy(x[:64]).reshape(1, 1, 2, 32),
@@ -45,7 +56,17 @@ class Body:
                 r = t.zeros_like(r)
             if mode == "stale" and self.last is not None:
                 r = m.read(c, b, self.oldh)
-            if hasattr(m, "peer"):
+            closed = getattr(m, "closed", False)
+            if hasattr(m, "peer") and closed:
+                z2, b2 = m.peer.encode(
+                    t.from_numpy(x[:64]).reshape(1, 1, 2, 32),
+                    t.from_numpy(self.trace)[None, None],
+                )
+                other = m.peer.score(b2, m.peer.read(z2, b2, self.shadow))
+                self.other_last = z2, other
+                ix = m.score(b, r).argmax()
+                self.previous = [float(q.flatten()[ix]) for q in (m.score(b, r), other)]
+            elif hasattr(m, "peer"):
                 _, other = m.peer.encode(
                     t.from_numpy(x[:64]).reshape(1, 1, 2, 32),
                     t.from_numpy(self.trace)[None, None],
@@ -57,7 +78,10 @@ class Body:
                     r = alt
             self.oldh = self.h
             a = m.score(b, r).argmax(-1)
-            self.last = c, b, a
+            prior = b
+            if closed:
+                prior = other if mode == "exchange" else m.score(b, r)
+            self.last = c, prior, a
             self.action = int(a)
             self.step = 0
         v = torque(self.action, self.step)
@@ -119,19 +143,27 @@ def life(m, seed, regime, mode, live):
 
 
 @t.no_grad()
-def run(seed, direct=False, live=False):
+def run(seed, direct=False, live=False, closed=False):
     t.set_num_threads(1)
     m = Agent(direct)
-    m.load_state_dict(t.load(f"runs/social_{seed}_{int(direct)}.pt", weights_only=True))
+    m.closed = closed
+    prefix = "closed" if closed else "social"
+    m.load_state_dict(
+        t.load(f"runs/{prefix}_{seed}_{int(direct)}.pt", weights_only=True)
+    )
     if not direct:
         m.peer = Agent()
         m.peer.load_state_dict(
-            t.load(f"runs/social_{3 - seed}_0.pt", weights_only=True)
+            t.load(f"runs/{prefix}_{3 - seed}_0.pt", weights_only=True)
         )
-    root = Path("results/social_corrected")
+    root = Path("results/social_closed" if closed else "results/social_corrected")
     root.mkdir(exist_ok=True)
     data = {}
-    for mode in ["full"] if direct else ["full", "exchange", "base", "stale"]:
+    for mode in (
+        ["full"]
+        if direct
+        else ["full", "exchange", "base", "stale"] + (["color"] if closed else [])
+    ):
         for r in (
             ["random", "able", "independent", "alone", "masked", "scrambled"]
             if mode == "full"

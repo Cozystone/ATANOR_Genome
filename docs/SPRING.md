@@ -690,3 +690,13 @@ the other network prediction for the same executed command (shadow
 receives exactly the actual action stream). Compare same movement errors,
 future choices, stale vs updated memory, forks and color channel permutation.
 No additional architecture sweep or held starts on failure.
+
+### Stage three decision (Astra)
+
+[Final report](../results/social_closed/README.md). Random partner first
+choice 620/652 and 576/638. Reversing the demonstrated outcome changed
+32/32 and 28/32 first choices. Social evidence influences action.
+Independent partner laws failed. Own minus exchanged forecast feedback
+gave -1.54 and +1.28 percentage points on paired life means. Reject the
+private feedback advantage claim. No autonomous sampling or lifelong
+retention result. Development starts only. Stop per registration.
