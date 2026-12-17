@@ -11,8 +11,10 @@ PERIOD = 26
 
 
 class Free(nn.Module):
-    def __init__(self):
+    def __init__(self, bias=False):
         super().__init__()
+        if bias:
+            self.bias = nn.Parameter(t.zeros(33, 8))
         self.focus = nn.Parameter(t.randn(33, 4, 32) / 32)
         self.register_buffer("freq", t.randn(8) * 32)
         self.encoder = nn.Sequential(nn.Linear(25, 32), nn.SiLU(), nn.Linear(32, 12))
@@ -27,7 +29,7 @@ class Free(nn.Module):
         self.value = nn.Sequential(nn.Linear(WIDTH, 48), nn.SiLU(), nn.Linear(48, 1))
 
     def vision(self, x):
-        return (
+        return getattr(self, "bias", 0) + (
             (x @ self.focus.flatten(0, 1).T)
             .unflatten(-1, (33, 4))
             .transpose(-3, -2)

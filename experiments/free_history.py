@@ -8,7 +8,7 @@ from .contact_world.world import TIP, SLOW, DWELL, APART, HARM, MEAL, TASTE
 
 def train(seed, context):
     t.manual_seed(seed)
-    m = Free().cuda()
+    m = Free(context == 2).cuda()
     n, l = 96, 24
     opt = t.optim.Adam(m.parameters(), capturable=True)
     p = paths().cuda()
@@ -128,5 +128,5 @@ def nn_pad(past):
 
 
 if __name__ == "__main__":
-    for context in (1, 0):
+    for context in ((2,) if "bias" in sys.argv else (1, 0)):
         train(int(sys.argv[1]), context)

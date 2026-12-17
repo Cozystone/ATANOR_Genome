@@ -125,7 +125,7 @@ def load(seed, arm="base"):
         if arm.startswith("history")
         else f"runs/free_{seed}.pt"
     )
-    m = Free()
+    m = Free(arm == "history2")
     m.load_state_dict(t.load(path, map_location="cpu", weights_only=True))
     return m.eval()
 
@@ -145,7 +145,10 @@ if __name__ == "__main__":
         else Path("results/free_contact")
     )
     root.mkdir(exist_ok=True, parents=True)
-    for start in ([723200, 723300] if arm.startswith("history") else [723000, 723100]):
+    starts = [723200, 723300] if arm.startswith("history") else [723000, 723100]
+    if arm == "history2" or "fresh" in sys.argv:
+        starts = [723400, 723500]
+    for start in starts:
         results = {}
         for regime, mode in [
             ("volatile", "own"),

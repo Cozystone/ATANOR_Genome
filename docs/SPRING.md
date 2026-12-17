@@ -788,3 +788,13 @@ Compare history1 unchanged on same fresh starts 723400..431, 723500..531.
 Keep gates. Require differentiated blank scores. Prespecified stop
 following this repair, no seed selection. No claims of learned stopping
 within a scene or proof of uncertainty representation.
+
+History2 passes 8/8 each of four groups; no further training. Test stronger
+claim on fixed weights. For each first sampled scene at fresh starts
+723600..663, return the bud to its previous position at the next command
+boundary (same arm and body in both branches). Exclude ongoing passive
+contact by requiring release before any registered second bud taste.
+Mask first feedback only versus intact. Compare deliberate resampling
+before scene ends, direct good vs incomplete, all starts and eligible
+counts. Require >=15pp more resampling after masking and >=75% direct
+good with intact feedback, both seeds. The world variant is exploratory.
