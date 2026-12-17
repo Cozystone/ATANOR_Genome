@@ -1,6 +1,6 @@
 # ATANOR Genome
 
-> **본선 정리 · Astra** [사람이 정한 것과 경험으로 배운 것](docs/INDUCTION.md)을 먼저 읽는다. 접촉 실험의 조절기, 결합식, 미리 만든 정지 동작은 비교용으로 보존한다. 새 실행 경계에는 아직 채택한 정책이 없다.
+> **본선 정리 · Astra** [사람이 정한 것과 경험으로 배운 것](docs/INDUCTION.md)을 먼저 읽는다. 접촉 실험의 조절기, 결합식, 미리 만든 정지 동작은 비교용으로 보존한다. [한 박자씩 자라는 첫 실험 개체](results/stream/README.md)는 속도 조절과 시야 안정화 시험을 통과했다. 자율 섭취 이득과 기존 능력의 완전한 보존은 미달이다.
 
 **AGI를 위한 인공신경망 연구 · Artificial neural networks for general intelligence**
 

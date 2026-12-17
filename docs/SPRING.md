@@ -1012,3 +1012,79 @@ Relative 4/4 historical, 3/4 additional. Freeze now. Open reserve once against c
 Astra / frozen outcome. Relative 4/4 historical, 3/4 additional,
 3/4 reserve. Reserve clock also 3/4 with a different failure.
 Do not replace clock or claim retention. See results/decision/README.md.
+## Astra / first unaided contact learner
+One physical torque per tick through contact_stream. No old weights,
+logs, simulator branches, motion library or action labels for the learner.
+Carry weights across successive bodies, no replay. Linear-in-features
+neural readout on continuous action-conditioned Cayley lifts. Online
+inverse Gram residual update. Sample prospective whole-change predictions
+for motor choice. One-step velocity control commands are evaluation-only,
+never used for training. Compare untrained, wrong-action forecasts and
+random motor controls. Six independent seeds. Development 8100000,
+hold 8200000. Body gate per seed: at least 50% lower velocity MSE vs
+copy AND wrong command, and 50% lower tracking MSE vs random. Visual
+test excludes the command channel and reports all transitions. Report
+all meals and deaths separately. No agency claim from tracking alone.
+### Astra / changing actuator
+Freeze initial design. Evaluate 8200000 once. Then grow on equal
+numbers of normal and reversed motors in random order. Same proprioceptive
+command (issued force) regardless of wiring. No body labels or resets
+of weights. Probe only after learning with frozen weights. New control
+target every tick, exclude none. Require half random tracking MSE
+in both directions and no more than 10% relative increase on the
+old direction vs its original trained controller. Report failure
+including irreducible first-tick ambiguity. Train separate replicates
+on disjoint seeds; repeats of test layout are paired, not independent.
+Plain reversal pilot failed. Test online normalized delta plasticity in
+parallel with existing forward model across all output channels. A
+single fast coefficient per output, updated by observed residual times
+command divided by command energy. No wiring ID, object conditions,
+action rules or transition records. Slow weights continue on residual
+after fast prediction. During evaluation slow weights fixed, fast updates
+from actual sensations only. Save the naive and frozen controls. Separate
+unavoidable first movement from later errors without dropping either.
+Plastic tracking initially strong even before mixed growth, no claim
+of consolidated second body. Within-life reversal test 8500000+,
+24 layouts per seed. Compare same trained weights, fresh fast state
+with and without local updates; also test zero slow weights. Normal,
+reversed, normal over first 120 physical ticks (40 each, no learner
+boundary). Report MSE from first, next 9 and last 30 per span. Require
+at least halving frozen reversal error over all 40, last 30 on return
+within 10% of original pretrained slow-only normal response.
+Empty slow weights beat the original late return. Some lives ended
+before 120. Do not claim slow benefit or complete return. Add raw
+command alongside Cayley features to separate linear and curved
+effects. Repeat from scratch on 8600000 and use new switch layouts
+8700000. Compare empty, frozen, original as before. Report late
+window censored counts and common 90:99 interval separately.
+### Visual transfer without fitting
+Test existing linear weights unaltered on new scenes 8800000.
+External assay asks for stable next visual input after random
+motion. No velocity objective or target torque. Compare random
+and no torque on identical starts (one movement per branch), and
+action-sign reversal. Use 128 layouts per seed. Include invisible
+and interrupted transitions; count terminal as missing. Require
+20% relative MSE reduction vs random and improvement over zero
+torque and sign reversal on all seeds. This is an assay only.
+Image 4/6 vs passive, not accepted. Add symmetric second-order
+interactions over every sensation and command, predicting residual
+by normalized LMS. No selected sensor pairs, pixel or motion labels.
+Same body gate, held image seeds 8900000 vs linear. Report memory.
+Quad gave 6/6 visual stabilization but absolute visual errors increased.
+Test running arithmetic mean of online iterates (all, no selected
+window) as predictor to reduce variance. Same sensory pair expansion,
+command interactions from Cayley path only. Compare linear on unseen
+9000000, require actual image error below copy too.
+Mean-only failed absolute error. Joint arithmetic average of both sets including motor predictions, same gates. New images 9100000.
+Joint mean also failed prediction. Last comparison: integrate pair features into the WEAVE metric using a diagonal block of cumulative activation energies. One normalized gain shared by both blocks. No averaging. New images 9200000.
+Metric crossed body and visual development gates. Continue each
+checkpoint on mixed motors with fast updates and no replay. Preserve
+all optimizer state and random stream. New paired sight test 9300000
+before and after (slow weights, no fast read). Require earlier visual
+gates and <=10% relative loss. Test within-life switch 9400000.
+Correction: mixed pilot incorrectly updated the pair block before removing fast prediction and failed the switch launcher. Pilot not accepted. Recompute shared error first, rerun from same checkpoints.
+Post-growth autonomous check, 32 new starts 9600000. Compare restored
+continued versus no fast state and random. Freeze slow at entry across
+arms but permit continuous updates thereafter. Report exposure,
+good/harm, deaths. No model selection or survival gate.
+Outcome and limitations in results/stream/README.md. No autonomous promotion.
