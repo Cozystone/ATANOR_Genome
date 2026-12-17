@@ -88,6 +88,7 @@ def train(
     context=False,
     motor=False,
     contrast=False,
+    mismatch=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
@@ -102,7 +103,12 @@ def train(
         else Horizon(seed)
     ).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
-    opt = t.optim.Adam([*m.parameters(), *val.parameters()])
+    extra=[]
+    if mismatch:
+        with t.random.fork_rng():
+            error=nn.Linear(64,16).cuda()
+        extra=list(error.parameters())
+    opt = t.optim.Adam([*m.parameters(), *val.parameters(),*extra])
     p = paths().cuda()
     c = t.tensor(CENTRES, dtype=t.float32, device="cuda")
     n, l = 32, 32
@@ -243,6 +249,10 @@ def train(
                 + (y[..., 2:] - m.encode(d)).square().mean((-1, -2))
             )
             loss = (active * per_step).sum() / active.sum()
+        if mismatch:
+            shared=m.head[:-1](t.cat([hx,zs,st[...,None]],-1))
+            target_error=(y[...,2:].detach()-m.encode(d)).square()
+            loss=loss+(error(shared)-target_error).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -270,6 +280,7 @@ def train(
     if motor:
         name = "motor"
     if contrast: name="contrast"
+    if mismatch: name="mismatch"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

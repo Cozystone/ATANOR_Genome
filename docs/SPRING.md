@@ -478,3 +478,12 @@ Give frozen reference models a single 6 tick passive boot delay (gap
 length, all costs retained). Compare starts 722000 on volatile only.
 Never count as autonomous survival. Test for >=58/64 with unchanged
 subsequent decisions to distinguish initial blindness from later problems.
+
+### Astra | persistent decision scenes
+Passive boot 54/47, mismatch 31/36 and 36/32. Neither accepted.
+Keep original sequential objective and independent reserve draws, but
+generate actual subsequent retinal observations in development. A trial
+persists up to deadline or fruit, depleted objects disappear, projected
+motion shifts remaining view. Contact is approximated by isolated pulses
+from rest, new trials begin at decision boundaries. No reward or change
+to deployment. Same 4000 updates, gates and two start banks.
