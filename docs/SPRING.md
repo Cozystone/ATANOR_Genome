@@ -293,3 +293,7 @@ World checked 256 lives: 4x4 attributes, 12 seen equally, one unseen partner per
 ### Astra | sensory mixing boundary
 
 After initial combinations passed, repeat identical banks and gates with wiring(novel=True) only. Expect degradation if success depends on the trained sensory subspaces. No adjustment or updating projections.
+
+### Astra | individual sensory mixing and temporal coherence
+
+Same gates as 2536089, same own_pair, 518000 banks. Each life has independent orthogonal sensory wiring from a separate RNG, shared across paired law orders. Test two views per reach with independent nuisance and unchanged object. Baseline averages the views. Intervention uses that average after projection through running symmetric cross-covariance of earlier paired views (uncentered second moment, Frobenius scale immaterial after normalization). Control pairs second view from another time within the same life by a one-step lag. No outcome, phase, attribute or target information. First step fallback raw average, matched lag control uses first pair intact. Probe never updates statistics. Clear and exchange the sensory statistic alongside state. Expect stronger sign read but risk of losing prior law. Require original gates and >0 mean sign gain over averaging and lag in each seed for adoption. A sensor covariance is an engineered preprocessing hypothesis, not learned concept formation.
