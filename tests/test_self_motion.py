@@ -29,3 +29,41 @@ def test_pair_exchange():
     y = x.clone()
     y[:, 17:21] = x[:, 17:21].reshape(-1, 2, 2).flip(1).flatten(1)
     t.testing.assert_close(model(x), model(y))
+
+
+def test_delayed_impulse_and_tradeoff():
+    from experiments.self_motion import remaining, blind
+
+    x = t.randn(50, 21)
+    assert not blind(x)[:, :17].any()
+    t.testing.assert_close(blind(x)[:, 17:], x[:, 17:])
+    u = np.array([-1, 0, 1])
+    np.testing.assert_allclose(3 * 0.13 * abs(u) + 11 * remaining(u), 11 * 0.26)
+    for q in grid().numpy():
+        c = 0.26 * q[2]
+        g = np.linspace(c - 0.19, min(1, c + 0.19), 10001)
+        sides = np.array([-1, 1])
+
+        def best(first):
+            offsets = first * 0.13 * q[1] * sides[:, None] + remaining(first) * q[2] * u
+            return hit(g[:, None, None], offsets).any(2).mean()
+
+        assert best(0) == 1
+        assert 0.65 < best(1) < 0.90
+        assert best(-1) == best(1)
+
+
+def test_drift_basis_matches_rollout():
+    from experiments.late_trace import basis
+
+    rng = np.random.default_rng(834)
+    inputs = rng.uniform(-1, 1, (100, 3))
+    for b, response in enumerate(basis().numpy()):
+        arm = Rotor(b, len(inputs))
+        arm.state[:, 2] = inputs[:, 0]
+        trace = []
+        arm.advance(inputs[:, 1], 3, trace)
+        arm.advance(inputs[:, 2], 11)
+        np.testing.assert_allclose(
+            inputs @ response, np.column_stack((trace[0], arm.state[:, 1])), atol=1e-6
+        )

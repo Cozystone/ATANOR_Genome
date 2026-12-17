@@ -4,16 +4,39 @@ import sys
 from pathlib import Path
 import torch as t
 import numpy as np
-from .self_motion import Pool, grid, net, command, scene, Strip, Rotor, hit, LIVE
+from .self_motion import (
+    blind,
+    remaining,
+    Pool,
+    grid,
+    net,
+    command,
+    scene,
+    Strip,
+    Rotor,
+    hit,
+    LIVE,
+)
+
+
+from .late_trace import sense_motion
 
 
 @t.no_grad()
-def evaluate(seed, b, live=False, paired=False, pool=False, fresh=False):
+def evaluate(seed, b, live=False, paired=False, pool=False, fresh=False, late=False):
     n = 4096
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
-    tag = "pooled_motion" if pool else "paired_motion" if paired else "self_motion"
+    tag = (
+        "late_motion"
+        if late
+        else "pooled_motion"
+        if pool
+        else "paired_motion"
+        if paired
+        else "self_motion"
+    )
     d = 21 if paired else 19
     make = Pool if pool else net
     first, second = make(d), make(d + 2)
@@ -22,7 +45,25 @@ def evaluate(seed, b, live=False, paired=False, pool=False, fresh=False):
         t.load(f"runs/{tag}_{seed}.pt", map_location="cpu", weights_only=True),
     ):
         model.load_state_dict(w)
-    t.manual_seed((467000 if fresh else 466000 if paired else 464000) + 2 * seed + b)
+    traced = "--trace" in sys.argv
+    if traced:
+        second = Pool(25)
+        second.load_state_dict(
+            t.load(f"runs/late_trace_{seed}.pt", map_location="cpu", weights_only=True)
+        )
+    t.manual_seed(
+        (
+            (470000 if fresh else 469000)
+            if late
+            else 467000
+            if fresh
+            else 466000
+            if paired
+            else 464000
+        )
+        + 2 * seed
+        + b
+    )
     h, g, s, prev = [
         v.cpu() for v in scene(eye.cuda(), grid()[b].expand(n, -1).cuda(), True)
     ]
@@ -55,19 +96,30 @@ def evaluate(seed, b, live=False, paired=False, pool=False, fresh=False):
             ("known", agree),
             ("prior_flip", agree * t.tensor([1.0, 1.0, 1.0, -1.0])),
         ]
-    for mode, evidence in modes:
+    if late:
+        choices = t.cat([command(first(blind(t.cat([h, e], 1)))) for _, e in modes[:2]])
+        shuffled = choices[t.randperm(len(choices))]
+        assert t.equal(choices.sort(0).values, shuffled.sort(0).values)
+    for index, (mode, evidence) in enumerate(modes):
         x = t.cat([h, evidence], 1)
-        chosen = command(first(x))
+        chosen = command(first(blind(x) if late else x))
         row = {"move": chosen.abs().mean().item()}
-        for tag, u in [("own", chosen), ("idle", chosen * 0), ("passive", passive)]:
+        arms = [("own", chosen), ("idle", chosen * 0), ("passive", passive)]
+        if late and index < 2:
+            arms.append(("matched", shuffled[index * n : (index + 1) * n]))
+        for tag, u in arms:
             arm = Rotor(b, n)
             a = 0.13 * u.numpy().ravel() * sign
-            z = t.tensor(arm.advance(a, 3) / 0.13, dtype=t.float32)[:, None]
+            z = sense_motion(arm, a, traced)
             fork = arm.state.copy()
             for label, mult in [("", 1), ("_masked", 0), ("_flip", -1)]:
                 arm.state = fork.copy()
                 v = command(second(t.cat([x, u, z * mult], 1)))
-                c = 0.26 * v.numpy().ravel() * sign
+                c = (
+                    (remaining(u.numpy().ravel()) if late else 0.26)
+                    * v.numpy().ravel()
+                    * sign
+                )
                 arm.advance(c, 11)
                 ok = hit(g.numpy().ravel(), arm.state[:, 1])
                 row[tag + label] = float(ok.mean())
@@ -101,15 +153,26 @@ def evaluate(seed, b, live=False, paired=False, pool=False, fresh=False):
     )
     if pool:
         result["passed"] &= result["prior_flip"]["move"] - k["move"] >= 0.20
+    if late:
+        result["passed"] &= (
+            u["own"] + k["own"] - u["matched"] - k["matched"]
+        ) / 2 >= 0.08
     return result
 
 
 if __name__ == "__main__":
-    pool = "--pool" in sys.argv
+    late = "--late" in sys.argv
+    pool = late or "--pool" in sys.argv
     fresh = "--fresh" in sys.argv
     paired = "--paired" in sys.argv or pool
+    if "--trace" in sys.argv:
+        assert late and fresh
     path = Path(
-        "results/pooled_fresh"
+        "results/trace_rest"
+        if "--trace" in sys.argv
+        else ("results/late_fresh" if fresh else "results/late_motion")
+        if late
+        else "results/pooled_fresh"
         if fresh
         else "results/pooled_motion"
         if pool
@@ -120,7 +183,7 @@ if __name__ == "__main__":
     path.mkdir(exist_ok=True)
     for seed in (1, 2):
         for b in (0, 1):
-            r = evaluate(seed, b, "--live" in sys.argv, paired, pool, fresh)
+            r = evaluate(seed, b, "--live" in sys.argv, paired, pool, fresh, late)
             (path / f"{seed}_{b}.json").write_text(json.dumps(r, indent=2))
             print(
                 seed,

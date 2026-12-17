@@ -58,8 +58,16 @@ def histories(q, s):
     return t.stack([commands, commands * s * q[:, :1] * noise], -1).flatten(1)
 
 
-def train(seed, paired=False, pool=False):
-    t.manual_seed((465000 if paired else 463000) + seed)
+def remaining(u):
+    return 0.26 - abs(u) * (0.13 * 3 / 11)
+
+
+def blind(x):
+    return t.cat([t.zeros_like(x[:, :17]), x[:, 17:]], 1)
+
+
+def train(seed, paired=False, pool=False, late=False):
+    t.manual_seed((468000 if late else 465000 if paired else 463000) + seed)
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
@@ -83,13 +91,15 @@ def train(seed, paired=False, pool=False):
             if phase:
                 with t.no_grad():
                     v = command(second(y))
-                pred = first(x)
+                pred = first(blind(x) if late else x)
                 action = u
             else:
                 v = draw(3).float() - 1
                 pred = second(y)
                 action = v
-            displacement = s * (u * 0.13 * q[:, 1:2] + v * 0.26 * q[:, 2:])
+            displacement = s * (
+                u * 0.13 * q[:, 1:2] + v * (remaining(u) if late else 0.26) * q[:, 2:]
+            )
             touch = (2 * ((g - displacement) / 2).sin().abs() <= 0.21).float()
             loss = nn.functional.binary_cross_entropy_with_logits(
                 pred.gather(1, action.long() + 1), touch
@@ -98,7 +108,15 @@ def train(seed, paired=False, pool=False):
             loss.backward()
             opt.step()
         print(seed, phase, loss.item(), flush=True)
-    tag = "pooled_motion" if pool else "paired_motion" if paired else "self_motion"
+    tag = (
+        "late_motion"
+        if late
+        else "pooled_motion"
+        if pool
+        else "paired_motion"
+        if paired
+        else "self_motion"
+    )
     t.save((first.state_dict(), second.state_dict()), f"runs/{tag}_{seed}.pt")
 
 
@@ -106,6 +124,6 @@ if __name__ == "__main__":
     for seed in (1, 2):
         import sys
 
-        train(
-            seed, "--paired" in sys.argv or "--pool" in sys.argv, "--pool" in sys.argv
-        )
+        late = "--late" in sys.argv
+        pool = late or "--pool" in sys.argv
+        train(seed, pool or "--paired" in sys.argv, pool, late)
