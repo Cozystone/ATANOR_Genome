@@ -215,3 +215,6 @@ Freeze only the gradient from state writes into their fractional allocation, ret
 
 ### Risk before averaging / Astra
 Compare local_error and shared_competitive to the same variants trained on the weighted mean of individual squared forecast errors instead of squared mixture error. Original gradients through writes. Difference is exactly the weighted forecast variance, no hyperparameter. This can also favor overconfidence. Keep development, parameters, RNG, evaluation and 00045c9 gates unchanged. Require active shares >=.75 in each late window to credit selection alone. No joint adoption on a subset.
+
+### Motor copy intervention / Astra
+Frozen risk_shared_competitive. New 501000+seed synthetic bank 512 lives, matched A-B-A timing, own first command and random second as in own_first. Branch the gate context only: identical candidate recalls, observations and actual trajectories, independently permute paired command copies across lives at each reach, or permute entire command-motion tuples. Measure governing share in final 24 each phase. Require intact share >=.75 and .10 above both controls in B and return for both seeds for evidence of use of action-linked feedback. Probe only, no test of consciousness. Include A-A-A twin with same randomness to separate duration from change.
