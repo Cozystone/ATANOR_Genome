@@ -34,6 +34,9 @@ def traces():
 
 
 def train(seed, arm="persistent"):
+    calibrate = arm == "cost"
+    if calibrate:
+        arm = "clock"
     t.manual_seed(seed)
     from .contact_world.world import GAP
 
@@ -54,6 +57,16 @@ def train(seed, arm="persistent"):
             m.cell = Modulated(m.cell)
         else:
             m.cell.requires_grad_(True)
+    if calibrate:
+        m.load_state_dict(
+            t.load(
+                f"runs/clock_contact_{seed}.pt", map_location="cuda", weights_only=True
+            )
+        )
+        m.requires_grad_(False)
+        from .long_forecast import LongForecast
+
+        m.head = LongForecast(m.head).cuda()
     n, l = 96, 24
     p = traces().cuda()
     duration = t.tensor(list(map(len, alphabet())), device="cuda")
@@ -77,6 +90,8 @@ def train(seed, arm="persistent"):
         coin = rand(l, n, 1) < 0.5
         draw, reliability = rand(l, n, 1), rand(1, n, 1)
         deliver = draw < (reliability if arm == "persistent" else 0.5)
+        if calibrate:
+            deliver = deliver | (reliability < 0.5)
         if continuing:
             corrupt = rand(l, n, 1) < (
                 1 / 8
@@ -110,10 +125,15 @@ def train(seed, arm="persistent"):
             else:
                 hit[:, :, 2] &= ~locked
             z = m.vision(x)
+            actor = (
+                m.head.base(t.cat([h[0, :, None].expand(-1, 33, -1), z], -1))
+                if calibrate
+                else m.predict(h[0], z)
+            )
             a = t.where(
                 random[i],
                 explore[i],
-                m.predict(h[0], z)[..., 1].argmax(-1, keepdim=True),
+                actor[..., 1].argmax(-1, keepdim=True),
             )
             gains = t.stack(
                 [
@@ -173,7 +193,7 @@ def train(seed, arm="persistent"):
             observed.squeeze(-1),
             light.squeeze(-1),
         )
-        if arm in ("preserved", "state", "clock"):
+        if not calibrate and arm in ("preserved", "state", "clock"):
             twin = m.trace(
                 z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
                 clean.squeeze(-1),
@@ -181,7 +201,7 @@ def train(seed, arm="persistent"):
             )
             tr = t.cat([tr, twin], 0)
         states, _ = m.cell(tr)
-        if arm in ("preserved", "state", "clock"):
+        if not calibrate and arm in ("preserved", "state", "clock"):
             states, student = states.chunk(2, 0)
             with t.no_grad():
                 ref = m.cell.base(twin)[0]
@@ -196,15 +216,22 @@ def train(seed, arm="persistent"):
                     .sum()
                 )
         y = m.predict(nn_pad(states), z)
+        if calibrate:
+            with t.no_grad():
+                teacher = m.head.base(
+                    t.cat([nn_pad(states)[:, :, None].expand(-1, -1, 33, -1), z], -1)
+                )
+        else:
+            teacher = y
         near = d - duration * DRAIN
         selected = y[..., 1].gather(-1, a)
-        target = near.gather(-1, a)[:, :-1] + (~end[:, :-1]) * y.detach()[
+        target = near.gather(-1, a)[:, :-1] + (~end[:, :-1]) * teacher.detach()[
             :, 1:, :, 1
         ].amax(-1, keepdim=True)
         loss = (selected[:, :-1] - target).square().mean() + (
             y[..., 0] - near
         ).square().mean()
-        if arm in ("preserved", "state", "clock"):
+        if not calibrate and arm in ("preserved", "state", "clock"):
             loss = loss + consistency
         loss.backward()
         opt.step()
@@ -223,6 +250,8 @@ def train(seed, arm="persistent"):
         graph.replay()
         if (i + 1) % 2000 == 0:
             print(seed, i + 1, loss.item(), flush=True)
+    if calibrate:
+        arm = "cost"
     t.save(m.state_dict(), f"runs/{arm}_contact_{seed}.pt")
 
 

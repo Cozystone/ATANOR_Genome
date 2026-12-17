@@ -947,3 +947,10 @@ no outcome filtering. At least 32 pairs per seed, cheap minus expensive
 sampling >=15pp and expensive minus cheap direct correct >=10pp.
 Report opposite-law success too. This tests sensitivity to movement
 cost, not optimality or discrimination of invisible laws.
+
+One-step cost head failed development 725500 (seed 2 timed out on
+61 truthful branches). No fresh tests on this arm. Replace continuation
+bootstrap by observed return to scene end. Frozen clock trajectories
+with one random motor per stream, remainder greedy, truncate only
+at fruit, world deadline or stream boundary. Exclude right-censored
+nonfinished scenes. Align original disappearing bud. Same gates.

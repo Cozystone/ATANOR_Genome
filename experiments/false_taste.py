@@ -14,10 +14,14 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
-    if arm in ("gain", "preserved", "state", "clock"):
+    if arm in ("gain", "preserved", "state", "clock", "cost"):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
+    if arm == "cost":
+        from .long_forecast import LongForecast
+
+        m.head = LongForecast(m.head)
     m.pulses = alphabet()
     m.load_state_dict(
         t.load(f"runs/{arm}_contact_{seed}.pt", map_location="cpu", weights_only=True)
@@ -57,7 +61,7 @@ def shadow(m, h, z, delta, light):
 
 
 @t.no_grad()
-def episode(m, i, intervene=False, frame=None):
+def episode(m, i, intervene=False, frame=None, probe=None):
     w = ContactWorld()
     w.reset(i)
     if frame:
@@ -100,6 +104,8 @@ def episode(m, i, intervene=False, frame=None):
             if not (row["wrong"] and row["truth"] == [False, 1] and near > 0):
                 return row
             assert not w._h.dark
+            if probe:
+                row["cost_pair"] = probe(m, w, h)
             success = update(fruit["tick"], MEAL)
             if intervene:
                 hook = m.cell.gain.register_forward_hook(
