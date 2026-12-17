@@ -402,3 +402,11 @@ checked correct and <=60% masked. Reject any selective claim otherwise.
 Realized continuation failed 12/24 survivors per 64. Keep layout after
 nonterminal movement for next choice target, remove consumed objects,
 shift vision by simulated motion. Keep other settings and prior gates.
+
+### Astra | causal resampling of motor histories
+Retained targets 18,26 rejected. Return to temporal_body targets. Replace
+uniform development commands by greedy forecasts from a preliminary
+uniform trajectory on the same scenes, using only observations strictly
+before each choice. Recompute the actual law history for the new actions
+from the same exogenous coins. This is one refinement, not on-policy.
+No mask or event-dependent selection. Same gates, starts and budget.
