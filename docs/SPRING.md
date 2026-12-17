@@ -260,3 +260,6 @@ Observed gear 1 ahead on common absolute targets, reversing original ordering. C
 
 ### Matched recoverability / Astra
 Use same banks, signs and target percentiles. Distances per gear where from rest neutral permits either side, first motion toward permits same side, away cannot recover. Check endpoints before running. Gear-specific original probe. Compare early return, late B/return and retained sign. Require absolute mean early gap <.03 in both seeds to call the large gap removed. No adoption. Passive residual velocity can move boundaries.
+
+### Information and actuator ceiling / Astra
+After matched recoverability, compute a population ceiling conditional on legal commands, no target before first command, independent uniform side and independent sign on half of objects. Give evaluator knowledge of all stable signs, and exact response sign after nonzero pulse. Use geometric hit intervals and bound initial velocity under 14 passive ticks. Report original and matched-hard separately. An expected ceiling below .80 invalidates using .80 on that distribution only.
