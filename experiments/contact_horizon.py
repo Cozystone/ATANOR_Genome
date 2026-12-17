@@ -35,7 +35,7 @@ class Horizon(nn.Module):
         return y if self.near else y.flip(-1)
 
 
-def sample(p, c, n=128, l=32, forks=False):
+def sample(p, c, n=128, l=32, forks=False, temporal=False):
     def rand(*shape):
         return t.rand(n, l, *shape, device=p.device)
 
@@ -92,6 +92,17 @@ def sample(p, c, n=128, l=32, forks=False):
             s[..., None] - 32 * DRAIN + (contact * gain[:, :, None]).sum(-1)
         ).clamp(0, 1)
         lights = ~(shade[..., None] & contact[..., :2].any(-1))
+        if temporal:
+            return (
+                x,
+                a,
+                s,
+                end,
+                (~dark).float(),
+                outcomes,
+                lights.float(),
+                (contact * gain[:, :, None]).sum(-1),
+            )
         return x, a, s, end, (~dark).float(), outcomes, lights.float()
     return x, a, s, end, (~dark).float()
 

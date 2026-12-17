@@ -7,21 +7,48 @@ from torch import nn
 from .contact_horizon import Horizon, paths, CENTRES, sample, whole, life, pool, REGIMES
 
 
-def train(seed):
+class Temporal(Horizon):
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.register_buffer("freq", t.randn(8) * 32)
+        self.head[-1] = nn.Linear(64, 18)
+        self.project = nn.Sequential(
+            nn.Linear(8 + 16 + 2, 32), nn.SiLU(), nn.Linear(32, 6)
+        )
+
+    def encode(self, d):
+        phase = d.unsqueeze(-1) * self.freq
+        return t.cat([phase.cos(), phase.sin()], -1)
+
+    def trace(self, z, a, s, d, light):
+        return self.project(t.cat([z, self.encode(d), t.stack([s, light], -1)], -1))
+
+    def predict(self, h, z, s):
+        y = self.head(t.cat([h, z, s[..., None]], -1))[..., :2]
+        return y if self.near else y.flip(-1)
+
+    def innovation(self, changes):
+        return t.tensor(sum(changes) - len(changes) * changes[0])
+
+
+def train(seed, temporal=False):
     t.manual_seed(524000 + seed)
-    m = Horizon(seed).cuda()
+    m = (Temporal(seed) if temporal else Horizon(seed)).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
     opt = t.optim.Adam([*m.parameters(), *val.parameters()])
     p = paths().cuda()
     c = t.tensor(CENTRES, dtype=t.float32, device="cuda")
     n, l = 32, 32
     for i in range(4000):
-        x, a, s, end, light, outs, lights = sample(p, c, n, l, True)
+        x, a, s, end, light, outs, lights, *signals = sample(p, c, n, l, True, temporal)
+        d = signals[0] if temporal else outs - s[..., None]
         if i == 0:
             t.testing.assert_close(outs.gather(2, a[..., None]).squeeze(2), end)
             t.testing.assert_close(lights.gather(2, a[..., None]).squeeze(2), light)
         z = m.sense(x, a)
-        states, _ = m.cell(m.trace(z, a, s, end - s, light))
+        states, _ = m.cell(
+            m.trace(z, a, s, d.gather(2, a[..., None]).squeeze(2), light)
+        )
         h = nn.functional.pad(states[:, :-1], (0, 0, 1, 0))
         zs = (
             (x @ m.focus.flatten(0, 1).T)
@@ -34,9 +61,7 @@ def train(seed):
         y = m.head(t.cat([hx, zs, st[..., None]], -1))
         v = val(t.cat([h, s[..., None]], -1)).squeeze(-1)
         with t.no_grad():
-            tr = m.trace(
-                zs, t.arange(33, device="cuda").expand_as(outs), st, outs - st, lights
-            )
+            tr = m.trace(zs, t.arange(33, device="cuda").expand_as(outs), st, d, lights)
             _, after = m.cell(tr.reshape(-1, 1, 6), hx.reshape(1, -1, 16).contiguous())
             delta = whole(outs) - whole(st)
             future = val(
@@ -47,18 +72,22 @@ def train(seed):
             + (y[..., 1] - delta - future).square().mean()
             + (v - y[..., 0].detach().amax(2)).square().mean()
         )
+        if temporal:
+            loss = loss + (y[..., 2:] - m.encode(d)).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
         if i % 500 == 0:
             print(seed, i, loss.item(), flush=True)
-    t.save(m.cpu().state_dict(), f"runs/parallel_bodily_{seed}.pt")
+    name = "temporal_body" if temporal else "parallel_bodily"
+    t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
-def evaluate(seed, live):
-    m = Horizon(seed)
-    m.load_state_dict(t.load(f"runs/parallel_bodily_{seed}.pt", weights_only=True))
-    root = Path("results/parallel_bodily")
+def evaluate(seed, live, temporal=False):
+    name = "temporal_body" if temporal else "parallel_bodily"
+    m = Temporal(seed) if temporal else Horizon(seed)
+    m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    root = Path("results", name)
     root.mkdir(exist_ok=True)
     results = {}
     for mode in ("two", "near", "clear"):
@@ -101,5 +130,5 @@ def evaluate(seed, live):
 if __name__ == "__main__":
     seed = int(sys.argv[1])
     if "--eval" not in sys.argv:
-        train(seed)
-    evaluate(seed, "--live" in sys.argv)
+        train(seed, "--temporal" in sys.argv)
+    evaluate(seed, "--live" in sys.argv, "--temporal" in sys.argv)

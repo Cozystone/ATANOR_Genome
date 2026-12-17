@@ -30,9 +30,11 @@ def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
             i = m.predict(h[0].expand(33, -1), z, s)[:, 0].argmax().item()
             if audit:
                 audit.before(w)
+            changes = []
             light = 1.0
             for j in range(16 + abs(i - 16) if variable else 32):
                 sense, body, done = w.step(torque(i, j))
+                changes.append(float(body[1]))
                 if done:
                     break
                 light = min(light, float(sense[64]))
@@ -41,7 +43,13 @@ def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
                     time.sleep(0.012)
             if not done and not clear:
                 obs = m.trace(
-                    z[i], a[i], s[i], t.tensor(body[0]) - s[i], t.tensor(light)
+                    z[i],
+                    a[i],
+                    s[i],
+                    m.innovation(changes)
+                    if hasattr(m, "innovation")
+                    else t.tensor(body[0]) - s[i],
+                    t.tensor(light),
                 )
                 if audit:
                     audit.after(w, m, sense, body, h, z[i], a[i], s[i], light)
