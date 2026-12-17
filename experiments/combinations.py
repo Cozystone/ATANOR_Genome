@@ -37,7 +37,7 @@ if __name__ == "__main__":
     check()
 
 
-def trial(seed, gear):
+def trial(seed, gear, novel=False):
     import torch as t
     import json, sys
     from pathlib import Path
@@ -55,7 +55,7 @@ def trial(seed, gear):
     eye = vision(seed)
     t.manual_seed(bank)
     patterns = rotation(t.randn(2, n, 4, 4))
-    mix = wiring()
+    mix = wiring(novel)
     idx = np.arange(n)
     q = grid()[gear].expand(n, -1).cuda()
     pos = eye(
@@ -149,7 +149,7 @@ def trial(seed, gear):
                         )
                     )
                 arm.advance(np.zeros(2 * n), 14)
-    folder = Path("results/combinations")
+    folder = Path("results/remixed" if novel else "results/combinations")
     folder.mkdir(exist_ok=True)
     arr = np.array(report).reshape(3, 4, 3, 2, 6).sum(1)
     (folder / f"{seed}_{gear}.json").write_text(json.dumps(arr.tolist()))
@@ -161,4 +161,4 @@ if __name__ == "__main__":
 
     with torch.no_grad():
         for gear in (0, 1):
-            trial(int(sys.argv[1]), gear)
+            trial(int(sys.argv[1]), gear, "--novel" in sys.argv)
