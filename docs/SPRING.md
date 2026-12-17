@@ -96,3 +96,6 @@ Bank 40000. Rotate actual travel and independent nuisance travel by hidden angle
 
 ### Frozen transfer to coupled physical sensors — Astra
 Bank 40000 spring and slide. Freeze the two-channel checkpoint. Replace true travel + nuisance with rotated individual MuJoCo joint increments (one driven, one passive). Visual travel is still total. Reference coefficients rotate [1,1] for scoring only. Retain all mixture criteria including .90 direction and .05 calibrated gap. Require exact agreement of calibrated and visible controls with previous panels. Report learned-lane joint moments and squared error to distinguish direction from magnitude. No tuning.
+
+### Variable visual contribution — Astra
+Same training inputs and initialization. Only change the rendered travel in development: second source contributes a random coefficient uniform on [-2,2] per sequence. No coupled trajectories in development. Paired bank 40000, same gates plus .03 hidden over frozen first model each window. Require original independent-noise retention within .03 before adoption. No tuning.
