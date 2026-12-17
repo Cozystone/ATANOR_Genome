@@ -264,7 +264,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         if timed:
             from .visual_timing import Timed
 
-            mixed = Timed(seed, code, n, spring)
+            mixed = Timed(seed, code, n, spring, "--four" in sys.argv)
         else:
             mixed = Mixed(seed, code, n, spring)
     for i, (_, f, s, g, item) in enumerate(

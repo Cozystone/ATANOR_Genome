@@ -1,5 +1,7 @@
 """Learn two gates from delayed visual prediction without gate supervision."""
 
+import sys
+from .mixed_reach import Mixed
 import numpy as np
 import torch as t
 from torch import nn
@@ -28,17 +30,33 @@ class Gates(nn.Module):
             nn.Linear(17, 32), nn.SiLU(), nn.Linear(32, 2), nn.Sigmoid()
         )
 
-    def forward(self, x, y):
+    def forward(self, x, y, extra=None):
         # Immediate and prospective channels. No event masks enter this layer.
-        z = self.net((x - y).abs())
+        delta = (x - y).abs()
+        if extra is not None:
+            delta = (delta + extra) / 2
+        z = self.net(delta)
         return z[0, ..., 0:1], z[1, ..., 1:2]
 
-    def step(self, x, y, state):
-        read, write = self(x, y)
+    def step(self, x, y, state, extra=None):
+        read, write = self(x, y, extra)
         return t.lerp(x[0], state, read), t.lerp(state, x[1], write)
 
 
-def train(seed):
+def second_pair(eye, f, g, stable, held):
+    looks = []
+    for shift in (2, 3):
+        img = frames(f, g, held)
+        code = (
+            eye(nn.functional.avg_pool2d(img, 8))
+            .reshape(*stable.shape, 17)
+            .to(stable.device)
+        )
+        looks.append(t.where(stable[..., None], code, code.roll(shift, -2)))
+    return (looks[0] - looks[1]).abs()
+
+
+def train(seed, four=False):
     t.manual_seed(212000 + seed)
     rng = np.random.default_rng(212000 + seed)
     eye = Strip().cuda().requires_grad_(False)
@@ -63,6 +81,11 @@ def train(seed):
             x, pair, reveal = views
             mask = t.tensor(np.stack([~hidden, preview]), device="cuda")
             y = t.where(mask[..., None], pair, pair.roll(1, 2))
+            extra = None
+            if four:
+                with t.random.fork_rng(devices=[0]):
+                    t.cuda.default_generators[0].manual_seed(311000 + seed * 1000 + i)
+                    extra = second_pair(eye, f, g, mask, False)
             idx = np.maximum.accumulate(
                 np.where(preview, np.arange(steps)[:, None], 0), axis=0
             )
@@ -71,8 +94,8 @@ def train(seed):
             )
         state = t.zeros_like(x[0, 0])
         output = []
-        for a, b in zip(x.unbind(1), y.unbind(1)):
-            pred, state = m.step(a, b, state)
+        for j, (a, b) in enumerate(zip(x.unbind(1), y.unbind(1))):
+            pred, state = m.step(a, b, state, None if extra is None else extra[:, j])
             output.append(pred)
         loss = (t.stack(output) - target).square().mean()
         opt.zero_grad()
@@ -80,27 +103,25 @@ def train(seed):
         opt.step()
         if i % 500 == 0:
             print(seed, i, loss.item(), flush=True)
-    t.save(m.cpu().state_dict(), f"runs/visual_timing_{seed}.pt")
+    label = "four" if four else "visual_timing"
+    t.save(m.cpu().state_dict(), f"runs/{label}_{seed}.pt")
 
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed)
-
-
-from .mixed_reach import Mixed
+        train(seed, "--four" in sys.argv)
 
 
 class Timed(Mixed):
-    def __init__(self, seed, code, n, spring):
+    def __init__(self, seed, code, n, spring, four=False):
         super().__init__(seed, code, n, spring)
         self.show, self.use = events(np.random.default_rng(900000 + code), 192, n)
         self.diagnostics = []
         with t.random.fork_rng(devices=[]):
             self.gates = Gates()
-        self.gates.load_state_dict(
-            t.load(f"runs/visual_timing_{seed}.pt", weights_only=True)
-        )
+        self.four = four
+        label = "four" if four else "visual_timing"
+        self.gates.load_state_dict(t.load(f"runs/{label}_{seed}.pt", weights_only=True))
 
     def sense(self, i, start, eye, h, g, f):
         n = self.n
@@ -126,7 +147,18 @@ class Timed(Mixed):
         pair = t.stack([now, marker])
         stable = t.tensor(np.stack([~self.hidden, preview]))
         y = t.where(stable[..., None], pair, pair.roll(1, 1))
-        read, write = self.gates(x, y)
+        extra = None
+        if self.four:
+            with t.random.fork_rng(devices=[0]):
+                t.cuda.default_generators[0].manual_seed(seed + 800)
+                extra = second_pair(
+                    eye,
+                    t.cat([f, texture]).cuda(),
+                    t.tensor(np.r_[g, offset], device="cuda"),
+                    stable,
+                    True,
+                )
+        read, write = self.gates(x, y, extra)
         self.diagnostics.append(
             [
                 [int(mask.sum()), float(gate[mask].sum())]
