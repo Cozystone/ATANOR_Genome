@@ -1,6 +1,6 @@
 from .e13v import Expanded,Quadratic,t,sys
 from .grow12 import parents,Materials,input_row,average,deepcopy
-from atcu.development import Development
+from atcu.development import Development,factory
 
 
 def source(seed):
@@ -10,10 +10,10 @@ def source(seed):
     return layer.requires_grad_(False)
 
 
-def fit(seed):
+def fit(seed,tag="b"):
     base,ctx=parents(seed)
     layer=source(seed)
-    dev=Development(layer.key.width,seed)
+    dev=factory(tag)(layer.key.width,seed)
     slow=deepcopy(dev)
     opt=t.optim.Adam(dev.parameters())
     w=Materials(seed,64,3400000)
@@ -59,8 +59,8 @@ def fit(seed):
         loss.backward()
         opt.step()
         average(slow,dev,step)
-    t.save(slow.state_dict(),f'runs/e14b_{seed}.pt')
+    t.save(slow.state_dict(),f'runs/e14{tag}_{seed}.pt')
 
 
 if __name__=='__main__':
-    fit(int(sys.argv[1]))
+    fit(int(sys.argv[1]),sys.argv[2] if len(sys.argv)>2 else "b")

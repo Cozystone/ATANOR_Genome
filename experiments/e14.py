@@ -1,6 +1,6 @@
 """E14 deployment. Inactive links keep shadow statistics but carry zero current."""
 from torch import nn
-from .grow14 import Expanded,Quadratic,t,sys,Development
+from .grow14 import Expanded,Quadratic,t,sys,factory
 from .continuous13 import run
 
 
@@ -48,7 +48,7 @@ def model(seed,tag):
     net=Expanded() if tag=='a' else Developing()
     net.load_state_dict(t.load(f'runs/e13d_{seed}.pt',weights_only=True))
     key=Quadratic(net.key)
-    dev=Development(key.width,seed)
+    dev=factory(tag)(key.width,seed)
     if tag!='a':
         dev.load_state_dict(t.load(f'runs/e14{tag}_{seed}.pt',weights_only=True))
         net.dev=dev
