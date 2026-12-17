@@ -164,3 +164,6 @@ Frozen seq_varied eye, standard GRU16 and two factual contact predictors replaci
 
 ### Ongoing correction on hidden regimes — Astra
 Freeze 530057f, add only last-tick scaled score branches as in 43ba151. Train corrections with 478000+seed streams without passive gaps. Run all three previous banks with the same conditions, thresholds and control lanes. Require all continuous cells, <=.03 overall regression on both paused panels. Confirm on unused banks only after success. No weight or hazard adjustment on failure.
+
+### Memory intervention — diagnostic only
+Frozen 530057f controller. Same random command streams with 16 earlier consistent vs independent drive signs, then one, two, four or eight identical observation vectors with one stable polarity. Match previous command stream and recent measurements exactly, swap prefix assignments by pairing, with no policy feedback. Compare propensity for nonzero blind first action. Positive gap after two matched observations on all four seed/gear cells supports use of a longer history. No new controller or selection by this result.
