@@ -8,7 +8,7 @@ Scripts are measuring sticks for the world, not behaviour for a being. Two kinds
 
 import math
 import numpy as np
-from .world import ContactWorld, MEAL, wrap
+from .world import ContactWorld, MEAL, DRAIN, BINS, CENTRES, wrap
 
 KP, KD = 4.0, 1.2
 
@@ -118,6 +118,68 @@ class Flail(Script):
         return float(self.rng.uniform(-1, 1))
 
 
+class Sensed:
+    """The legal scripts again, but fed exactly what a learner gets: (sense, body) and nothing else.
+    If these match the log-reading versions, the world can be solved from the learner's own inputs."""
+
+    def __init__(self, mode):
+        assert mode in ("after dark", "never", "always")
+        self.mode, self.name = mode, f"{dict(never='never check', always='check every round')  .get(mode, 'check after dark')} (senses only)"
+
+    def begin(self, seed):
+        self.rng = np.random.default_rng([int(seed), 98])
+        self.belief, self.fresh, self.pick = None, False, "x"
+        self.target, self.touching, self.empty = None, False, True
+
+    @staticmethod
+    def see(sense):
+        """Things on the retina as {name: angle from the arm}. Bud and fruit X share a channel; the bud is the narrow one."""
+        found = {}
+        step = CENTRES[1] - CENTRES[0]
+        for ch, kind in ((0, "x"), (1, "y")):
+            v = np.log(np.maximum(sense[ch * BINS:(ch + 1) * BINS].astype(float), 1e-12))
+            for i in range(BINS):
+                a, b, c = v[i - 1], v[i], v[(i + 1) % BINS]
+                if b > math.log(0.2) and b >= a and b > c:
+                    curve = a - 2 * b + c
+                    at = CENTRES[i] + 0.5 * (a - c) / curve * step
+                    width = step / math.sqrt(-curve)
+                    found["bud" if ch == 0 and width < 0.125 else kind] = wrap(at)
+        return found
+
+    def act(self, sense, body):
+        felt = float(body[1]) + DRAIN                      # body change beyond the steady drain
+        if abs(felt) > 1e-5 and self.touching and self.target:
+            good = felt > 0
+            self.belief = good if self.target == "bud" else (self.target == "x") == good
+            self.fresh = True
+        if sense[2 * BINS] == 0:
+            self.fresh = False                              # a dark gap: it may have changed
+        things = self.see(sense)
+        if things and self.empty:
+            self.pick = ("x", "y")[int(self.rng.integers(2))]
+        self.empty = not things
+        believed = self.pick if self.belief is None else ("x" if self.belief else "y")
+        check = "bud" in things and (self.mode == "always" or (self.mode == "after dark" and not self.fresh))
+        self.target = "bud" if check else (believed if believed in things else None)
+        self.touching = bool(sense[2 * BINS + 4]) and self.target is not None and abs(things[self.target]) < 0.2
+        speed = float(sense[2 * BINS + 3]) * 4
+        if self.target is None:
+            return float(np.clip(-KD * speed, -1, 1))
+        return float(np.clip(KP * things[self.target] - KD * speed, -1, 1))
+
+
+def live_sensed(script, seed, regime):
+    world = ContactWorld(regime)
+    out = world.reset(seed, regime)
+    script.begin(seed)
+    while not out[2]:
+        out = world.step(script.act(out[0], out[1]))
+    return world
+
+
+SENSED = ("after dark", "never", "always")
+
 SCRIPTS = (Oracle, Prudent, Never, Always, Ignore, Coin, Nearest, Flail, Idle)
 
 
@@ -141,7 +203,8 @@ def tally(world):
     c = dict(lives=1, died=0, ticks=world._h.tick, rounds=0, rounds_known=0, rounds_unsure=0, good=0, bad=0, timeout=0,
              unfinished=0, checks=0, checks_known=0, checks_unsure=0, gained=0.0,
              after_check=0, after_check_good=0, known_nocheck=0, known_nocheck_good=0,
-             unsure_nocheck=0, unsure_nocheck_good=0, after_bad=0, after_bad_good=0)
+             unsure_nocheck=0, unsure_nocheck_good=0, after_bad=0, after_bad_good=0,
+             ticks_checked=0, ticks_unchecked=0, meals_checked=0, meals_unchecked=0)
     last_bad = False
     for e in world._log:
         k = e["k"]
@@ -160,6 +223,9 @@ def tally(world):
         elif e["type"] == "fruit":
             c["gained"] += e["change"]
             rounds[k]["end"] = "good" if e["change"] > 0 else "bad"
+            which = "checked" if rounds[k]["checked"] else "unchecked"
+            c["ticks_" + which] += e["age"]
+            c["meals_" + which] += 1
             last_bad = e["change"] < 0
             known = True
         elif e["type"] == "timeout":
@@ -198,4 +264,7 @@ def measure(script_class, regime, seeds):
     return pool([tally(live(script_class(), s, regime)[0]) for s in seeds])
 
 
-__all__ = ["SCRIPTS", "live", "tally", "pool", "measure", "MEAL", "math"]
+def measure_sensed(mode, regime, seeds):
+    return pool([tally(live_sensed(Sensed(mode), s, regime)) for s in seeds])
+
+

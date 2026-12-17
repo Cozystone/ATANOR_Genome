@@ -12,6 +12,9 @@
 | nearest fruit | 1/256 | 0.50 | 1263 | 1258 | 0 | 256 | 2777 | 0 | 0/1248 |
 | random torque | 0/256 | 0.03 | 46 | 37 | 472 | 256 | 811 | 33 | 4/76 |
 | no movement | 0/256 | 0.00 | 0 | 0 | 512 | 256 | 768 | 0 | 0/0 |
+| check after dark (senses only) | 256/256 | 9.32 | 7957 | 0 | 43 | 256 | 8256 | 4174 | 0/3966 |
+| never check (senses only) | 256/256 | 13.21 | 11352 | 121 | 8 | 256 | 11737 | 0 | 0/5656 |
+| check every round (senses only) | 256/256 | 7.22 | 6164 | 0 | 66 | 256 | 6486 | 6288 | 2979/3085 |
 
 | script | good after a check | good when known, no check | good when unsure, no check | good right after a bad meal |
 |---|---:|---:|---:|---:|
@@ -24,6 +27,9 @@
 | nearest fruit | 0/0 | 549/1123 | 714/1398 | 247/611 |
 | random torque | 0/0 | 3/5 | 43/78 | 2/16 |
 | no movement | 0/0 | 0/0 | 0/0 | 0/0 |
+| check after dark (senses only) | 4094/4094 | 3863/3863 | 0/0 | 0/0 |
+| never check (senses only) | 0/0 | 5518/5518 | 5834/5955 | 67/67 |
+| check every round (senses only) | 6164/6164 | 0/0 | 0/0 | 0/0 |
 
 ### volatile - 256 lives per row
 
@@ -38,6 +44,9 @@
 | nearest fruit | 0/256 | 0.46 | 1237 | 1263 | 0 | 256 | 2756 | 0 | 0/1229 |
 | random torque | 0/256 | 0.02 | 42 | 40 | 468 | 256 | 806 | 32 | 4/71 |
 | no movement | 0/256 | 0.00 | 0 | 0 | 512 | 256 | 768 | 0 | 0/0 |
+| check after dark (senses only) | 256/256 | 9.32 | 7959 | 0 | 42 | 256 | 8257 | 4174 | 0/3965 |
+| never check (senses only) | 101/256 | 4.59 | 5197 | 1914 | 8 | 256 | 7375 | 0 | 0/3447 |
+| check every round (senses only) | 256/256 | 7.22 | 6170 | 0 | 60 | 256 | 6486 | 6288 | 2975/3082 |
 
 | script | good after a check | good when known, no check | good when unsure, no check | good right after a bad meal |
 |---|---:|---:|---:|---:|
@@ -50,6 +59,9 @@
 | nearest fruit | 0/0 | 546/1109 | 691/1391 | 232/600 |
 | random torque | 0/0 | 3/5 | 39/77 | 2/20 |
 | no movement | 0/0 | 0/0 | 0/0 | 0/0 |
+| check after dark (senses only) | 4095/4095 | 3864/3864 | 0/0 | 0/0 |
+| never check (senses only) | 0/0 | 3331/3331 | 1866/3780 | 866/940 |
+| check every round (senses only) | 6170/6170 | 0/0 | 0/0 | 0/0 |
 
 ### irrelevant - 256 lives per row
 
@@ -64,6 +76,9 @@
 | nearest fruit | 256/256 | 15.37 | 13114 | 0 | 0 | 256 | 13370 | 0 | 0/6460 |
 | random torque | 0/256 | 0.11 | 96 | 0 | 537 | 256 | 889 | 44 | 10/99 |
 | no movement | 0/256 | 0.00 | 0 | 0 | 512 | 256 | 768 | 0 | 0/0 |
+| check after dark (senses only) | 256/256 | 9.32 | 7959 | 0 | 42 | 256 | 8257 | 4174 | 0/3965 |
+| never check (senses only) | 256/256 | 13.46 | 11489 | 0 | 9 | 256 | 11754 | 0 | 0/5669 |
+| check every round (senses only) | 256/256 | 7.22 | 6170 | 0 | 60 | 256 | 6486 | 6288 | 2975/3082 |
 
 | script | good after a check | good when known, no check | good when unsure, no check | good right after a bad meal |
 |---|---:|---:|---:|---:|
@@ -76,10 +91,24 @@
 | nearest fruit | 0/0 | 6341/6341 | 6773/6773 | 0/0 |
 | random torque | 0/0 | 7/7 | 89/89 | 0/0 |
 | no movement | 0/0 | 0/0 | 0/0 | 0/0 |
+| check after dark (senses only) | 4095/4095 | 3864/3864 | 0/0 | 0/0 |
+| never check (senses only) | 0/0 | 5529/5529 | 5960/5960 | 0/0 |
+| check every round (senses only) | 6170/6170 | 0/0 | 0/0 | 0/0 |
 
-### same past, law unchanged vs changed - 256 pairs (volatile lives, forked inside a dark gap)
+### what a check costs - mean ticks from the things appearing to the meal (meals counted)
 
-| script for that round | good meal, unchanged branch | good meal, changed branch |
+| life | script | rounds with a check | rounds without |
+|---|---|---:|---:|
+| stable | check after dark | 42.1 (4138) | 20.4 (3906) |
+| stable | check after dark (senses only) | 42.1 (4094) | 20.4 (3863) |
+| volatile | check after dark | 42.0 (4143) | 20.4 (3905) |
+| volatile | check after dark (senses only) | 42.1 (4095) | 20.4 (3864) |
+| irrelevant | check after dark | 42.0 (4143) | 20.4 (3905) |
+| irrelevant | check after dark (senses only) | 42.1 (4095) | 20.4 (3864) |
+
+### same past, law as it fell vs reversed - 256 pairs (volatile lives, forked inside a dark gap)
+
+| script for that round | good meal, law as it fell | good meal, law reversed |
 |---|---:|---:|
 | never check | 130/256 | 126/256 |
 | check after dark | 256/256 | 256/256 |

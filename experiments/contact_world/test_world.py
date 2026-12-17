@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 import mujoco as mj
 from .world import ContactWorld, Yoked, MODEL, NSENSE, REGIMES, TASTE, MEAL, HARM, DRAIN, LIFE, RADIUS, TIP, wrap
-from .evaluator import Prudent, Never, Oracle, Idle, live, tally, measure
+from .evaluator import Prudent, Never, Oracle, Idle, Sensed, live, tally, measure, measure_sensed
 
 
 def drive(world, script, ticks):
@@ -190,6 +190,22 @@ class TestContactWorld(unittest.TestCase):
         self.assertGreater(g(Prudent, "volatile"), g(Never, "volatile") + 1)
         self.assertGreater(g(Never, "stable"), g(Prudent, "stable") + 1)
         self.assertGreater(g(Never, "irrelevant"), g(Prudent, "irrelevant") + 1)
+
+    def test_solvable_from_the_learners_own_inputs(self):
+        """The same legal scripts fed only (sense, body) must come close to the ones that read the hidden log."""
+        seeds = range(120, 128)
+        for mode, S, regime in (("after dark", Prudent, "volatile"), ("never", Never, "stable")):
+            a, b = measure_sensed(mode, regime, seeds), measure(S, regime, seeds)
+            self.assertEqual(a["died"], 0)
+            self.assertGreater(a["gained_per_life"], 0.9 * b["gained_per_life"])
+        w = ContactWorld("volatile")
+        sense, _, _ = w.reset(7)
+        for _ in range(8):
+            sense, _, _ = w.step(0.0)
+        seen = Sensed.see(sense)
+        self.assertEqual(set(seen), set(w._h.place))
+        for name, at in w._h.place.items():
+            self.assertLess(abs(wrap(seen[name] - (at - w.data.qpos[0]))), 0.03)
 
 
 if __name__ == "__main__":
