@@ -1,0 +1,49 @@
+"""Equal observations and optimizer steps. Only neural continuity differs."""
+
+import sys
+import torch as t
+from torch import nn
+from .modulate import batch, load, variant, recall, individual_risk
+
+
+def boundary(state, context, carry):
+    if carry:
+        return state.detach(), context.detach()
+    return t.zeros_like(state), t.zeros_like(context)
+
+
+def train(seed, name):
+    assert name in ("continued", "segmented")
+    t.manual_seed(493000 + seed)
+    core, maps = load(seed)
+    model = variant(name)
+    predictor = nn.Linear(16, 1)
+    opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
+    t.manual_seed(507000 + seed)
+    for i in range(333):
+        cue, obs = batch(64, 192, maps, long_schedule=True)
+        state = t.zeros(64, 2, 16, 16)
+        context = t.zeros(64, 2, 16)
+        for start in (0, 64, 128):
+            if start:
+                state, context = boundary(state, context, name == "continued")
+            errors = []
+            for j in range(start, start + 64):
+                h = recall(state, cue[:, j])
+                errors.append(
+                    individual_risk(predictor(h), model.weights(context), obs[:, j])
+                )
+                state, context = model.update(
+                    core.cell, state, cue[:, j], h, obs[:, j], context
+                )
+            loss = t.stack(errors).mean()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        if (i + 1) % 111 == 0:
+            print(name, seed, i + 1, loss.item(), flush=True)
+    t.save(model.state_dict(), f"runs/{name}_{seed}.pt")
+
+
+if __name__ == "__main__":
+    train(int(sys.argv[1]), sys.argv[2])

@@ -269,3 +269,14 @@ def test_uncertain_schedule_holds_other_draws_fixed():
         assert t.equal(a[i], b[i])
     assert t.equal(a[4][:, 0], b[4][:, 0])
     assert not t.equal(a[4], b[4])
+
+
+def test_continuity_only_carries_values():
+    from experiments.long_exposure import boundary
+
+    s = t.randn(3, 2, 16, 16, requires_grad=True)
+    c = t.randn(3, 2, 16, requires_grad=True)
+    for carry in (False, True):
+        for x, y in zip(boundary(s, c, carry), (s, c)):
+            assert not x.requires_grad
+            assert t.equal(x, y if carry else t.zeros_like(y))

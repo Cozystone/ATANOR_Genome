@@ -99,7 +99,7 @@ def recall(state, cue):
     return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
 
 
-def batch(n, l, maps, shifts=None, stream=False, recurrence=None):
+def batch(n, l, maps, shifts=None, stream=False, recurrence=None, long_schedule=False):
     i = t.arange(n)[:, None]
     a, b = rotation(t.randn(2, n, 4, 4)).unbind()
     j, k = t.randint(4, (2, n, l))
@@ -107,6 +107,11 @@ def batch(n, l, maps, shifts=None, stream=False, recurrence=None):
     which = (
         t.randint(2, (n, 1)) + (t.arange(l) >= t.randint(l // 4, 3 * l // 4, (n, 1)))
     ) % 2
+    if long_schedule:
+        assert l == 192 and shifts is None and recurrence is None
+        on, off = t.randint(32, 96, (2, n, 1))
+        middle = (t.arange(l) >= on) & (t.arange(l) < off + 64)
+        which = which[:, :1] ^ middle.long()
     if shifts is not None:
         which = which.gather(
             1, (t.arange(l) + t.randint(l, (n, 1), generator=shifts)) % l
@@ -253,6 +258,8 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
+    if name in ("continued", "segmented"):
+        return Modulator(tied=True)
     if name == "uncertain":
         return Modulator(tied=True)
     if name in ("persistent", "immediate"):

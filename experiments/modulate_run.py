@@ -223,6 +223,9 @@ if __name__ == "__main__":
             name = key
     if "--uncertain" in sys.argv:
         name = "uncertain"
+    for key in ("continued", "segmented"):
+        if "--" + key in sys.argv:
+            name = key
     folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):
