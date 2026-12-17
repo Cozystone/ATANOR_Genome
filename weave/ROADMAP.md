@@ -62,3 +62,8 @@ No task label, hand-picked protected channel, or replay. Require lower
 old A error after B than plain AND diagonal and lower B error than
 before B in 5/6 seeds 17001-6. Report drift, copy and readout wipe.
 Not long-term proof, not ATCU proper trained across long gradients.
+ATCU companion only, no ATCU in WEAVE: train E17 with the same nine-tick
+optimizer cadence for both detached and full nine-tick gradients. Compare
+with original per-tick learning and report all A/B held-out errors, no
+architecture selection. Same fast writes, loss and parents. This tests
+credit horizon, not an entire lifetime or the isolated ATCU cell.
