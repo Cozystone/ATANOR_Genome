@@ -3,11 +3,15 @@ import torch as t
 from torch import nn
 
 
+def command_path(motors):
+    return nn.Sequential(nn.Linear(motors,32),nn.SiLU(),nn.Linear(32,32))
+
+
 class Weave(nn.Module):
     def __init__(self,motors):
         super().__init__()
         self.local = nn.Sequential(nn.Linear(25,32),nn.SiLU(),nn.Linear(32,32))
-        self.command = nn.Sequential(nn.Linear(motors,32),nn.SiLU(),nn.Linear(32,32))
+        self.command = command_path(motors)
         self.edges = nn.Linear(32,25,bias=False)
 
     def forward(self,image,command):
