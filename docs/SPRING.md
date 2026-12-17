@@ -857,3 +857,26 @@ Decision by Astra: [recheck results](../results/recheck/README.md).
 Four fresh single-loss gates passed. First retry outcomes withheld vs
 visible cause 166 vs 1 further retries among 191. Double-loss timely
 completion only 34/250. Regression 3/4. Research arm only.
+
+### Astra / contradictory rather than missing evidence
+
+First self-initiated taste, volatile original clock and store. Invert
+taste sensation only. Require a direct harmful choice with correct
+choice under truthful taste and positive near prediction of harmful
+movement. Next gap held light by paired future RNG to exclude a reset cue.
+Compare next scene sampling with (1) same bad outcome, same executed
+movements but truthful taste in a shadow GRU (expected harm), (2)
+false taste and sensed positive outcome (expected success). Next bud
+truth versus inverted feedback must affect next fruit; otherwise a
+decorative check. Same agent. Fresh 724500..563 and 724600..663 per seed
+after development 724300..363. Require >=32 strict forks per 64,
+>=50% check then good on strict forks, >=15pp check advantage over
+each control and >=15pp checked good cost from inverted second taste.
+Count all starts and death. Dot not claim self-awareness. Retention:
+repeat previous 8 gates and one-missing gate on fresh starts, compare
+prior independent network on same starts, archive misses.
+Single hypothesis: sensory polarity can fail independently for all
+contact channels. Continue independent via training recurrent parameters
+only with 1 in 8 flips on each channel, matched no-flip continuation,
+same training budget. Preserve original weights separately. No explicit
+conflict monitor, no action targets, no test context supplied.
