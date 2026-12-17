@@ -102,3 +102,14 @@ Train as seq_conditioned with --within. Evaluate with --within on seq_conditione
 
 ## Continuous block development
 Repeat within and withinpool with --carry for training and evaluation (seq_carry and seq_carrypool). Initial velocity and previous command are plant-only. Impulse basis test against continuous MuJoCo at float64, actual training float32. Newly drawn blocks start at rest every 16 reaches. Late instant / delayed .8130 / .7666 vs pooled .7988 / .7537. Difference on weaker timing .0129 below .02. Instant loss .0329 exceeds .03. TRUST passes only seq_carry_instant. Reject both, leave 25000 closed. Within-reach results from rest .8141 / .7688 were similar. Training at rest alone is an insufficient explanation. Timing dependence is not equivalent to robust gains.
+
+## Frozen compliant transfer
+Run python -m experiments.trust_run 26000 --frame with --ceiling (rigid), --spring (spring), --spring --linear (slide). Model flags: old none, context --continue-motor --conditioned, within adds --within. Save transfer_MODEL_BODY.jsonl. Native viewer python -m experiments.reach_world --view --spring (add --linear for slide). Run python -m experiments.spring_report and python -m experiments.trust_report. Frozen means no gradient updates, online controller state still changes.
+
+Model | Rigid late | Spring late | Slide late | Spring late return | Slide late return
+---|---|---|---|---|---
+Original | .8394 | .5200 | .3404 | .5908 | .4362
+Context | .8195 | .7421 | .5784 | .8841 | .7272
+Within | .8108 | .7656 | .5592 | .8801 | .6812
+
+Both continued models pass the relative advantage gate and neither passes absolute transfer. All late B goals reachable from actual starts. TRUST passed only original rigid. Late return restores the original surface physics while retaining the same compliant body. Controller training exposure differs between original and continued models; gains cannot be uniquely attributed to recurrent state. Within vs context does not show a uniform benefit. These are one-dimensional tip tasks, not arbitrary body adaptation. The slide also changes system inertia and the endpoint distance metric, so this is not a controlled estimate of geometry alone.

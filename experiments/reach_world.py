@@ -78,18 +78,24 @@ def check():
                 ) == ok[i]
 
 
-def view():
+def view(spring=False,linear=False):
     import mujoco.viewer as viewer
     import time
 
-    m = world(0)
-    d = mj.MjData(m)
-    last = LIVE.read_text() if LIVE.exists() else None
+    if spring:
+        from .spring import world as sprung,contact
+        m=sprung(linear,5)
+        live=LIVE.with_name("slide.json" if linear else "spring.json")
+    else:
+        m=world(0)
+        live=LIVE
+    d=mj.MjData(m)
+    last=live.read_text() if live.exists() else None
     with viewer.launch_passive(m, d, show_left_ui=False, show_right_ui=False) as v:
         v.cam.distance, v.cam.elevation = 3.6, -78
         while v.is_running():
             try:
-                raw = LIVE.read_text()
+                raw = live.read_text()
                 if raw == last:
                     time.sleep(0.08)
                     v.sync()
@@ -104,8 +110,16 @@ def view():
                 m.actuator_gear[0, 0] = gear
                 m.opt.gravity[0] = load[0] if load else 0
                 if len(load)==2 and isinstance(load[1],list):
-                    d.time,d.qpos[0],d.qvel[0]=load[1]
+                    if spring:
+                        d.time=load[1][0]
+                        d.qpos[:]=load[1][1:3]
+                        d.qvel[:]=load[1][3:]
+                    else:
+                        d.time,d.qpos[0],d.qvel[0]=load[1]
                 m.geom("fruit").pos[:2] = np.cos(goal), np.sin(goal)
+                if linear:
+                    m.geom("fruit").pos[:2]=goal,0
+                    v.cam.lookat[0]=d.qpos.sum()
                 m.geom("tip").rgba[:] = [0.3, 0.88, 0.95, 1]
                 mj.mj_forward(m, d)
             v.sync()
@@ -123,7 +137,7 @@ def view():
                 time.sleep(0.05)
             with v.lock():
                 m.geom("tip").rgba[:] = (
-                    [0, 1, 0.3, 1] if hit(goal, d.qpos[0]) else [1, 0.15, 0.2, 1]
+                    [0, 1, 0.3, 1] if (contact(linear,goal,d.qpos.sum()) if spring else hit(goal,d.qpos[0])) else [1, 0.15, 0.2, 1]
                 )
             v.sync()
             time.sleep(0.35)
@@ -132,4 +146,4 @@ def view():
 if __name__ == "__main__":
     import sys
 
-    view() if "--view" in sys.argv else check()
+    view("--spring" in sys.argv,"--linear" in sys.argv) if "--view" in sys.argv else check()

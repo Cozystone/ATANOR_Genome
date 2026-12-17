@@ -107,12 +107,22 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     hidden = None
     last = t.zeros(6 * n, 3)
-    arm = Rotor(b, 6 * n)
+    spring = "--spring" in sys.argv
+    linear = "--linear" in sys.argv
+    if spring:
+        from .spring import Spring, Reachable, contact
+
+        assert "--lag" not in sys.argv and "--asymmetric" not in sys.argv
+        arm = Spring(b, 6 * n, linear)
+    else:
+        arm = Rotor(b, 6 * n)
     mem, mom = Feedback(6 * n), Moments(6 * n)
     choices = []
     rows = []
     asymmetric = "--asymmetric" in sys.argv
     ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
+    if spring:
+        ceiling = Reachable(b, linear)
     feasible = []
     lag = "--lag" in sys.argv
     if capture is not None:
@@ -207,10 +217,19 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         mem.update(key, p, hist[:, :2], True)
         mom.update(hist[:, :2])
         target = start[:, 1] + np.tile(g, 6)
-        ok = hit(target, arm.state[:, 1]).reshape(6, n)
+        if spring:
+            target += start[:, 2]
+            ok = contact(linear, target, arm.state[:, 1:3].sum(1)).reshape(6, n)
+        else:
+            ok = hit(target, arm.state[:, 1]).reshape(6, n)
         if capture is None and "--quiet" not in sys.argv:
             j = n + i % 2
-            LIVE.write_text(
+            live = (
+                LIVE.with_name("slide.json" if linear else "spring.json")
+                if spring
+                else LIVE
+            )
+            live.write_text(
                 json.dumps(
                     [
                         [5, 7.5][b],
@@ -229,7 +248,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             assert np.array_equal(scores[:, :, 3], ok)
             suffix.append(scores[:, far].sum(1).tolist())
         if ceiling:
-            can = ceiling.possible(np.tile(g, 6), start[:, 2], c, signs).reshape(6, n)
+            can = ceiling.possible(
+                np.tile(g, 6), start if spring else start[:, 2], c, signs
+            ).reshape(6, n)
             assert (can | ~ok).all()
             feasible.append(can[:, far].sum(1).tolist())
         counts = []
@@ -247,6 +268,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(plant="slide" if linear else "spring") if spring else {}),
                 **(
                     dict(choices=choices, n=n, unpaired="--unpaired" in sys.argv)
                     if executed
