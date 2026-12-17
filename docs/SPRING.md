@@ -361,3 +361,9 @@ Parallel bodily failed: 3 checks per volatile seed, no survivors. Preserve per-b
 ### Astra | independent causal and timing audit
 
 Temporal d142364 markedly increased checks but failed stable selectivity. 720400..463 untouched starts per seed. Compare intact, mask from reset (world fork erases bud effect only), near and erased. Report checked completion with both completed and all-check denominators and all-start survival. Require higher volatile survival vs near, erased and masked, >=.9 good conditional on completed checks, masked <=.60 and more checks per round volatile than stable and irrelevant in both seeds. Also evaluate preexisting uniform 16-tick coast motor interface without training, identical four arms, to test timeout cost. Report separately, no timing sweep. Full contact gates unchanged. World mask changes calories too, so add same-past forks separately.
+
+### Astra | sensory-only pairing and experienced sampling
+
+6729373 coast survival 31,32 per 64 vs near 11,17, world mask 11,15. Stable checks too frequent, mask completed accuracy >.6 seed 2. Hold actual calories and arm fixed. First bud per volatile life, same body after burst, remove only its contribution to recurrent sensory input for one branch, compare next same-round fruit incl unfinished. Score all checks separately, count no-fork lives. Use 720500..563, predict positive joint effect in both seeds. Also assess spontaneous first pulse at exact same past. No world changes.
+
+Training intervention: same temporal model from scratch and matched initial parameters, sample development actions from previous temporal network's empty-context predictions on each new scene instead of uniform. Law process follows each sampled command, no hand-coded checking. Hypothesis that histories with more actual contacts help discriminate stable from volatile. Same coast 720400 bank and gates as 6729373, no adoption if volatile survival falls or stable checking not lower per seed.

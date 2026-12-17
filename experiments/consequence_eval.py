@@ -9,9 +9,13 @@ from .contact_world.evaluator import tally, pool
 
 
 @t.no_grad()
-def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
+def life(
+    m, seed, regime, clear=False, live=False, audit=None, variable=False, mask=False
+):
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
+    if mask:
+        w = w.fork(mask=True)
     h = t.zeros(1, 1, 16)
     a = t.arange(33)
     view = None

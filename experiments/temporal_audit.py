@@ -1,0 +1,54 @@
+import sys, json
+from pathlib import Path
+import torch as t
+from .parallel_bodily import Temporal, life, pool, REGIMES
+
+
+def run(seed, variable, live):
+    m = Temporal(seed)
+    m.load_state_dict(t.load(f"runs/temporal_body_{seed}.pt", weights_only=True))
+    root = Path("results", "temporal_coast" if variable else "temporal_audit")
+    root.mkdir(exist_ok=True)
+    results = {}
+    for mode in ("two", "mask", "near", "clear"):
+        m.near = mode == "near"
+        results[mode] = {}
+        for r in REGIMES if mode == "two" else ("volatile",):
+            row = pool(
+                [
+                    life(
+                        m,
+                        720400 + i,
+                        r,
+                        clear=mode == "clear",
+                        mask=mode == "mask",
+                        variable=variable,
+                        live=live and mode == "two" and i == 0 and r == "volatile",
+                    )
+                    for i in range(64)
+                ]
+            )
+            results[mode][r] = row
+            print(
+                seed,
+                variable,
+                mode,
+                r,
+                [
+                    row[k]
+                    for k in (
+                        "died",
+                        "good",
+                        "bad",
+                        "checks",
+                        "after_check_good",
+                        "after_check",
+                    )
+                ],
+                flush=True,
+            )
+        (root / f"{seed}.json").write_text(json.dumps(results, indent=2))
+
+
+if __name__ == "__main__":
+    run(int(sys.argv[1]), "--coast" in sys.argv, "--live" in sys.argv)
