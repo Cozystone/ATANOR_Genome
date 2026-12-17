@@ -34,7 +34,7 @@ class Joint(Accumulate):
         loss=(near-ys).square().mean()+(far[:,:-1]-pred.detach()[:,1:,:,0].amax(-1)).square().mean()
         loss.backward()
         self.count+=1
-        if self.count*9>=128:
+        if self.count*9>=getattr(self.layer,'batch_ticks',128):
             for param in self.fast.parameters():
                 param.grad.div_(self.count)
             self.opt.step()
