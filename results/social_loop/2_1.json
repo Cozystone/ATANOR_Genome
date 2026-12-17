@@ -1,0 +1,1034 @@
+{
+  "full_random": {
+    "lives": 32,
+    "died": 3,
+    "ticks": 72833,
+    "episodes": 831,
+    "good": 623,
+    "bad": 156,
+    "timeout": 20,
+    "unfinished": 32,
+    "gained": 155.69999999999993,
+    "shown": 623,
+    "shown_good": 518,
+    "shown_bad": 74,
+    "shown_none": 31,
+    "unshown": 208,
+    "unshown_good": 105,
+    "unshown_bad": 82,
+    "unshown_none": 21,
+    "saw_fail": 292,
+    "saw_fail_avoided": 262,
+    "saw_fail_good": 262,
+    "saw_fed": 331,
+    "saw_fed_followed": 256,
+    "saw_fed_good": 256,
+    "changed": 204,
+    "changed_good": 129,
+    "same": 595,
+    "same_good": 465,
+    "other_there": 631,
+    "other_late": 0,
+    "other_true": 623,
+    "gained_per_life": 4.865624999999998
+  },
+  "pairs": [
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        null,
+        0
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        0
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        null,
+        0
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        0
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        0
+      ],
+      "own_fruits_traded": [
+        "x",
+        0
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        null,
+        0
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        0
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        0
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        0
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        0
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        null,
+        0
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        0
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        0
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        0
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "y",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        0
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        0
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        0
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        0
+      ],
+      "answer_blanked": [
+        "y",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    },
+    {
+      "as_it_fell": [
+        "x",
+        1
+      ],
+      "law_reversed": [
+        "y",
+        1
+      ],
+      "far_fruits_traded": [
+        "x",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "y",
+        1
+      ],
+      "own_fruits_traded": [
+        "x",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        1
+      ]
+    },
+    {
+      "as_it_fell": [
+        "y",
+        1
+      ],
+      "law_reversed": [
+        "x",
+        1
+      ],
+      "far_fruits_traded": [
+        "y",
+        1
+      ],
+      "far_fruits_traded_law_reversed": [
+        "x",
+        1
+      ],
+      "own_fruits_traded": [
+        "y",
+        1
+      ],
+      "answer_blanked": [
+        "x",
+        0
+      ]
+    }
+  ],
+  "full_able": {
+    "lives": 32,
+    "died": 4,
+    "ticks": 72445,
+    "episodes": 824,
+    "good": 608,
+    "bad": 171,
+    "timeout": 13,
+    "unfinished": 32,
+    "gained": 148.19999999999993,
+    "shown": 622,
+    "shown_good": 503,
+    "shown_bad": 86,
+    "shown_none": 33,
+    "unshown": 202,
+    "unshown_good": 105,
+    "unshown_bad": 85,
+    "unshown_none": 12,
+    "saw_fail": 92,
+    "saw_fail_avoided": 79,
+    "saw_fail_good": 79,
+    "saw_fed": 530,
+    "saw_fed_followed": 424,
+    "saw_fed_good": 424,
+    "changed": 201,
+    "changed_good": 118,
+    "same": 591,
+    "same_good": 461,
+    "other_there": 626,
+    "other_late": 0,
+    "other_true": 622,
+    "gained_per_life": 4.631249999999998
+  },
+  "full_independent": {
+    "lives": 32,
+    "died": 19,
+    "ticks": 45068,
+    "episodes": 530,
+    "good": 333,
+    "bad": 161,
+    "timeout": 4,
+    "unfinished": 32,
+    "gained": 67.69999999999997,
+    "shown": 405,
+    "shown_good": 261,
+    "shown_bad": 131,
+    "shown_none": 13,
+    "unshown": 125,
+    "unshown_good": 72,
+    "unshown_bad": 30,
+    "unshown_none": 23,
+    "saw_fail": 61,
+    "saw_fail_avoided": 42,
+    "saw_fail_good": 39,
+    "saw_fed": 344,
+    "saw_fed_followed": 206,
+    "saw_fed_good": 222,
+    "changed": 131,
+    "changed_good": 22,
+    "same": 367,
+    "same_good": 299,
+    "other_there": 411,
+    "other_late": 0,
+    "other_true": 405,
+    "gained_per_life": 2.115624999999999
+  },
+  "full_alone": {
+    "lives": 32,
+    "died": 13,
+    "ticks": 55930,
+    "episodes": 643,
+    "good": 434,
+    "bad": 166,
+    "timeout": 11,
+    "unfinished": 32,
+    "gained": 96.99999999999996,
+    "shown": 0,
+    "shown_good": 0,
+    "shown_bad": 0,
+    "shown_none": 0,
+    "unshown": 643,
+    "unshown_good": 434,
+    "unshown_bad": 166,
+    "unshown_none": 43,
+    "saw_fail": 0,
+    "saw_fail_avoided": 0,
+    "saw_fail_good": 0,
+    "saw_fed": 0,
+    "saw_fed_followed": 0,
+    "saw_fed_good": 0,
+    "changed": 153,
+    "changed_good": 10,
+    "same": 458,
+    "same_good": 408,
+    "other_there": 0,
+    "other_late": 0,
+    "other_true": 0,
+    "gained_per_life": 3.0312499999999987
+  },
+  "full_masked": {
+    "lives": 32,
+    "died": 15,
+    "ticks": 54241,
+    "episodes": 630,
+    "good": 390,
+    "bad": 197,
+    "timeout": 11,
+    "unfinished": 32,
+    "gained": 77.59999999999997,
+    "shown": 481,
+    "shown_good": 300,
+    "shown_bad": 157,
+    "shown_none": 24,
+    "unshown": 149,
+    "unshown_good": 90,
+    "unshown_bad": 40,
+    "unshown_none": 19,
+    "saw_fail": 0,
+    "saw_fail_avoided": 0,
+    "saw_fail_good": 0,
+    "saw_fed": 0,
+    "saw_fed_followed": 0,
+    "saw_fed_good": 0,
+    "changed": 153,
+    "changed_good": 10,
+    "same": 445,
+    "same_good": 364,
+    "other_there": 485,
+    "other_late": 0,
+    "other_true": 0,
+    "gained_per_life": 2.424999999999999
+  },
+  "full_scrambled": {
+    "lives": 32,
+    "died": 12,
+    "ticks": 58763,
+    "episodes": 679,
+    "good": 439,
+    "bad": 197,
+    "timeout": 11,
+    "unfinished": 32,
+    "gained": 92.29999999999995,
+    "shown": 509,
+    "shown_good": 338,
+    "shown_bad": 147,
+    "shown_none": 24,
+    "unshown": 170,
+    "unshown_good": 101,
+    "unshown_bad": 50,
+    "unshown_none": 19,
+    "saw_fail": 77,
+    "saw_fail_avoided": 54,
+    "saw_fail_good": 33,
+    "saw_fed": 432,
+    "saw_fed_followed": 308,
+    "saw_fed_good": 305,
+    "changed": 165,
+    "changed_good": 40,
+    "same": 482,
+    "same_good": 378,
+    "other_there": 515,
+    "other_late": 0,
+    "other_true": 380,
+    "gained_per_life": 2.8843749999999986
+  }
+}

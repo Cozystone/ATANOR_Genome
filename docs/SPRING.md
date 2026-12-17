@@ -666,3 +666,14 @@ examples and independent other. Survival logged only per founder override.
 Require both seeds. No self-loop claim on social transfer alone. Require
 better prospective predictions and later actions with own vs exchanged
 correction and refreshed vs stale signal in matched pairs. No culture claim.
+
+### Astra | social assay implementation audit before held data
+Initial reset observation counted as tick one, shortening first command
+to 29. Preserve first run under social_loop. Correct first interval to
+30 commands and rerun same weights, starts and all controls. Additional
+private intervention on each decision of random regimes: feed correction
+head the other seed's base forecast computed from the identical sensory
+window, keeping acting base and all visual inputs unchanged. Compare on
+same executed commands for sensory error and across lives for behavior.
+Swap repeated in loop. Distinct histories after first divergence. No
+private-correction claim without consistent error and choice effects.
