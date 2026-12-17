@@ -2,6 +2,7 @@ import sys, json
 from pathlib import Path
 import torch as t
 from .parallel_bodily import (
+    Joint,
     Contrast,
     Motor,
     Context,
@@ -24,7 +25,9 @@ def run(
     bank=None,
 ):
     m = (
-        Contrast(seed)
+        Joint(seed)
+        if arm == "joint"
+        else Contrast(seed)
         if arm == "contrast"
         else Motor(seed)
         if arm == "motor"

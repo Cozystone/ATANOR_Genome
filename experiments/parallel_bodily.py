@@ -41,6 +41,21 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
+class JointHead(nn.Sequential):
+    def forward(self, inputs):
+        x = self[1](self[0](inputs))
+        summary = x.amax(-2, keepdim=True)
+        x = x + summary @ self.link
+        return self[4](self[3](self[2](x)))
+
+
+class Joint(Temporal):
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.head = JointHead(*self.head)
+        self.head.link = nn.Parameter(t.zeros(64, 64))
+
+
 class Contrast(Temporal):
     def predict(self, h, z, s):
         near, change = self.head(t.cat([h, z, s[..., None]], -1))[..., :2].unbind(-1)
@@ -90,10 +105,14 @@ def train(
     contrast=False,
     mismatch=False,
     persistent=False,
+    interval=False,
+    joint=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        Contrast(seed)
+        Joint(seed)
+        if joint
+        else Contrast(seed)
         if contrast
         else Motor(seed)
         if motor
@@ -214,6 +233,8 @@ def train(
             if contrast:
                 baseline = val(t.cat([hx, outs[..., None]], -1)).squeeze(-1)
                 future = (future - baseline) * (outs > 0) - delta
+            if interval:
+                future = future / 2
             target = y[..., 0].detach().amax(2)
             if realized:
                 # Query the next independent layout at the actual ending store.
@@ -292,6 +313,10 @@ def train(
         name = "mismatch"
     if persistent:
         name = "persistent"
+    if interval:
+        name = "interval"
+    if joint:
+        name = "joint"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

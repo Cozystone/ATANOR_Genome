@@ -138,3 +138,25 @@ def test_scenes_deplete_and_shift_without_new_layout(monkeypatch):
     angle = (2.4 - p[21, 20, 0] - c + t.pi) % (2 * t.pi) - t.pi
     t.testing.assert_close(x[0, 1, 0], (-0.5 * (angle / 0.16).square()).exp())
     t.testing.assert_close(outs.gather(-1, a[..., None]).squeeze(-1), end)
+
+
+def test_joint_permutation_and_initial_equivalence(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.parallel_bodily import Joint
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    t.manual_seed(51)
+    base = Temporal(1)
+    t.manual_seed(51)
+    m = Joint(1)
+    x = t.randn(4, 33, 25)
+    t.testing.assert_close(base.head(x), m.head(x))
+    m.head(x).square().mean().backward()
+    assert m.head.link.grad.norm() > 0
+    with t.no_grad():
+        m.head.link.normal_()
+    order = t.randperm(33)
+    t.testing.assert_close(m.head(x[:, order]), m.head(x)[:, order])

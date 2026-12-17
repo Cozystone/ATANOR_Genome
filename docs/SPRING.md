@@ -498,3 +498,9 @@ Independent architecture arm vs original sequential. Let actions share
 a learned pooled representation of the current set of candidates before
 their final nonlinear layers (permutation equivariant, zero initial link).
 No world or contact index, no new target. Same gates and banks.
+
+### Astra | learned interaction
+Interval 22/24 then 24/29, pooled 41/33 then 38/27 rejected.
+Use an additive bilinear skip from history+reserve times motor/retina
+in first hidden layer of sequential head. No semantics for individual
+features, output meanings and recurrence unchanged. Same gates and banks.
