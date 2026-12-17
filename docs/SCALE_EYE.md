@@ -1,2 +1,7 @@
 # Multiscale transfer · Astra
 128 square grayscale, widths 16–48, random vertical and horizontal position, additive noise and independent background. Preflight four unique area scales match pinned Creator to 4.8e-7 over 256 random gaze frames. Four-channel learned spatial attention vs same initialized net trained only on outer. Unit pulse training as visual return, 2000 updates of 16 lives, random fixation during development. Test dim lighting with actual Creator gaze, 64 lives per seed. Same 16+16 rounds, four read-only returns. First screen seeds 1 and 2. Promote to six and motor evaluation only if both reach .90 sign accuracy with >=.05 advantage over outer, else retain as negative evidence. No location or scale label. Log forced outer at inference to distinguish attention use.
+
+## Result and next decision
+Counts per 256, columns fusion / outer / fusion restricted to outer. Seed 1 late A 255/255/255, B 226/234/231, return 232/236/231. Seed 2 A 253/253/253, B 234/237/233, return 240/237/238. Neither passes incremental gate. Do not adopt fusion.
+
+Separate outer-only reach feasibility on new worlds 1000+2*seed+body, RNG 450000+bank. Both existing seeds, both orders and bodies. Same sensor settings. 128 lives each. Require late A, late B and return far >=.80, drop <=.05, return advantage >=.20 over erased and shifted, sign >=.90 in all eight cells. This is a selection follow-up, not independent six-seed replication.
