@@ -43,3 +43,9 @@ modulation vs ridge Field, copy, swapped action, zero action. Require
 lower held-out MSE than copy, zero and swap, and >80% correct paired
 assignment in 5/6. Report ridge separately. This does not reopen the
 Isaac gate or demonstrate freely chosen action. No more Isaac tuning.
+## Same neural candidate, transfer of design only
+After the paired test, run Weave from scratch on the existing Isaac
+streams, with no architecture changes except input shape. One-step
+uses one command, nine-step uses all nine. Six seeds, same criteria.
+This is an exploratory transfer check, not a new held-out Isaac set.
+No tuning. If either fails, stop architecture promotion.
