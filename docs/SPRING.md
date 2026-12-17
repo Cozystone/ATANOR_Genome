@@ -257,3 +257,6 @@ Freeze both_moves. The original target magnitudes span .400-.780 and .695-1 resp
 
 ### Reachability after gear reversal / Astra
 Observed gear 1 ahead on common absolute targets, reversing original ordering. Check from rest whether perfect second-command choice after each possible first movement can hit >.95 of each side of shared targets. Exact uniform interval coverage using measured MuJoCo response and hit radius. This is a diagnostic, no agent changes or adoption.
+
+### Matched recoverability / Astra
+Use same banks, signs and target percentiles. Distances per gear where from rest neutral permits either side, first motion toward permits same side, away cannot recover. Check endpoints before running. Gear-specific original probe. Compare early return, late B/return and retained sign. Require absolute mean early gap <.03 in both seeds to call the large gap removed. No adoption. Passive residual velocity can move boundaries.
