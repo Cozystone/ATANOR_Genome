@@ -26,7 +26,15 @@ def losses():
         yield worst <= 1.1
 
 
-def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=False, prefix=False):
+def panel(
+    task,
+    body,
+    order_test=False,
+    consolidate=False,
+    horizon=False,
+    motor=False,
+    prefix=False,
+):
     if prefix:
         assert not motor
         motor = True
@@ -37,9 +45,17 @@ def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=
     if consolidate or horizon:
         assert order_test and not (consolidate and horizon)
         folder = (
-            ("prefix" if prefix else "motor_consistency")
+            (
+                "retained"
+                if prefix == "retained"
+                else "prefix"
+                if prefix
+                else "motor_consistency"
+            )
             if motor
-            else "three_motion" if horizon else "consolidation"
+            else "three_motion"
+            if horizon
+            else "consolidation"
         )
         equal = np.array(
             [
@@ -66,6 +82,18 @@ def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=
     assert a.shape == (4, 576, 4) and x.shape == base.shape
     assert (a[:, 0] == 0).all() and (abs(a) <= 1.000001).all()
     assert (x[..., 1:7] <= x[..., 7:]).all() and (x[..., 7:] <= x[..., :1]).all()
+    if prefix == "retained":
+        cumulative = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/prefix/{task}/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
+        assert cumulative.shape == x.shape
+        cols = [0, 1, 2, 5, 6, 7, 8, 11, 12]
+        np.testing.assert_array_equal(x[..., cols], cumulative[..., cols])
     if order_test:
         previous = np.array(
             [
@@ -89,6 +117,20 @@ def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=
         y = x[:, l : l + 32].sum(1)
         rates = y[:, :, 1:7] / y[:, :, :1]
         h, v, _ = rates.mean(0)
+        if prefix == "retained":
+            prior = cumulative[:, l : l + 32, 0].sum(1)
+            prior_floor = (prior[:, 3:5] / prior[:, :1]).mean(0).min()
+            print("vs cumulative", round(min(h[2:4]) - prior_floor, 5))
+            stats = np.array([r["travel_stats"] for r in rows])
+            assert stats.shape == (4, 576, 4, 3) and np.isfinite(stats).all()
+            energy, cross, err = stats[:, l * 3 : (l + 32) * 3].sum((0, 1)).T
+            assert (energy > 0).all()
+            print(
+                "gain",
+                (cross / energy).round(3),
+                "nrmse",
+                np.sqrt(err / energy).round(3),
+            )
         cs = a[:, l * 3 : (l + 32) * 3].mean((0, 1))
         if order_test:
             ref = previous[:, l : l + 32, 0].sum(1)
@@ -156,7 +198,7 @@ if __name__ == "__main__":
 
     order_test = "--order-test" in sys.argv
     consolidate = "--consolidate" in sys.argv
-    prefix = "--prefix" in sys.argv
+    prefix = "retained" if "--retained" in sys.argv else "--prefix" in sys.argv
     motor = "--motor-consistency" in sys.argv
     horizon = "--three" in sys.argv
     if not order_test:
@@ -178,7 +220,9 @@ if __name__ == "__main__":
                 (
                     "vs one"
                     if horizon or motor or prefix
-                    else "advantage" if consolidate else "sensitive"
+                    else "advantage"
+                    if consolidate
+                    else "sensitive"
                 )
                 + ", retained, improved, calibrated"
                 if order_test

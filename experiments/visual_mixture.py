@@ -108,8 +108,16 @@ class Mixture(ContactTiming):
         self.joint_stats = []
 
     def compare_shifts(
-        self, seed, order_test=False, consolidate=False, horizon=False, motor=False, prefix=False
+        self,
+        seed,
+        order_test=False,
+        consolidate=False,
+        horizon=False,
+        motor=False,
+        prefix=False,
     ):
+        if prefix == "retained":
+            self.travel_stats = []
         if prefix and (not order_test or consolidate or horizon or motor):
             raise ValueError("incompatible prefix options")
         if motor and (not order_test or consolidate or horizon):
@@ -127,7 +135,11 @@ class Mixture(ContactTiming):
                     (
                         "motor"
                         if motor
-                        else "three" if horizon else "learned" if consolidate else "avg"
+                        else "three"
+                        if horizon
+                        else "learned"
+                        if consolidate
+                        else "avg"
                     ),
                 )
                 for name in ("forward", "reverse")
@@ -137,11 +149,16 @@ class Mixture(ContactTiming):
         )
         if prefix:
             paths[2:] = [f"runs/prefix_{seed}.pt", f"runs/prefix_reverse_{seed}.pt"]
+        if prefix == "retained":
+            paths[2:] = [
+                f"runs/retained_{order}_{seed}.pt" for order in ("forward", "reverse")
+            ]
         for path in paths:
             if prefix and len(self.snapshots) >= 2:
-                from .prefix_geometry import Online
+                from .prefix_geometry import Online, Retained
+
                 with t.random.fork_rng(devices=[]):
-                    rule = Online()
+                    rule = Retained() if prefix == "retained" else Online()
             else:
                 rule = deepcopy(self.rule)
             rule.load_state_dict(
@@ -180,6 +197,13 @@ class Mixture(ContactTiming):
         if self.snapshots is None:
             estimate[2] = sensor[2, :, :1]
             estimate[3] = sensor[3, :, 1:]
+        if hasattr(self, "travel_stats"):
+            truth, pred = d[:4], estimate[:4]
+            self.travel_stats.append(
+                t.stack([truth.square(), truth * pred, (truth - pred).square()], -1)
+                .sum((1, 2))
+                .tolist()
+            )
         self.codebook[:5] = self.single(self.codebook[:5], -estimate)
         axis = t.cat([angle.cos(), angle.sin()], -1)
         if joints is not None:

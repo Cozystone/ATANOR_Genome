@@ -42,13 +42,17 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 (
                     "allsteps"
                     if "--all-steps" in sys.argv
-                    else "reflect" if "--reflect" in sys.argv else "conditioned"
+                    else "reflect"
+                    if "--reflect" in sys.argv
+                    else "conditioned"
                 )
                 if conditioned
                 else (
                     "slow"
                     if "--delayed-only" in sys.argv
-                    else "mixed" if "--mixed" in sys.argv else "curved"
+                    else "mixed"
+                    if "--mixed" in sys.argv
+                    else "curved"
                 )
             ),
         ),
@@ -104,7 +108,13 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     name = (
         "frame"
         if aligned
-        else "unit" if unit else "shared" if shared else "bound" if bound else "trust"
+        else "unit"
+        if unit
+        else "shared"
+        if shared
+        else "bound"
+        if bound
+        else "trust"
     )
     gate = Shared() if shared else Bound() if bound else Trust()
     prev = t.zeros(6 * n, 16)
@@ -309,7 +319,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                             consolidate="--consolidate" in sys.argv,
                             horizon="--three" in sys.argv,
                             motor="--motor-consistency" in sys.argv,
-                            prefix="--prefix" in sys.argv,
+                            prefix="retained"
+                            if "--retained" in sys.argv
+                            else "--prefix" in sys.argv,
                         )
                 elif "--visual-polarity" in sys.argv:
                     assert not online
@@ -382,7 +394,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             x = t.cat([x, key, prev], 1)
         y, hidden = gate(x[:, None], hidden if "--ablate" not in sys.argv else None)
         forecast = p.clone()
-        for j in (range(6) if mixed else [1, 3, 5]):
+        for j in range(6) if mixed else [1, 3, 5]:
             sl = slice(j * n, (j + 1) * n)
             forecast[sl] = y[sl, 0]
         c = (
@@ -541,7 +553,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             and "--quiet" not in sys.argv
             and (not handover or plant == "rigid" or spring)
         ):
-            j = (2 if "--prefix" in sys.argv and "--order-test" in sys.argv else 1) * n + i % 2
+            j = (
+                2
+                if ("--prefix" in sys.argv or "--retained" in sys.argv)
+                and "--order-test" in sys.argv
+                else 1
+            ) * n + i % 2
             live = (
                 LIVE.with_name("slide.json" if linear else "spring.json")
                 if spring
@@ -616,6 +633,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(
+                    dict(travel_stats=mixed.travel_stats)
+                    if hasattr(mixed, "travel_stats")
+                    else {}
+                ),
                 **(dict(joint_stats=mixed.joint_stats) if coupled else {}),
                 **(dict(mixture=mixed.audit) if "--visual-mixture" in sys.argv else {}),
                 **(dict(privileged=True) if oracle_motion else {}),
