@@ -3,7 +3,7 @@
 import json, sys
 import numpy as np
 import torch as t
-from .picture_touch import Touch, P, F, grid, frames
+from .picture_touch import Shared, Touch, P, F, grid, frames
 from .free_reach import hit
 from .every_encounter import (
     read,
@@ -44,8 +44,9 @@ def execute(model, h, k, q, s):
 
 @t.no_grad()
 def evaluate(seed, b, q, n=128):
-    model = Touch()
-    model.load_state_dict(t.load(f"runs/touch_motor_{seed}.pt", weights_only=True))
+    name = "shared" if "--shared" in sys.argv else "touch"
+    model = Shared() if name == "shared" else Touch()
+    model.load_state_dict(t.load(f"runs/{name}_motor_{seed}.pt", weights_only=True))
     model.eye.cuda()
     net = eye(seed)
     reader = Reader()
@@ -101,6 +102,6 @@ def evaluate(seed, b, q, n=128):
 
 
 if __name__ == "__main__":
-    for seed in map(int, sys.argv[1:] or [1, 2]):
+    for seed in map(int, [s for s in sys.argv[1:] if s != "--shared"] or [1, 2]):
         for b, q in enumerate(grid()):
             evaluate(seed, b, q)

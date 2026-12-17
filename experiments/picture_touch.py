@@ -1,5 +1,6 @@
 """Predict the same terminal touch from each motor prefix."""
 
+import sys
 import torch as t
 from torch import nn
 from .strip import Strip
@@ -27,10 +28,29 @@ class Touch(nn.Module):
         return self.heads[j](t.cat([h, history], -1)).squeeze(-1)
 
 
+class Shared(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.eye = Strip()
+        self.motion = nn.ModuleList(
+            nn.Sequential(nn.Linear(d, 64), nn.SiLU(), nn.Linear(64, 1))
+            for d in [2, 3, 5]
+        )
+        self.contact = nn.Sequential(
+            nn.Linear(18, 64), nn.SiLU(), nn.Linear(64, 64), nn.SiLU(), nn.Linear(64, 1)
+        )
+
+    def scores(self, h, j, history):
+        return self.contact(t.cat([h, self.motion[j](history)], -1)).squeeze(-1)
+
+
 def train(seed):
     t.manual_seed(90500 + seed)
     n = 512
-    model = Touch().cuda()
+    shared = "--shared" in sys.argv
+    model = (Shared() if shared else Touch()).cuda()
+    if shared:
+        t.manual_seed(190500 + seed)
     opt = t.optim.Adam(model.parameters())
     q = t.tensor(grid(), device="cuda", dtype=t.float32)
     p = t.tensor(P, device="cuda", dtype=t.float32)
@@ -57,12 +77,20 @@ def train(seed):
             )
             for j, c in enumerate(contexts)
         )
+        if shared:
+            loss = loss + sum(
+                (model.motion[j](t.stack(c, 1)).squeeze(-1) - traj[:, -1])
+                .square()
+                .mean()
+                for j, c in enumerate(contexts)
+            )
         opt.zero_grad()
         loss.backward()
         opt.step()
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
-    t.save(model.cpu().state_dict(), f"runs/touch_motor_{seed}.pt")
+    name = "shared" if shared else "touch"
+    t.save(model.cpu().state_dict(), f"runs/{name}_motor_{seed}.pt")
 
 
 if __name__ == "__main__":
