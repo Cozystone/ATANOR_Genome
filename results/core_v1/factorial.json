@@ -1,0 +1,974 @@
+{
+  "('atcu', 1, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 1, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 1, 'head')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 1, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 1, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 1, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 1, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 1, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 1, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 2, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 2, 'features')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      true
+    ],
+    "M": [
+      false,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 2, 'head')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 2, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      false,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 2, 'features')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 2, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 2, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 2, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 2, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 3, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 3, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 3, 'head')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 3, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 3, 'features')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 3, 'head')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('mlp', 3, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 3, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 3, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 4, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 4, 'features')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 4, 'head')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 4, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 4, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 4, 'head')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 4, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 4, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 4, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 5, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 5, 'features')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('atcu', 5, 'head')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      true,
+      true
+    ]
+  },
+  "('gru', 5, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 5, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 5, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 5, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 5, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 5, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 6, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 6, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      true
+    ],
+    "M": [
+      false,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('atcu', 6, 'head')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 6, 'off')": {
+    "AB": [
+      true,
+      true
+    ],
+    "BA": [
+      true,
+      true
+    ],
+    "M": [
+      true,
+      true
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 6, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('gru', 6, 'head')": {
+    "AB": [
+      false,
+      true
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 6, 'off')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 6, 'features')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  },
+  "('mlp', 6, 'head')": {
+    "AB": [
+      false,
+      false
+    ],
+    "BA": [
+      false,
+      false
+    ],
+    "M": [
+      false,
+      false
+    ],
+    "ARA": [
+      false,
+      false
+    ]
+  }
+}

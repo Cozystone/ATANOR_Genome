@@ -60,13 +60,15 @@ def fresh(seed,direct,k,factory=None):
     return rate(c.values(q,v),finish(world(q,v,k),v))
 
 
-def run(seed,direct,path,ref,frozen=False,model=None,slow=True):
+def run(seed,direct,path,ref,frozen=False,model=None,slow=True,freeze_head=False):
     m=load(seed,direct) if model is None else model
     if model is None: m.load_state_dict(t.load(f'runs/plastic_{direct}_{seed}.pt',weights_only=True))
     c=m.core.requires_grad_(True)
     if frozen:
         c.sense.requires_grad_(False)
         c.motor.requires_grad_(False)
+    if freeze_head:
+        c.read.requires_grad_(False)
     g,h=stream(60000+seed),stream(70000+seed)
     history=[test(m,h)]
     old={}
