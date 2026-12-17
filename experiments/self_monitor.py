@@ -32,13 +32,17 @@ class Loop(nn.Module):
         return self.monitor(t.cat((h, w), -1))
 
     def act(self, h, e):
-        return normalize(self.motor(t.cat((h.detach(), e.detach()), -1)), dim=-1)
+        if not getattr(self, "direct", False):
+            h, e = h.detach(), e.detach()
+        return normalize(self.motor(t.cat((h, e), -1)), dim=-1)
 
 
-def batch(model, n, rotated=False, identical=False):
+def batch(model, n, rotated=False, identical=False, zero=False):
     # Adjacent pairs have identical plant and input tapes.
     law = t.randn(n, D).repeat_interleave(2, 0)
     w = t.randn(2 * n, D)
+    if zero:
+        w.zero_()
     if identical:
         w = w[::2].repeat_interleave(2, 0)
     h = w.new_zeros(2 * n, 32)
@@ -58,9 +62,10 @@ def advance(model, law, w, h, e):
     return learn(w, a, y), model.see(h, a.detach(), y.detach()), a
 
 
-def train(seed):
+def train(seed, direct=False):
     t.manual_seed(seed)
     m = Loop()
+    m.direct = direct
     opt = t.optim.Adam(m.parameters())
     for i in range(3000):
         law, w, h = batch(m, 128)
@@ -70,10 +75,12 @@ def train(seed):
             query = normalize(t.randn_like(w), dim=-1)
             loss = (
                 loss
-                + (dot(e, query) - (dot(law, query) - dot(w.detach(), query)))
+                + (not direct)
+                * (dot(e, query) - (dot(law, query) - dot(w.detach(), query)))
                 .square()
                 .mean()
             )
+
             w, h, _ = advance(m, law, w, h, e)
             test = normalize(t.randn_like(w), dim=-1)
             loss = loss + (dot(w, test) - dot(law, test)).square().mean()
@@ -99,7 +106,7 @@ def stats(x):
 
 
 @t.no_grad()
-def test(m, seed, rotated=False, identical=False):
+def test(m, seed, rotated=False, identical=False, zero=False):
     t.manual_seed(880000 + seed)
     law, w, h = batch(m, 4096, rotated, identical)
     assert t.equal(h[::2], h[1::2])

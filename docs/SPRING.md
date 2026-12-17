@@ -630,3 +630,14 @@ end-to-end only on downstream judgment, without explicit error prediction.
 Same 3000 updates, paired tests at new 890000+seed. No claim that explicit
 monitoring is needed unless better in both. Test zero initialization of
 private predictor as a distribution shift, compare with random directions.
+
+### Astra | signed error versus uncertainty
+Direct bottleneck also responds to interventions, so swapping alone is
+insufficient. Both lose to random on first move at zero initialization.
+Train both with matched mixed initializations (both original cases).
+Compare signed error alone with a quadratic forecast of squared error
+on random sensory queries. Equal dimensions and params, signed control
+zeros quadratic input. Same budget. Require lower first MSE than random
+and signed on zero prior in both seeds, positive refresh, retain swap
+effect on nonzero prior. New test seed 910000+i. Additional quadratic
+supervision is engineered, action selection still learned.
