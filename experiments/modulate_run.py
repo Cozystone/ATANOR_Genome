@@ -17,7 +17,7 @@ class HalfWrite(Modulator):
 
 
 @t.no_grad()
-def run(seed, b, name="modulate", audit=None, matched=False):
+def run(seed, b, name="modulate", audit=None, matched=False, fork=None):
     bank = 494000 + 2 * seed + b
     if matched:
         bank = 513000 + seed
@@ -119,7 +119,7 @@ def run(seed, b, name="modulate", audit=None, matched=False):
         w = model.weights(ctx)
         if model.tied and i:
             assert t.equal(w[: 2 * n], previous_write)
-        if not matched:
+        if not matched and fork is None:
             w.view(5, 2 * n, 2)[1:4] = t.tensor([[0.5, 0.5], [1.0, 0], [0, 1]])[:, None]
         weights.append(
             t.stack(
@@ -131,6 +131,9 @@ def run(seed, b, name="modulate", audit=None, matched=False):
         if correction is not None:
             logits[: 2 * n] += correction(features(belief[: 2 * n], ctx[: 2 * n]))
         u = command(logits)
+        if fork is not None:
+            assert not matched and name == "own_pair" and correction is None
+            fork.before(i, u, arm.state, state, ctx)
         start = arm.state.copy()
         a = 0.13 * u.numpy().ravel() * sign
         trace = []
@@ -149,6 +152,8 @@ def run(seed, b, name="modulate", audit=None, matched=False):
         response = t.tensor(arm.advance(applied, 3), dtype=t.float32)[:, None]
         arm.advance(applied, 8)
         hits.append(hit(target, arm.state[:, 1]).reshape(5, 2, n).sum(2).tolist())
+        if fork is not None:
+            fork.after(i, hit(target, arm.state[:, 1]), u)
         if audit is not None:
             audit(
                 core,
@@ -178,8 +183,8 @@ def run(seed, b, name="modulate", audit=None, matched=False):
             obs[2 * n : 4 * n, 1:4] *= [1.5, 2 / 3][b]
             obs[2 * n : 4 * n, 5] *= [1.5, 2 / 3][b]
         for sl, full in [
-            (slice(0, (4 if matched else 2) * n), False),
-            (slice((4 if matched else 2) * n, None), True),
+            (slice(0, (8 if fork is not None else 4 if matched else 2) * n), False),
+            (slice((8 if fork is not None else 4 if matched else 2) * n, None), True),
         ]:
             state[sl], ctx[sl] = model.update(
                 core.cell, state[sl], e[sl], h[sl], obs[sl], ctx[sl], full
