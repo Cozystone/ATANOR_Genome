@@ -43,15 +43,24 @@ def execute(model, h, k, q, s):
 
 
 @t.no_grad()
-def evaluate(seed, b, q, n=128):
+def evaluate(seed, b, q, n=128, terminal=None, bank_base=7000):
     name = "shared" if "--shared" in sys.argv else "touch"
     model = Shared() if name == "shared" else Touch()
     model.load_state_dict(t.load(f"runs/{name}_motor_{seed}.pt", weights_only=True))
+    reference = None
+    if terminal:
+        from .terminal import Terminal
+
+        reference = model
+        model = Terminal(seed, terminal)
+        stage = "extend" if terminal == "extend" else "terminal"
+        model.load_state_dict(t.load(f"runs/{stage}_{seed}.pt", weights_only=True))
+        reference.eye.cuda()
     model.eye.cuda()
     net = eye(seed)
     reader = Reader()
     reader.load_state_dict(t.load(f"runs/reader_{seed}.pt", weights_only=True))
-    bank = 7000 + 2 * seed + b
+    bank = bank_base + 2 * seed + b
     t.manual_seed(490000 + bank)
 
     def image(f, g):
@@ -60,8 +69,17 @@ def evaluate(seed, b, q, n=128):
         )
 
     _, f, s, g = next(stream(bank + 500, 4096))
-    h = model.eye(image(f, g)).cpu()
-    pos, _, _ = execute(model, h, t.tensor(s * q[0, 2]).float()[:, None], q, s)
+    image0 = image(f, g)
+    h = model.eye(image0).cpu()
+    pos, commands, _ = execute(model, h, t.tensor(s * q[0, 2]).float()[:, None], q, s)
+    if reference is not None:
+        h0 = reference.eye(image0).cpu()
+        t.testing.assert_close(h0, h, atol=0, rtol=0)
+        _, base, _ = execute(
+            reference, h0, t.tensor(s * q[0, 2]).float()[:, None], q, s
+        )
+        frozen = 1 if terminal == "extend" else 2
+        np.testing.assert_array_equal(base[:, :frozen], commands[:, :frozen])
     far = abs(g) > 0.55
     upper = [int(hit(g, pos)[far].sum()), int(far.sum())]
     mem, mom = Feedback(5 * n), Moments(5 * n)
