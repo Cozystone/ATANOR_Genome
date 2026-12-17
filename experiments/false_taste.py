@@ -13,6 +13,20 @@ ROOT = Path("results/conflict")
 
 
 def model(seed, arm):
+    if arm == "relative":
+        m = model(seed, "cross")
+        m.relative = True
+        return m
+    if arm == "local":
+        m = model(seed, "robust")
+        m.cell.local = True
+        return m
+    if arm in ("robust", "cross"):
+        from .robust_contact import Robust
+
+        return Robust(
+            model(seed, "sensory" if arm == "cross" else "tied"), model(seed, "channel")
+        )
     if arm == "tied":
         m = model(seed, "clock")
         from .symmetric import tie
@@ -25,6 +39,7 @@ def model(seed, arm):
         return Symmetric(model(seed, "clock"), arm == "invariant")
     m = load(seed, "history2")
     if arm in (
+        "sensory",
         "channel",
         "gain",
         "preserved",

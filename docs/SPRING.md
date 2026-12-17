@@ -983,3 +983,32 @@ retina with persistent reliability per stream. Use product of two
 independent uniform draws divided by two (same mean 1/8 as clock,
 below chance corruption). Compare against tied post hoc. No
 reliability input. Existing gates, same seeds, reserve unchanged.
+Channel seed 2 chose direct too often. Test uncertainty over
+reliability by running both existing gain modules with separate
+states on the same events and shared frozen network. Lower envelope
+of their two bodily forecasts for each motion, including near-only
+control. No thresholds or fusion coefficients. Same gates. This is
+a robust decision assumption, not learned model selection.
+Robust 4/8 joint. Test one-transition disagreement only. Use same
+tied prior state for both proposals every step to avoid accumulated
+drift from the anchor. Same frozen models, readout and gates.
+Local restored original but again 31/63. Learn the common gain
+from a consistent prior. Start at tied, keep old encoder and
+forecasts frozen. Train on clock corruptions. For every trajectory
+preserve tied states on clean twins, and learn from the real net
+near sensory consequences of every candidate on the observed path.
+Remove bootstrapping of the long return (old readout unchanged).
+Same 6000 updates, groups and reserve. No fusion at inference.
+Sensory retains 8/8 but 31/63 again. All three checked failures
+there died before finishing next movement. Cross the learned sensory
+anchor with the persistent model under the registered robust readout,
+since they failed disjoint gates. Same tests and reserve.
+Cross misses original light-direct in three groups. Forecast levels
+include movement-independent offsets. Evaluate robust comparison
+after subtracting each predictor's mean over commands per horizon,
+to be invariant to arbitrary action-independent shifts. No new fit.
+Center long only to leave absolute immediate predictions intact.
+Relative 4/4 historical, 3/4 additional. Freeze now. Open reserve once against clock, despite additional gate 7 miss. No promotion on partial pass.
+Astra / frozen outcome. Relative 4/4 historical, 3/4 additional,
+3/4 reserve. Reserve clock also 3/4 with a different failure.
+Do not replace clock or claim retention. See results/decision/README.md.

@@ -34,6 +34,9 @@ def traces():
 
 
 def train(seed, arm="persistent"):
+    sensory = arm == "sensory"
+    if sensory:
+        arm = "clock"
     channel = arm == "channel"
     if channel:
         arm = "clock"
@@ -62,6 +65,17 @@ def train(seed, arm="persistent"):
             m.cell = Modulated(m.cell)
         else:
             m.cell.requires_grad_(True)
+    if sensory:
+        from copy import deepcopy
+        from .symmetric import tie
+
+        m.load_state_dict(
+            t.load(
+                f"runs/clock_contact_{seed}.pt", map_location="cuda", weights_only=True
+            )
+        )
+        tie(m)
+        anchor = deepcopy(m.cell).requires_grad_(False)
     if channel:
         from .symmetric import tie
 
@@ -236,7 +250,7 @@ def train(seed, arm="persistent"):
         if not calibrate and arm in ("preserved", "state", "clock"):
             states, student = states.chunk(2, 0)
             with t.no_grad():
-                ref = m.cell.base(twin)[0]
+                ref = (anchor if sensory else m.cell.base)(twin)[0]
             if arm in ("state", "clock"):
                 consistency = (student - ref).square().mean()
             else:
@@ -288,6 +302,8 @@ def train(seed, arm="persistent"):
             loss = (y[..., 1] - target).square().mean() + (
                 y[..., 1] - teacher[..., 1]
             ).square().mean()
+        if sensory:
+            loss = consistency + (y[..., 0] - near).square().mean()
         loss.backward()
         opt.step()
         return loss
@@ -309,6 +325,8 @@ def train(seed, arm="persistent"):
         arm = "covered" if covered else "realized" if realized else "cost"
     if channel:
         arm = "channel"
+    if sensory:
+        arm = "sensory"
     t.save(m.state_dict(), f"runs/{arm}_contact_{seed}.pt")
 
 

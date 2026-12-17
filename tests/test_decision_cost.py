@@ -47,3 +47,21 @@ class TestDecision(unittest.TestCase):
         tie(m)
         x = t.randn(2, 32)
         t.testing.assert_close(m.vision(x), m.vision(x.flip(-1)).flip(0))
+
+    def test_relative_offset(self):
+        from experiments.robust_contact import Robust
+        from types import SimpleNamespace
+
+        h = t.arange(48, dtype=t.float32)
+
+        def scores(x):
+            def pred(u, z):
+                return t.stack([u[:3], u[:3] + u[-1]], -1)
+
+            obj = SimpleNamespace(relative=True, base=SimpleNamespace(predict=pred))
+            return Robust.predict(obj, x, None)
+
+        before = scores(h)
+        h[-1] += 128
+        h[23] -= 64
+        t.testing.assert_close(scores(h), before)
