@@ -34,6 +34,12 @@ class Modulator(nn.Module):
         prop = step(
             core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
         ).reshape_as(state)
+        if hasattr(self, "agreement"):
+            product = h * recall(prop, cue)
+            if self.scramble is not None:
+                mask = t.rand(len(h), 1, 1, generator=self.scramble) < 0.5
+                product = t.where(mask, product.flip(1), product)
+            h = h + self.agreement * product
         if hasattr(self, "monitor") and not self.muted:
             with t.no_grad():
                 drift = (self.monitor(recall(prop, cue)) - self.monitor(h)).square()
@@ -258,6 +264,11 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
+    if name in ("agreement", "crossed"):
+        m = Modulator(tied=True)
+        m.agreement = nn.Parameter(t.zeros(16))
+        m.scramble = t.Generator().manual_seed(509000) if name == "crossed" else None
+        return m
     if name in ("continued", "segmented"):
         return Modulator(tied=True)
     if name == "uncertain":

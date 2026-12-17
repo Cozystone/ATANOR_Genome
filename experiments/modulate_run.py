@@ -223,7 +223,7 @@ if __name__ == "__main__":
             name = key
     if "--uncertain" in sys.argv:
         name = "uncertain"
-    for key in ("continued", "segmented"):
+    for key in ("continued", "segmented", "agreement", "crossed"):
         if "--" + key in sys.argv:
             name = key
     folder = Path("results") / name

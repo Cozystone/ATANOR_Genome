@@ -13,10 +13,12 @@ def boundary(state, context, carry):
 
 
 def train(seed, name):
-    assert name in ("continued", "segmented")
+    assert name in ("continued", "segmented", "agreement", "crossed")
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
     model = variant(name)
+    if name == "crossed":
+        model.scramble.manual_seed(508000 + seed)
     predictor = nn.Linear(16, 1)
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     t.manual_seed(507000 + seed)
@@ -26,7 +28,7 @@ def train(seed, name):
         context = t.zeros(64, 2, 16)
         for start in (0, 64, 128):
             if start:
-                state, context = boundary(state, context, name == "continued")
+                state, context = boundary(state, context, name != "segmented")
             errors = []
             for j in range(start, start + 64):
                 h = recall(state, cue[:, j])

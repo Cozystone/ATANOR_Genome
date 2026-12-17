@@ -280,3 +280,28 @@ def test_continuity_only_carries_values():
         for x, y in zip(boundary(s, c, carry), (s, c)):
             assert not x.requires_grad
             assert t.equal(x, y if carry else t.zeros_like(y))
+
+
+def test_agreement_has_no_initial_effect_and_is_symmetric():
+    from experiments.modulate import variant
+
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(4, 2, 16, 16)
+    e = t.nn.functional.normalize(t.randn(4, 2, 16), dim=-1)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    c = t.randn_like(h)
+    m = variant("agreement")
+    base = variant("continued")
+    base.load_state_dict({k: v for k, v in m.state_dict().items() if k != "agreement"})
+    x, y = m.update(cell, s, e, h, obs, c)
+    a, b = base.update(cell, s, e, h, obs, c)
+    assert t.equal(x, a) and t.equal(y, b)
+    y.sum().backward()
+    assert m.agreement.grad.norm() > 0
+    with t.no_grad():
+        m.agreement.fill_(1)
+    _, z = m.update(cell, s, e, h, obs, c)
+    _, other = m.update(cell, s.flip(1), e.flip(1), h.flip(1), obs, c.flip(1))
+    t.testing.assert_close(z, other.flip(1))
+    assert not t.equal(z, y)
