@@ -237,6 +237,28 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         oracle = Delayed(b)
         last_raw = np.zeros(6 * n)
         suffix = []
+    mixed = None
+    if "--mixed-reach" in sys.argv:
+        from .mixed_reach import Mixed, reachable
+
+        assert {"--frame", "--conditioned", "--continue-motor", "--varied"} <= set(
+            sys.argv
+        )
+        assert not (
+            feedback
+            or hidden_audit
+            or handover
+            or blend
+            or within
+            or ticks
+            or control.all_steps
+            or lag
+            or asymmetric
+            or branching
+            or oracle_motion
+        )
+        assert ceiling and "--relook" not in sys.argv
+        mixed = Mixed(seed, code, n, spring)
     for i, (_, f, s, g, item) in enumerate(
         stream(code, n, 48, stable=handover, with_index=True)
     ):
@@ -250,7 +272,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             if i == 64:
                 saved = control.context.clone()
         signs = np.tile(s, 6)
-        if not handover and 64 <= i < 128:
+        if not mixed and not handover and 64 <= i < 128:
             signs[2 * n : 4 * n] *= -1
             signs[4 * n :] *= np.tile(np.where(item < 2, 1, -1), 2)
         start = arm.state.copy()
@@ -275,7 +297,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             x = t.cat([x, key, prev], 1)
         y, hidden = gate(x[:, None], hidden if "--ablate" not in sys.argv else None)
         forecast = p.clone()
-        for j in [1, 3, 5]:
+        for j in (range(6) if mixed else [1, 3, 5]):
             sl = slice(j * n, (j + 1) * n)
             forecast[sl] = y[sl, 0]
         c = (
@@ -283,6 +305,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             if not handover and 64 <= i < 128
             else np.zeros(6 * n)
         )
+        offsets = mixed.sense(i, start, adapted.eye, h, g) if mixed else np.tile(g, 6)
         hist = h[:, :0]
         if 64 <= i < 128:
             if capture is not None:
@@ -356,6 +379,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 z = arm.advance(raw, duration, trace)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+            if mixed:
+                mixed.move(hist[:, -1:])
             if streaming:
                 hidden_audit.move(hist[n : 2 * n, -1:])
             if "--relook" in sys.argv and j == 0 and (96 <= i < 128 or 160 <= i < 192):
@@ -407,7 +432,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             prev = pastkey * evidence(observed[:, :1], observed[:, 1:2], p, unit)
         mem.update(key, p, observed, True)
         mom.update(observed)
-        target = start[:, 1] + np.tile(g, 6)
+        target = start[:, 1] + offsets
         if spring:
             target += start[:, 2]
             ok = contact(linear, target, arm.state[:, 1:3].sum(1)).reshape(6, n)
@@ -468,7 +493,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             ).reshape(6, n, 4)
             assert np.array_equal(scores[:, :, 3], ok)
             suffix.append(scores[:, far].sum(1).tolist())
-        if ceiling:
+        if mixed:
+            can = reachable(ceiling, offsets, start, c, signs, spring).reshape(6, n)
+            mixed.score(ok, can)
+            feasible.append(can[:, far].sum(1).tolist())
+        elif ceiling:
             can = ceiling.possible(
                 np.tile(g, 6), start if spring else start[:, 2], c, signs
             ).reshape(6, n)
@@ -490,6 +519,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(mixed_reaches=mixed.rows) if mixed else {}),
                 **(dict(streaming=True) if streaming else {}),
                 **(dict(hidden_motion=hidden_audit.rows) if hidden_audit else {}),
                 **(dict(relooks=relooks) if relooks else {}),
