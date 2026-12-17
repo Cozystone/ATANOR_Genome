@@ -803,3 +803,14 @@ Astra decision: [results](../results/free_contact/README.md). History2
 passes all original across-round gates in both seeds, both groups.
 Repeat challenge failed both. No general stopping claim. Keep the
 original world and thresholds. No more arm selection.
+
+### Astra / repeat opportunity decomposition
+
+Freeze history2. First active taste from 723600..663 (replication).
+Cross original deadline vs 120 extra scene ticks only, same position vs
+fresh separated angle. Same body, no refills. First sensory outcome
+visible vs withheld. Re-arm on every sampling until fruit/death/deadline.
+Score repeats and correct completion separately. If time adds <15pp
+masked retries but relocation adds >=15pp, reject time alone as main
+explanation. A long deadline is invisible and cannot alter first intent.
+Controls are diagnostic only. Never supply test events to actor.
