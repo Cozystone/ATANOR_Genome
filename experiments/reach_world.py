@@ -103,6 +103,8 @@ def view():
                 mj.mj_resetData(m, d)
                 m.actuator_gear[0, 0] = gear
                 m.opt.gravity[0] = load[0] if load else 0
+                if len(load)==2 and isinstance(load[1],list):
+                    d.time,d.qpos[0],d.qvel[0]=load[1]
                 m.geom("fruit").pos[:2] = np.cos(goal), np.sin(goal)
                 m.geom("tip").rgba[:] = [0.3, 0.88, 0.95, 1]
                 mj.mj_forward(m, d)
