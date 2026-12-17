@@ -21,6 +21,8 @@ def fit(seed,cls=Synapse,tag='a'):
     w=Materials(seed,64,1200000)
     a=w.bits()
     h=k=None
+    g=t.Generator().manual_seed(seed+1500000)
+    rev=t.zeros(16,dtype=t.bool)
     for step in range(1,1001):
         w.sample(2)
         tab=[]
@@ -28,7 +30,9 @@ def fit(seed,cls=Synapse,tag='a'):
             if j%3==0:
                 w.arrive()
                 w.texture[:16]=0
-                w.reverse[:16]=False
+                if getattr(cls,'switch',False):
+                    rev=rev^(t.rand(16,generator=g)<1/64)
+                w.reverse[:16]=rev
             x=input_row(w.sense(j%3),a)
             a=w.bits()
             tab.append((x,w.skin(),a,w.act(j%3,a)))
