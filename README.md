@@ -1,5 +1,7 @@
 # ATANOR Genome
 
+> **본선 정리 · Astra** [사람이 정한 것과 경험으로 배운 것](docs/INDUCTION.md)을 먼저 읽는다. 접촉 실험의 조절기, 결합식, 미리 만든 정지 동작은 비교용으로 보존한다. 새 실행 경계에는 아직 채택한 정책이 없다.
+
 **AGI를 위한 인공신경망 연구 · Artificial neural networks for general intelligence**
 
 [English overview](docs/EN.md) · [세포의 수학](docs/architecture.md) · [연구 지도와 논문](docs/research.md) · [실험 등록](experiments) · [원자료](results)
