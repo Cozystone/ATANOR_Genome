@@ -14,13 +14,12 @@ def controls(obs, p):
 
 
 @t.no_grad()
-def trial(seed, change):
+def trial(seed, change, audit=None):
     core, maps = load(seed)
-    m = variant("risk_shared_competitive")
-    m.load_state_dict(
-        t.load(f"runs/risk_shared_competitive_{seed}.pt", weights_only=True)
-    )
-    t.manual_seed(501000 + seed)
+    name = "prospective" if audit else "risk_shared_competitive"
+    m = variant(name)
+    m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    t.manual_seed((504000 if audit else 501000) + seed)
     n = 512
     idx = t.arange(n)
     patterns = rotation(t.randn(2, n, 4, 4))
@@ -33,7 +32,7 @@ def trial(seed, change):
     ctx = t.zeros(n, 2, 16)
     forks = [ctx.clone(), ctx.clone()]
     rows = []
-    for i in range(192):
+    for i in range(64 if audit else 192):
         f = initial ^ int(change and 64 <= i < 128)
         items = t.randint(4, (2, n))
         j = items[f, idx]
@@ -56,6 +55,8 @@ def trial(seed, change):
         u = command(core.first((h * w.unsqueeze(-1)).sum(1)))
         v = t.randint(3, (n, 1)).float() - 1
         obs, vel = movement(matrix, vel, u, v, sign)
+        if audit:
+            audit(m, core, state, e, h, obs, ctx, f)
         for k, data in enumerate(controls(obs, t.randperm(n))):
             forks[k] = m.update(core.cell, state, e, h, data, forks[k])[1]
         state, ctx = m.update(core.cell, state, e, h, obs, ctx)

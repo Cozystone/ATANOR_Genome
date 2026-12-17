@@ -180,3 +180,30 @@ def test_motor_copy_controls_preserve_observation():
     assert t.equal(other, x[p])
     assert t.equal(mixed[:, [0, 4]], other[:, [0, 4]])
     assert t.equal(mixed[:, [1, 2, 3, 5]], x[:, [1, 2, 3, 5]])
+
+
+def test_prospective_loop():
+    from experiments.modulate import variant
+
+    m = variant("prospective")
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    state = t.randn(12, 2, 16, 16)
+    cue = t.nn.functional.normalize(t.randn(12, 2, 16), dim=-1)
+    h = recall(state, cue)
+    c = t.randn(12, 2, 16)
+    obs = t.randn(12, 6)
+
+    def forward():
+        return m.update(cell, state, cue, h, obs, c)
+
+    plain, context = forward()
+    m.weights(context)[:, 0].sum().backward()
+    assert m.gain.grad.norm() > 0 and m.monitor.weight.grad is None
+    with t.no_grad():
+        m.gain.fill_(1)
+    active, a = forward()
+    assert not t.equal(plain, active)
+    assert not t.equal(m.weights(context), m.weights(a))
+    m.muted = True
+    restored, r = forward()
+    assert t.equal(plain, restored) and t.equal(context, r)

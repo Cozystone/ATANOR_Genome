@@ -20,10 +20,15 @@ class HalfWrite(Modulator):
 def run(seed, b, name="modulate", audit=None):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
+    muted = name == "muted"
+    if muted:
+        name = "prospective"
     model = HalfWrite() if name == "half" else variant(name)
     if name == "half":
         name = "competitive"
     model.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    if muted:
+        model.muted = True
     eye = vision(seed)
     t.manual_seed(bank)
     rng = np.random.default_rng(bank)
@@ -203,6 +208,9 @@ if __name__ == "__main__":
         if "--" + key in sys.argv:
             name = key
     for key in ("risk_local_error", "risk_shared_competitive"):
+        if "--" + key in sys.argv:
+            name = key
+    for key in ("prospective", "exchanged", "muted"):
         if "--" + key in sys.argv:
             name = key
     folder = Path("results") / name

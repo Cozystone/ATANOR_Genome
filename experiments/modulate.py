@@ -29,6 +29,16 @@ class Modulator(nn.Module):
 
     def update(self, core, state, cue, h, obs, context, full=False):
         data = obs[:, None].expand(-1, 2, -1)
+        prop = step(
+            core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
+        ).reshape_as(state)
+        if hasattr(self, "monitor") and not self.muted:
+            with t.no_grad():
+                drift = (self.monitor(recall(prop, cue)) - self.monitor(h)).square()
+                if self.exchange is not None:
+                    mask = t.rand(len(h), 1, 1, generator=self.exchange) < 0.5
+                    drift = t.where(mask, drift.flip(1), drift)
+            h = h + self.gain * drift
         if hasattr(self, "forecast"):
             error = (
                 self.forecast(h) * data[..., :1] - data[..., 1:4].sum(-1, True)
@@ -48,9 +58,6 @@ class Modulator(nn.Module):
         w = self.writes(context)
         if self.stop_write:
             w = w.detach()
-        prop = step(
-            core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
-        ).reshape_as(state)
         if full:
             return prop, context
         return state + w[:, :, None, None] * (prop - state), context
@@ -108,7 +115,13 @@ def train(
     local=None,
     stop_write=False,
     risk=False,
+    monitor=None,
 ):
+    if monitor:
+        assert monitor in ("prospective", "exchanged") and not (
+            local or interaction or stop_write
+        )
+        risk = True
     if local or stop_write or risk:
         tied = True
     competitive = competitive or interaction or tied
@@ -143,6 +156,10 @@ def train(
     if risk:
         assert name in ("local_error", "shared_competitive")
         name = "risk_" + name
+    if monitor:
+        name = monitor
+        attach(model, predictor, name, 502000 + seed)
+        opt.add_param_group({"params": [model.gain]})
     n, l = 64, 64
     for i in range(1000):
         cue, obs = batch(n, l, maps, shifts)
@@ -185,7 +202,18 @@ def individual_risk(predictions, weights, obs):
     return (weights * errors.square()).sum(1)
 
 
+def attach(model, predictor, name, seed):
+    model.monitor = predictor
+    model.gain = nn.Parameter(t.zeros(16))
+    model.exchange = t.Generator().manual_seed(seed) if name == "exchanged" else None
+    model.muted = False
+
+
 def variant(name):
+    if name in ("prospective", "exchanged"):
+        m = Modulator(tied=True)
+        attach(m, nn.Linear(16, 1), name, 503000)
+        return m
     if name.startswith("risk_"):
         return variant(name[5:])
     if name.startswith("stop_"):
