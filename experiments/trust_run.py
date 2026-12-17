@@ -107,6 +107,25 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     hidden = None
     last = t.zeros(6 * n, 3)
+    handover = "--handover" in sys.argv
+    if handover:
+        from .spring import Spring, Reachable, contact
+
+        assert conditioned and aligned and "--ceiling" in sys.argv
+        assert not set(sys.argv).intersection(
+            {
+                "--spring",
+                "--linear",
+                "--lag",
+                "--asymmetric",
+                "--zero",
+                "--swap",
+                "--history",
+                "--executed",
+            }
+        )
+        plant = sys.argv[sys.argv.index("--handover") + 1]
+        assert plant in ("rigid", "spring", "slide")
     spring = "--spring" in sys.argv
     linear = "--linear" in sys.argv
     if spring:
@@ -132,9 +151,20 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         oracle = Delayed(b)
         last_raw = np.zeros(6 * n)
         suffix = []
-    for i, (_, f, s, g, item) in enumerate(stream(code, n, 48, with_index=True)):
+    for i, (_, f, s, g, item) in enumerate(
+        stream(code, n, 48, stable=handover, with_index=True)
+    ):
+        if handover and i in (64, 128):
+            spring = i == 64 and plant != "rigid"
+            linear = spring and plant == "slide"
+            clock = arm.state[:, 0].copy()
+            arm = Spring(b, 6 * n, linear) if spring else Rotor(b, 6 * n)
+            arm.state[:, 0] = clock
+            ceiling = Reachable(b, linear) if spring else Ceiling(b, False)
+            if i == 64:
+                saved = control.context.clone()
         signs = np.tile(s, 6)
-        if 64 <= i < 128:
+        if not handover and 64 <= i < 128:
             signs[2 * n : 4 * n] *= -1
             signs[4 * n :] *= np.tile(np.where(item < 2, 1, -1), 2)
         start = arm.state.copy()
@@ -162,7 +192,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         for j in [1, 3, 5]:
             sl = slice(j * n, (j + 1) * n)
             forecast[sl] = y[sl, 0]
-        c = np.tile([-0.65, 2.5], 3 * n) if 64 <= i < 128 else np.zeros(6 * n)
+        c = (
+            np.tile([-0.65, 2.5], 3 * n)
+            if not handover and 64 <= i < 128
+            else np.zeros(6 * n)
+        )
         hist = h[:, :0]
         if 64 <= i < 128:
             if capture is not None:
@@ -206,6 +240,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 if ticks
                 else hist
             )
+            if handover and 64 <= i < 128:
+                control.context[2 * n : 4 * n] = saved[2 * n : 4 * n]
+                control.context[4 * n :] = 0
             if conditioned and "--zero" in sys.argv:
                 control.context.zero_()
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
@@ -222,7 +259,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             ok = contact(linear, target, arm.state[:, 1:3].sum(1)).reshape(6, n)
         else:
             ok = hit(target, arm.state[:, 1]).reshape(6, n)
-        if capture is None and "--quiet" not in sys.argv:
+        if (
+            capture is None
+            and "--quiet" not in sys.argv
+            and (not handover or plant == "rigid" or spring)
+        ):
             j = n + i % 2
             live = (
                 LIVE.with_name("slide.json" if linear else "spring.json")
@@ -268,6 +309,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(handover=plant) if handover else {}),
                 **(dict(plant="slide" if linear else "spring") if spring else {}),
                 **(
                     dict(choices=choices, n=n, unpaired="--unpaired" in sys.argv)
