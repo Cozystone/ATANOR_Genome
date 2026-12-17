@@ -4,3 +4,6 @@ Use all far trials, compare late full B, first eight B and return. Require late 
 
 ## Varied rigid development under changing laws · Astra
 Evaluate unchanged seq_varied on the same 26000 bank against seq_conditioned. Existing SPRING gates remain fixed. Also require >=.05 late gain vs context on both new bodies, <=.03 loss on rigid for variation-specific benefit. Log polarity agreement of first motor forecast and experienced displacement, first-pulse command magnitude, conditional contact by forecast agreement, and absolute endpoint error on all far full-conflict attempts as diagnostic only. Inspect both curvature directions separately. Zero forecast counted as no agreement. Contact given correct forecast is not an intervention. No body handoff during this test.
+
+## Passive-motion counterfactual, diagnosis only
+Frozen varied, same worlds. At each start branch the simulator for three ticks with zero force. Subtract this displacement only for updating the visual response estimate, response RMS and Frame correction. All contact heads, motion GRU, traces and scores still see real motion. Privileged simulator state cannot be deployed. Require +.05 late full B on both compliant bodies with <=.03 loss rigid to prioritize learning this decomposition. Separately report early and late changes by curvature. Do not count diagnostic as success.
