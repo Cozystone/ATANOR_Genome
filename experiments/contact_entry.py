@@ -52,7 +52,11 @@ def rollout(seed, net, mode, regime=None, live=False):
     state = t.zeros(n, 2, 16, 16)
     ctx = t.zeros(n, 2, 16)
     active = np.ones(n, bool)
-    opt = t.optim.Adam(net.sensor.parameters()) if train else None
+    opt = (
+        t.optim.Adam([p for p in net.parameters() if p.requires_grad])
+        if train
+        else None
+    )
     view = None
     if live:
         import mujoco.viewer
@@ -118,16 +122,23 @@ def rollout(seed, net, mode, regime=None, live=False):
         return data
 
 
-def run(seed, live):
+def run(seed, live, adapt=False):
     t.manual_seed(520000 + seed)
     net = Bridge(seed)
-    root = Path("results/contact_entry")
+    net.core.first.requires_grad_(adapt)
+    root = Path("results/contact_adapt" if adapt else "results/contact_entry")
     root.mkdir(exist_ok=True)
     results = {}
     for mode in ("initial", "learned", "cleared"):
         if mode == "learned":
             rollout(seed, net, "train")
-            t.save(net.sensor.state_dict(), f"runs/contact_sensor_{seed}.pt")
+            if adapt:
+                t.save(
+                    (net.sensor.state_dict(), net.core.first.state_dict()),
+                    f"runs/contact_adapt_{seed}.pt",
+                )
+            else:
+                t.save(net.sensor.state_dict(), f"runs/contact_sensor_{seed}.pt")
         results[mode] = {}
         with t.no_grad():
             for regime in REGIMES:
@@ -150,4 +161,4 @@ def run(seed, live):
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), "--live" in sys.argv)
+    run(int(sys.argv[1]), "--live" in sys.argv, "--adapt" in sys.argv)
