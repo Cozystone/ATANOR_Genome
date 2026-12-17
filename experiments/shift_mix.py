@@ -1,0 +1,74 @@
+"""Continuous slow updates across three sensor distributions."""
+
+from .visual_mixture import (
+    Products,
+    Strip,
+    Remap,
+    sources,
+    sample,
+    mix,
+    sights,
+    checkpoint,
+)
+import numpy as np
+import torch as t
+from pathlib import Path
+import json
+
+
+def transform(d, v, stage):
+    return (v, v / 2, (v + d) / 2**0.5, (v - d) / 2**0.5)[stage]
+
+
+def train(seed):
+    eye = Strip()
+    state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
+    eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
+    remap = Remap()
+    remap.load_state_dict(t.load(f"runs/remap_{seed}.pt", weights_only=True))
+    eye.cuda().requires_grad_(False)
+    remap.cuda().requires_grad_(False)
+    rule = Products(2).cuda()
+    rule.load_state_dict(t.load(checkpoint(seed, True, True), weights_only=True))
+    opt = t.optim.Adam(rule.parameters())
+    src = sources("cuda")
+
+    def batch(stage):
+        d, v = sample(*src, (2, 12, 32, 1))
+        v = transform(d, v, stage)
+        angle = t.randint(8, (32, 1), device="cuda") * (t.pi / 4)
+        sensors = mix(d, v, angle)
+        travel = d + v * (4 * t.rand(32, 1, device="cuda") - 2)
+        before, after = sights(eye, travel, False)
+        stats = t.zeros(32, rule.width, device="cuda")
+        pred = []
+        for x, y, z in zip(before, after, sensors):
+            pred.append((rule.slope(stats) * z).sum(-1, keepdim=True))
+            stats = rule(stats, x, y, z)
+        return (remap(after, t.stack(pred)) - before).square().mean()
+
+    t.manual_seed(404000 + seed)
+    rows = []
+    for stage in range(4):
+        if stage:
+            for _ in range(1000):
+                opt.zero_grad()
+                batch(stage).backward()
+                opt.step()
+            t.save(rule.state_dict(), f"runs/shift_{stage}_{seed}.pt")
+        with t.no_grad(), t.random.fork_rng(devices=[0]):
+            row = []
+            for task in range(4):
+                t.cuda.default_generators[0].manual_seed(405000 + seed)
+                row.append(t.stack([batch(task) for _ in range(32)]).mean().item())
+            print(seed, stage, row, flush=True)
+            rows.append(row)
+    path = Path("results/shifts")
+    path.mkdir(exist_ok=True)
+    (path / f"loss_{seed}.json").write_text(json.dumps(rows))
+
+
+if __name__ == "__main__":
+    import sys
+
+    train(int(sys.argv[1]))

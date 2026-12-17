@@ -103,8 +103,25 @@ class Mixture(ContactTiming):
             ) * (t.pi / 4)
         self.src = sources("cpu")
         self.stats = t.zeros(2, n, self.rule.width)
+        self.snapshots = None
         self.audit = []
         self.joint_stats = []
+
+    def compare_shifts(self, seed):
+        from copy import deepcopy
+
+        self.snapshots = [self.rule]
+        for stage in (1, 2, 3):
+            rule = deepcopy(self.rule)
+            rule.load_state_dict(
+                t.load(
+                    f"runs/shift_{stage}_{seed}.pt",
+                    map_location="cpu",
+                    weights_only=True,
+                )
+            )
+            self.snapshots.append(rule)
+        self.stats = t.zeros(4, self.n, self.rule.width)
 
     def sense(self, i, start, eye, h, g, f):
         self.eye = eye
@@ -120,12 +137,18 @@ class Mixture(ContactTiming):
             u, v = joints.reshape(6, self.n, 2).split(1, -1)
             t.testing.assert_close(u + v, d)
             sensor = mix(u, v, angle)
-        lanes = [1, 4]
-        w = self.rule.slope(self.stats)
+        lanes = [1, 4] if self.snapshots is None else [0, 1, 2, 3]
+        if self.snapshots is None:
+            w = self.rule.slope(self.stats)
+        else:
+            w = t.stack(
+                [model.slope(row) for model, row in zip(self.snapshots, self.stats)]
+            )
         estimate = d[:5].clone()
         estimate[lanes] = (w * sensor[lanes]).sum(-1, keepdim=True)
-        estimate[2] = sensor[2, :, :1]
-        estimate[3] = sensor[3, :, 1:]
+        if self.snapshots is None:
+            estimate[2] = sensor[2, :, :1]
+            estimate[3] = sensor[3, :, 1:]
         self.codebook[:5] = self.single(self.codebook[:5], -estimate)
         axis = t.cat([angle.cos(), angle.sin()], -1)
         if joints is not None:
@@ -155,5 +178,15 @@ class Mixture(ContactTiming):
                 )
                 pairs.append(sights(self.eye, d[lane].cuda(), True))
             x, y = t.stack(pairs, 1).cpu()
-        y[1] = y[1].roll(1, 0)
-        self.stats = self.rule(self.stats, x, y, sensor[lanes])
+        if self.snapshots is None:
+            y[1] = y[1].roll(1, 0)
+            self.stats = self.rule(self.stats, x, y, sensor[lanes])
+        else:
+            self.stats = t.stack(
+                [
+                    model(row, a, b, z)
+                    for model, row, a, b, z in zip(
+                        self.snapshots, self.stats, x, y, sensor[lanes]
+                    )
+                ]
+            )

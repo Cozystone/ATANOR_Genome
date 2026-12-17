@@ -39,3 +39,16 @@ def test_continuation_checkpoints_do_not_replace_parents():
     assert len(names) == 8
     assert "runs/mixture_1.pt" in names
     assert "runs/varmix_2.pt" in names
+
+
+def test_sensor_shifts_only_change_second_source():
+    from experiments.shift_mix import transform
+
+    d = t.tensor([1.0, -1.0, 1.0, -1.0])
+    v = t.tensor([1.0, 1.0, -1.0, -1.0])
+    assert t.equal(transform(d, v, 0), v)
+    assert t.equal(transform(d, v, 1), v / 2)
+    for stage, sign in [(2, 1), (3, -1)]:
+        shifted = transform(d, v, stage)
+        t.testing.assert_close(shifted.norm(), v.norm())
+        assert sign * t.dot(d, shifted) > 0
