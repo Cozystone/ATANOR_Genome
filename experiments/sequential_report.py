@@ -73,3 +73,17 @@ if __name__ == "__main__":
             print(
                 "localized last", last.mean() / total >= 0.75 and (last < first).all()
             )
+
+if __name__ == "__main__":
+    results = []
+    for branch in ("seq_retain", "seq_uniform", "seq_conditioned"):
+        instant = rates(branch + "_instant")
+        delay = rates(branch + "_delay")
+        print(branch, "joint", passed(instant, delay, old, lag))
+        results.append(np.array([instant[2], delay[2]]))
+    candidate, control, previous = results
+    print(
+        "selective benefit",
+        candidate.min() >= control.min() + 0.02
+        and (candidate >= previous - 0.03).all(),
+    )

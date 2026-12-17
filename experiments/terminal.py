@@ -79,6 +79,15 @@ def reflect_commands(events, rng):
     return out
 
 
+def retained_loss(logits, event, prior, uniform=False):
+    p = prior.detach().sigmoid()
+    likelihood = t.where(event.bool(), p, 1 - p)
+    if uniform:
+        likelihood = likelihood.mean()
+    bce = nn.functional.binary_cross_entropy_with_logits
+    return bce(logits, event) + (likelihood * bce(logits, p, reduction="none")).mean()
+
+
 def train(seed):
     t.manual_seed(430500 + seed)
     prefix = "causal_" if "--causal" in sys.argv else ""
@@ -104,6 +113,13 @@ def train(seed):
         assert curved and not any(x in sys.argv for x in ("--reflect", "--all-steps"))
         model.load_state_dict(t.load(f"runs/curved_{seed}.pt", weights_only=True))
         t.manual_seed(938000 + seed)
+    retain = "--retain" in sys.argv
+    uniform = "--uniform" in sys.argv
+    if retain:
+        from copy import deepcopy
+
+        assert sequential and conditioned and not protected
+        prior = deepcopy(model.heads[1:]).requires_grad_(False)
     if protected:
         assert sequential and conditioned
         model.requires_grad_(False)
@@ -191,15 +207,26 @@ def train(seed):
         event = (2 * ((g[:, None] - pos) / 2).sin().abs() <= 0.21).float()
         ctx = t.stack([u, z, v, dz, w], 1)
         bce = nn.functional.binary_cross_entropy_with_logits
-        loss = bce(model.scores(h, 2, ctx)[:, None], event)
-        if extend:
-            loss = loss + bce(model.scores(h, 1, ctx[:, :3])[:, None], event)
-        else:
-            loss = (
-                loss
-                + bce(model.contact(t.cat([h, pos], 1)), event)
-                + (model.motion(ctx) - pos).square().mean()
+        if retain:
+            loss = sum(
+                retained_loss(
+                    model.scores(h, j, c)[:, None],
+                    event,
+                    prior[j - 1](t.cat([h, c], 1)),
+                    uniform,
+                )
+                for j, c in ((1, ctx[:, :3]), (2, ctx))
             )
+        else:
+            loss = bce(model.scores(h, 2, ctx)[:, None], event)
+            if extend:
+                loss = loss + bce(model.scores(h, 1, ctx[:, :3])[:, None], event)
+            else:
+                loss = (
+                    loss
+                    + bce(model.contact(t.cat([h, pos], 1)), event)
+                    + (model.motion(ctx) - pos).square().mean()
+                )
         if conditioned and model.all_steps and model.context is not None:
             first = t.stack([forecast, u], 1)
             loss = loss + bce(model.scores(h, 0, first)[:, None], event)
@@ -224,6 +251,8 @@ def train(seed):
         )
     if sequential:
         name = "seq_" + ("protected" if protected else name)
+    if retain:
+        name = "seq_uniform" if uniform else "seq_retain"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

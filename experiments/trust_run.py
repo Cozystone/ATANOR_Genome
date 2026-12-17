@@ -53,6 +53,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     ]:
         if m is adapted and "--continue-motor" in sys.argv:
             name = "seq_" + ("protected" if "--protect" in sys.argv else name)
+            if "--retain" in sys.argv:
+                name = "seq_uniform" if "--uniform" in sys.argv else "seq_retain"
         m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     if "--transplant" in sys.argv:
         assert "--continue-motor" not in sys.argv and not conditioned
