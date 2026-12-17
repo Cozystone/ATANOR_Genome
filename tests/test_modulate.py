@@ -45,3 +45,20 @@ def test_competing_writes():
     t.testing.assert_close(w.flip(1), model.writes(x.flip(1)))
     w[:, 0].sum().backward()
     assert model.out.weight.grad[1].norm() > 0
+
+
+def test_interaction_uses_same_capacity_and_is_exchangeable():
+    m = Modulator(interaction=True)
+    m.load_state_dict(Modulator(True).state_dict(), strict=True)
+    core = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(4, 2, 16, 16)
+    e = t.randn(4, 2, 16)
+    c = t.zeros(4, 2, 16)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    a, b = m.update(core, s, e, h, obs, c)
+    x, y = m.update(core, s.flip(1), e.flip(1), h.flip(1), obs, c)
+    t.testing.assert_close(a, x.flip(1))
+    t.testing.assert_close(b, y.flip(1))
+    _, z = m.update(core, s, e, h, t.zeros_like(obs), c)
+    t.testing.assert_close(m.writes(z), t.full((4, 2), 0.5))

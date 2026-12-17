@@ -9,9 +9,10 @@ from .ongoing import mechanics, remaining
 
 
 class Modulator(nn.Module):
-    def __init__(self, competitive=False):
+    def __init__(self, competitive=False, interaction=False):
         super().__init__()
-        self.competitive = competitive
+        self.interaction = interaction
+        self.competitive = competitive or interaction
         self.cell = nn.GRUCell(22, 16)
         self.out = nn.Linear(16, 2)
 
@@ -24,6 +25,11 @@ class Modulator(nn.Module):
 
     def update(self, core, state, cue, h, obs, context, full=False):
         data = obs[:, None].expand(-1, 2, -1)
+        if self.interaction:
+            h = h * (
+                data[..., :1] * data[..., 1:4].sum(-1, True)
+                + data[..., 4:5] * data[..., 5:]
+            )
         context = self.cell(
             t.cat([h, data], 2).flatten(0, 1), context.flatten(0, 1)
         ).reshape_as(context)
@@ -76,13 +82,22 @@ def batch(n, l, maps, shifts=None):
     return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
 
 
-def train(seed, recurring=False, competitive=False):
+def train(seed, recurring=False, competitive=False, interaction=False):
+    competitive = competitive or interaction
     recurring = recurring or competitive
     shifts = t.Generator().manual_seed(495000 + seed) if recurring else None
-    name = "competitive" if competitive else "recurring" if recurring else "modulate"
+    name = (
+        "interaction"
+        if interaction
+        else "competitive"
+        if competitive
+        else "recurring"
+        if recurring
+        else "modulate"
+    )
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
-    model = Modulator(competitive)
+    model = Modulator(competitive, interaction)
     predictor = nn.Linear(16, 1)
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     n, l = 64, 64

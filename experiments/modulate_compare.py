@@ -38,7 +38,7 @@ def writes(seed, name):
     from .modulate import load, Modulator, batch, recall
 
     core, maps = load(seed)
-    m = Modulator(name == "competitive")
+    m = Modulator(name == "competitive", name == "interaction")
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     t.manual_seed(496000 + seed)
     n = 512

@@ -20,7 +20,11 @@ class HalfWrite(Modulator):
 def run(seed, b, name="modulate"):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
-    model = HalfWrite() if name == "half" else Modulator(name == "competitive")
+    model = (
+        HalfWrite()
+        if name == "half"
+        else Modulator(name == "competitive", name == "interaction")
+    )
     if name == "half":
         name = "competitive"
     model.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
@@ -80,6 +84,7 @@ def run(seed, b, name="modulate"):
     probes = []
     hits = []
     weights = []
+    writes = []
     for i in range(192):
         if i in (64, 128):
             probes.append(probe())
@@ -124,6 +129,8 @@ def run(seed, b, name="modulate"):
             state[sl], ctx[sl] = model.update(
                 core.cell, state[sl], e[sl], h[sl], obs[sl], ctx[sl], full
             )
+        z = model.writes(ctx[: 2 * n]).reshape(2, n, 2)
+        writes.append([z[o, :, f].mean().item() for o, f in enumerate(order)])
         if "--live" in sys.argv:
             LIVE.write_text(
                 json.dumps(
@@ -139,7 +146,7 @@ def run(seed, b, name="modulate"):
         if i < 191:
             arm.advance(np.zeros(N), 14)
     assert np.allclose(arm.state[:, 0], 268.1)
-    return dict(bank=bank, hits=hits, weights=weights, probes=probes)
+    return dict(bank=bank, hits=hits, weights=weights, probes=probes, writes=writes)
 
 
 def score(data):
@@ -169,6 +176,8 @@ if __name__ == "__main__":
         if "--recurring" in sys.argv
         else "modulate"
     )
+    if "--interaction" in sys.argv:
+        name = "interaction"
     if "--half" in sys.argv:
         name = "half"
     folder = Path("results") / name
