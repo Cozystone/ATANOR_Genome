@@ -32,6 +32,7 @@ def mapped(net, state, commands):
 def act(model, net, state, h, k, q, s, c, n):
     history = h[:, :0]
     raw = []
+    issued = []
     for j, (commands, tick) in enumerate(zip((P, P, F), (2, 5, 13))):
         a = t.as_tensor(commands).float().expand(n, -1)
         estimated = mapped(net, state[0], commands)
@@ -45,6 +46,7 @@ def act(model, net, state, h, k, q, s, c, n):
         ix = scores.argmax(1)
         intended = options.gather(1, ix[:, None])
         u = commands[ix.numpy()]
+        issued.append(u)
         raw.append(bend(u, c))
         path = np.stack(raw, 1)
         pos = (path @ q[: j + 1, tick]) * s
@@ -54,7 +56,10 @@ def act(model, net, state, h, k, q, s, c, n):
         obs = t.tensor(pos - last).float()[:, None]
         history = t.cat([history, intended, obs], 1)
         last = pos
-    events = t.stack([first, history[:, 1]], 1).abs()
+    if hasattr(net, "evidence"):
+        events = net.evidence(t.tensor(np.stack(issued, 1)).float(), history[:, 1::2])
+    else:
+        events = t.stack([first, history[:, 1]], 1).abs()
     state = net.advance(t.cat([events[n : 2 * n], events[4 * n :]])[:, None], state)[1]
     return pos, path, history[:, :2], state
 
@@ -67,11 +72,23 @@ def run(seed, b, q, bank, n=128):
     vision = Fusion().cuda()
     reader = Reader()
     expanded = "--expanded" in sys.argv
-    net = ResponseNet(expanded)
+    name = "encoded" if expanded else "nonlinear"
+    if any(flag in sys.argv for flag in ("--full", "--first", "--whole")):
+        from .movement import MotionNet
+
+        net = MotionNet("--first" not in sys.argv)
+        name = (
+            "whole"
+            if "--whole" in sys.argv
+            else ("allmotion" if net.full else "firstmotion")
+        )
+    else:
+        net = ResponseNet(expanded)
+    learner = name
     for m, name in [
         (vision, "free_eye"),
         (reader, "free_reader"),
-        (net, "encoded" if expanded else "nonlinear"),
+        (net, name),
     ]:
         m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     code = bank + seed * 2 + b
@@ -80,7 +97,9 @@ def run(seed, b, q, bank, n=128):
     state = t.zeros(1, 2 * n, 16)
     rows = []
     metrics = []
-    for i, (_, f, s, g) in enumerate(stream(code, n, 48, stable=bank == 13000)):
+    for i, (_, f, s, g) in enumerate(
+        stream(code, n, 48, stable=bank in (13000, 14000))
+    ):
         img = t.nn.functional.avg_pool2d(
             frames(f.cuda(), t.tensor(g, device="cuda"), True), 8
         )
@@ -114,7 +133,7 @@ def run(seed, b, q, bank, n=128):
         mem.update(key, p, event, True)
         mom.update(event)
         ok = hit(np.tile(g, 5), pos).reshape(5, n)
-        if seed == 1 and '--quiet' not in sys.argv:
+        if seed == 1 and "--quiet" not in sys.argv:
             j = i % 2
             LIVE.write_text(
                 json.dumps([float(s[j] * [5, 7.5][b]), g[j], path[n + j].tolist(), 0])
@@ -127,7 +146,16 @@ def run(seed, b, q, bank, n=128):
             ]
         )
     print(
-        json.dumps(dict(seed=seed, body=b, bank=bank, rows=rows, metrics=metrics)),
+        json.dumps(
+            dict(
+                seed=seed,
+                body=b,
+                bank=bank,
+                rows=rows,
+                metrics=metrics,
+                learner=learner,
+            )
+        ),
         flush=True,
     )
 
