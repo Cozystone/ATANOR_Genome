@@ -46,6 +46,7 @@ def sample(
     physical=False,
     retained=False,
     actor=None,
+    persistence=False,
 ):
     def rand(*shape):
         return t.rand(n, l, *shape, device=p.device)
@@ -155,6 +156,11 @@ def sample(
                 t.where(reset[..., None, None], x[:, 1:], same[:, :-1]),
                 t.where(reset[..., None], raw[:, 1:], next_gain[:, :-1]),
             )
+        if persistence:
+            raw = (contact * gain[:, :, None]).sum(-1)
+            same_layout = t.einsum("nlak,njk->nlja", contact.float(), gain)
+            changed = (same_layout != raw[:, :, None]).any(-1)
+            return x, a, s, end, (~dark).float(), outcomes, lights.float(), raw, changed
         if temporal:
             return (
                 x,

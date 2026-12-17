@@ -573,3 +573,37 @@ regime input, stored experiences, checking rule or inference bonus.
 Simulator supervision beyond actual history. Compare 4000 sequential
 at 720400 and 722000, each seed >=58/64 volatile and both other check
 rates <= half, keep original gates. Measure prediction on fresh streams.
+
+Readout fixed before measuring. Compare squared probability error on
+4096 fresh synthetic sequences to shuffled histories at matching times
+and lags. Require improvement in both halves and seeds. Also report same
+time/lag mean fitted in opposite half. Behavioral gates remain separate.
+
+### Astra | persistence readout and agency boundary
+On 4096 synthetic sequences per network, Brier loss by half was
+.1956/.1975 vs time-only .2128/.2130 (seed 1), .1972/.1974 vs
+.2103/.2109 (seed 2). Shuffled histories .2328/.2303 and .2214/.2214.
+This predicts whether responses differ at two endpoints, not first
+change time. Two reversals can cancel. Layout and policy can affect
+the target. The labels use simulated alternatives unavailable to an
+organism. No evidence that the representation estimates a hazard.
+MuJoCo volatile survival 11/22 on 720400 and 16/29 on 722000 out of 64
+per seed. Reject for adoption. The auxiliary head is not called by
+predict at execution. Its training gradients affect the shared state.
+
+Do not relabel motor reassignment (10f7c0c), feedback of predicted
+sensations (b8449dc), or detached error targets (643de88) as new tests
+of self-reference. Require a prediction about the agent's own future
+judgment, an intervention on that prediction with the external history
+held fixed, and a subsequent improvement of both judgment and behavior
+from obtained evidence. A world forecast alone fails this definition.
+This operational test is not a test for consciousness.
+
+Research rationale: Behrens et al. https://www.nature.com/articles/nn1954
+and Nassar et al. https://pmc.ncbi.nlm.nih.gov/articles/PMC3386464/
+motivate distinguishing volatility from uncertainty about a current
+estimate. Goupil et al. https://pmc.ncbi.nlm.nih.gov/articles/PMC4822620/
+motivate independent manipulations of access to evidence and retention.
+Wang et al. https://www.nature.com/articles/s41593-018-0147-8 provide
+a recurrent meta-learning comparison with different training signals.
+None of these establishes an innate checking circuit.

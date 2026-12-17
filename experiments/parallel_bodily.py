@@ -106,6 +106,14 @@ class SelfForecast(Temporal):
         return self.project[1:](first + predicted @ self.feedback)
 
 
+def curve_loss(logits, changed):
+    length = changed.size(1)
+    start, end = t.triu_indices(length, length, 1, device=changed.device)
+    return nn.functional.binary_cross_entropy_with_logits(
+        logits[:, start, end - start - 1], changed[:, start, end].float()
+    )
+
+
 def train(
     seed,
     temporal=False,
@@ -128,6 +136,7 @@ def train(
     interaction=False,
     prospective=False,
     coverage=False,
+    persistence=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
@@ -153,6 +162,10 @@ def train(
         with t.random.fork_rng():
             error = nn.Linear(64, 16).cuda()
         extra = list(error.parameters())
+    if persistence:
+        with t.random.fork_rng():
+            curve = nn.Linear(16, 31).cuda()
+        extra = list(curve.parameters())
     opt = t.optim.Adam([*m.parameters(), *val.parameters(), *extra])
     p = paths().cuda()
     c = t.tensor(CENTRES, dtype=t.float32, device="cuda")
@@ -213,7 +226,7 @@ def train(
                     return picked
 
         x, a, s, end, light, outs, lights, *signals = sample(
-            p, c, n, l, True, temporal, sampler, physical, retained, actor
+            p, c, n, l, True, temporal, sampler, physical, retained, actor, persistence
         )
         d = signals[0] if temporal else outs - s[..., None]
         if i == 0:
@@ -335,6 +348,8 @@ def train(
             future_input = t.cat([hx[:, :-lag], zs[:, lag:], st[:, lag:, :, None]], -1)
             forecast = error(m.head[:-1](future_input))
             loss = loss + (forecast - m.encode(d[:, lag:])).square().mean()
+        if persistence:
+            loss = loss + curve_loss(curve(h), signals[1])
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -377,6 +392,9 @@ def train(
         name = "prospective"
     if coverage:
         name = "coverage"
+    if persistence:
+        name = "persistence"
+        t.save(curve.cpu().state_dict(), f"runs/curve_{seed}.pt")
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

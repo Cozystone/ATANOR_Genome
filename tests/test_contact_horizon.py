@@ -189,3 +189,14 @@ def test_contact_gate_boundary_and_empty_denominator():
     base["lives"] = 63
     with pytest.raises(ValueError):
         gate(data)
+
+
+def test_endpoint_curve_is_causal_and_counts_returns():
+    from experiments.parallel_bodily import curve_loss
+
+    labels = t.tensor([[0, 1, 0]])
+    changed = labels[:, :, None] != labels[:, None, :]
+    scores = t.zeros(1, 3, 2, requires_grad=True)
+    curve_loss(scores, changed).backward()
+    assert scores.grad[0, 0, 0] < 0 and scores.grad[0, 0, 1] > 0
+    assert not scores.grad[0, 2].any()
