@@ -14,12 +14,16 @@ def controls(obs, p):
 
 
 @t.no_grad()
-def trial(seed, change, audit=None):
+def trial(seed, change, audit=None, track=None):
     core, maps = load(seed)
     name = "prospective" if audit else "risk_shared_competitive"
+    if track is not None:
+        name = track.name
     m = variant(name)
+    if track is not None:
+        m.neutral = track.neutral
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
-    t.manual_seed((504000 if audit else 501000) + seed)
+    t.manual_seed((512000 if track is not None else 504000 if audit else 501000) + seed)
     n = 512
     idx = t.arange(n)
     patterns = rotation(t.randn(2, n, 4, 4))
@@ -51,6 +55,8 @@ def trial(seed, change, audit=None):
         )
         h = recall(state, e)
         w = m.weights(ctx)
+        if track is not None:
+            track.values.append(w[:, 0].clone())
         rows.append([m.weights(c)[idx, f].mean().item() for c in [ctx, *forks]])
         u = command(core.first((h * w.unsqueeze(-1)).sum(1)))
         v = t.randint(3, (n, 1)).float() - 1

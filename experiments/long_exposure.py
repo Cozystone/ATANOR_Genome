@@ -13,14 +13,27 @@ def boundary(state, context, carry):
 
 
 def train(seed, name):
-    assert name in ("continued", "segmented", "agreement", "crossed")
+    assert name in (
+        "continued",
+        "segmented",
+        "agreement",
+        "crossed",
+        "self_weight",
+        "random_weight",
+    )
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
     model = variant(name)
     if name == "crossed":
         model.scramble.manual_seed(508000 + seed)
-    predictor = nn.Linear(16, 1)
-    opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
+    if hasattr(model, "feedback"):
+        if model.shuffle_prior is not None:
+            model.shuffle_prior.manual_seed(510000 + seed)
+        predictor = model.motor_head
+        opt = t.optim.Adam(model.parameters())
+    else:
+        predictor = nn.Linear(16, 1)
+        opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     t.manual_seed(507000 + seed)
     for i in range(333):
         cue, obs = batch(64, 192, maps, long_schedule=True)

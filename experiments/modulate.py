@@ -34,6 +34,18 @@ class Modulator(nn.Module):
         prop = step(
             core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
         ).reshape_as(state)
+        if hasattr(self, "feedback"):
+            with t.no_grad():
+                prior = self.weights(context).unsqueeze(-1)
+                if getattr(self, "neutral", False):
+                    prior = t.full_like(prior, 0.5)
+                if self.shuffle_prior is not None:
+                    mask = t.rand(len(h), 1, 1, generator=self.shuffle_prior) < 0.5
+                    prior = t.where(mask, prior.flip(1), prior)
+                err = (
+                    self.motor_head(h) * data[..., :1] - data[..., 1:4].sum(-1, True)
+                ).square()
+            h = h + t.cat([prior, err, prior * err], -1) @ self.feedback
         if hasattr(self, "agreement"):
             product = h * recall(prop, cue)
             if self.scramble is not None:
@@ -264,6 +276,14 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
+    if name in ("self_weight", "random_weight"):
+        m = Modulator(tied=True)
+        m.feedback = nn.Parameter(t.zeros(3, 16))
+        m.motor_head = nn.Linear(16, 1)
+        m.shuffle_prior = (
+            t.Generator().manual_seed(511000) if name == "random_weight" else None
+        )
+        return m
     if name in ("agreement", "crossed"):
         m = Modulator(tied=True)
         m.agreement = nn.Parameter(t.zeros(16))

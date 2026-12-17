@@ -305,3 +305,39 @@ def test_agreement_has_no_initial_effect_and_is_symmetric():
     _, other = m.update(cell, s.flip(1), e.flip(1), h.flip(1), obs, c.flip(1))
     t.testing.assert_close(z, other.flip(1))
     assert not t.equal(z, y)
+
+
+def test_self_weight_matches_initial_and_detaches_report():
+    from experiments.modulate import variant
+
+    t.manual_seed(7)
+    base = variant("continued")
+    head = t.nn.Linear(16, 1)
+    t.manual_seed(7)
+    m = variant("self_weight")
+    assert t.equal(m.motor_head.weight, head.weight)
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(4, 2, 16, 16)
+    e = t.nn.functional.normalize(t.randn(4, 2, 16), dim=-1)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    c = t.randn_like(h)
+    a, b = base.update(cell, s, e, h, obs, c)
+    x, y = m.update(cell, s, e, h, obs, c)
+    assert t.equal(a, x) and t.equal(b, y)
+    with t.no_grad():
+        m.feedback.normal_()
+    _, v = m.update(cell, s, e, h, obs, c)
+    _, w = m.update(cell, s.flip(1), e.flip(1), h.flip(1), obs, c.flip(1))
+    t.testing.assert_close(v, w.flip(1))
+    v.sum().backward()
+    assert (m.feedback.grad.norm(dim=1) > 0).all()
+    assert m.motor_head.weight.grad is None
+
+
+def test_preference_changes_are_per_life():
+    from experiments.preference_audit import metrics
+
+    w = t.zeros(192, 2)
+    w[64:128, 0] = 1
+    assert metrics(w) == [0.5, 0.5, 0.5, 0.5]
