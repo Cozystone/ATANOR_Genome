@@ -51,7 +51,22 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         (eye, "free_eye"),
         (reader, "free_reader"),
     ]:
+        if m is adapted and "--continue-motor" in sys.argv:
+            name = "seq_" + ("protected" if "--protect" in sys.argv else name)
         m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    if "--transplant" in sys.argv:
+        assert "--continue-motor" not in sys.argv and not conditioned
+        j = int(sys.argv[sys.argv.index("--transplant") + 1])
+        assert j in (1, 2)
+        donor_weights = t.load(f"runs/seq_slow_{seed}.pt", weights_only=True)
+        prefix = f"heads.{j}."
+        adapted.heads[j].load_state_dict(
+            {
+                k[len(prefix) :]: v
+                for k, v in donor_weights.items()
+                if k.startswith(prefix)
+            }
+        )
     for k, v in base.state_dict().items():
         if k.startswith(("eye.", "heads.0.")):
             assert t.equal(v, adapted.state_dict()[k])

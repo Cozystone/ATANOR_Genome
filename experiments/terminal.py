@@ -98,6 +98,15 @@ def train(seed):
             t.load(f"runs/causal_extend_{seed}.pt", weights_only=True)
         )
         t.manual_seed(830050 + seed)
+    sequential = "--continue-motor" in sys.argv
+    protected = "--protect" in sys.argv
+    if sequential:
+        assert curved and not any(x in sys.argv for x in ("--reflect", "--all-steps"))
+        model.load_state_dict(t.load(f"runs/curved_{seed}.pt", weights_only=True))
+        t.manual_seed(938000 + seed)
+    if protected:
+        assert sequential and conditioned
+        model.requires_grad_(False)
     if conditioned:
         assert "--mixed" in sys.argv and curved
         with t.random.fork_rng(devices=[]):
@@ -114,7 +123,9 @@ def train(seed):
     if mixed:
         assert curved
         qlag = t.tensor(np.array(list(delayed_grid())), device="cuda", dtype=q.dtype)
-        rng = t.Generator(device="cuda").manual_seed(712000 + seed)
+        rng = t.Generator(device="cuda").manual_seed(
+            (713000 if sequential else 712000) + seed
+        )
     n = 512
     a = t.tensor(F, device="cuda", dtype=t.float32)
     p = t.tensor(P, device="cuda", dtype=t.float32).expand(n, -1)
@@ -193,8 +204,10 @@ def train(seed):
             first = t.stack([forecast, u], 1)
             loss = loss + bce(model.scores(h, 0, first)[:, None], event)
         opt.zero_grad()
-        loss.backward()
-        opt.step()
+        # Before the first observation no trainable path is active if protected.
+        if not (protected and i == 0):
+            loss.backward()
+            opt.step()
         if conditioned:
             events = t.cat([ctx, pos - (z + dz)[:, None]], 1)
             model.observe(reflect_commands(events, polarity) if reflect else events)
@@ -209,6 +222,8 @@ def train(seed):
         name = (
             "allsteps" if model.all_steps else "reflect" if reflect else "conditioned"
         )
+    if sequential:
+        name = "seq_" + ("protected" if protected else name)
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
