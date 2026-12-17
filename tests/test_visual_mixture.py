@@ -52,3 +52,29 @@ def test_sensor_shifts_only_change_second_source():
         shifted = transform(d, v, stage)
         t.testing.assert_close(shifted.norm(), v.norm())
         assert sign * t.dot(d, shifted) > 0
+
+
+def test_order_panel_keeps_distinct_models(monkeypatch):
+    from experiments.visual_mixture import Mixture, Products
+
+    model = Mixture.__new__(Mixture)
+    model.n = 2
+    model.rule = Products(2)
+    paths = []
+
+    def read(path, **kwargs):
+        paths.append(path)
+        return {
+            k: t.full_like(v, len(paths)) for k, v in model.rule.state_dict().items()
+        }
+
+    monkeypatch.setattr(t, "load", read)
+    model.compare_shifts(1, order_test=True)
+    assert paths == [
+        "runs/order_forward_raw_1.pt",
+        "runs/order_reverse_raw_1.pt",
+        "runs/order_forward_avg_1.pt",
+        "runs/order_reverse_avg_1.pt",
+    ]
+    assert [m.keep[0].item() for m in model.snapshots] == [1, 2, 3, 4]
+    assert not model.stats.any()

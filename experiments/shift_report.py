@@ -26,11 +26,12 @@ def losses():
         yield worst <= 1.1
 
 
-def panel(task, body):
+def panel(task, body, order_test=False):
+    folder = "orders" if order_test else "shifts"
     base, _ = load(f"sequential_mix/{task}/varied", body)
     rows = [
         json.loads(s)
-        for s in Path(f"results/shifts/{task}/{body}.jsonl").read_text().splitlines()
+        for s in Path(f"results/{folder}/{task}/{body}.jsonl").read_text().splitlines()
     ]
     assert [(r["seed"], r["body"]) for r in rows] == [(1, 0), (1, 1), (2, 0), (2, 1)]
     assert all(
@@ -44,14 +45,52 @@ def panel(task, body):
     assert a.shape == (4, 576, 4) and x.shape == base.shape
     assert (a[:, 0] == 0).all() and (abs(a) <= 1.000001).all()
     assert (x[..., 1:7] <= x[..., 7:]).all() and (x[..., 7:] <= x[..., :1]).all()
-    np.testing.assert_array_equal(
-        x[..., [0, 1, 5, 6, 7, 11, 12]], base[..., [0, 2, 1, 6, 8, 7, 12]]
-    )
+    if order_test:
+        previous = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/shifts/{task}/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
+        np.testing.assert_array_equal(
+            x[..., [0, 1, 5, 6, 7, 11, 12]], previous[..., [0, 4, 5, 6, 10, 11, 12]]
+        )
+    else:
+        np.testing.assert_array_equal(
+            x[..., [0, 1, 5, 6, 7, 11, 12]], base[..., [0, 2, 1, 6, 8, 7, 12]]
+        )
     for l in (96, 160):
         y = x[:, l : l + 32].sum(1)
         rates = y[:, :, 1:7] / y[:, :, :1]
         h, v, _ = rates.mean(0)
         cs = a[:, l * 3 : (l + 32) * 3].mean((0, 1))
+        if order_test:
+            ref = previous[:, l : l + 32, 0].sum(1)
+            past = (ref[:, 1:5] / ref[:, :1]).mean(0)
+            raw, avg = abs(h[0] - h[1]), abs(h[2] - h[3])
+            floor = min(h[2:4])
+            keep = (
+                avg <= 0.03 and floor >= max(past) - 0.03 and min(v[2:4]) >= v[5] - 0.03
+            )
+            progress = floor >= past[0] + 0.03
+            full = min(cs[2:]) >= 0.90 and floor >= h[4] - 0.05
+            print(
+                task,
+                body,
+                l,
+                h[:4].round(4),
+                "gap",
+                np.round([raw, avg], 4),
+                "loss",
+                round(max(past) - floor, 4),
+                keep,
+                progress,
+                full,
+            )
+            yield raw >= 0.03, keep, progress, full
+            continue
         keep = (h[1:4] >= h[0] - 0.03) & (v[1:4] >= v[5] - 0.03)
         progress = h[3] >= h[0] + 0.03
         full = cs[3] >= 0.9 and h[3] >= h[4] - 0.05
@@ -72,10 +111,24 @@ def panel(task, body):
 
 
 if __name__ == "__main__":
-    print("prediction", all(list(losses())))
+    import sys
+
+    order_test = "--order-test" in sys.argv
+    if not order_test:
+        print("prediction", all(list(losses())))
     for task, bodies in (
         ("joint", ("spring", "slide")),
         ("old", ("spring", "slide", "rigid")),
     ):
-        scores = np.array([s for b in bodies for s in panel(task, b)])
-        print(task, "retained, improved, calibrated", scores.sum(0), "of", len(scores))
+        scores = np.array([s for b in bodies for s in panel(task, b, order_test)])
+        print(
+            task,
+            (
+                "sensitive, retained, improved, calibrated"
+                if order_test
+                else "retained, improved, calibrated"
+            ),
+            scores.sum(0),
+            "of",
+            len(scores),
+        )

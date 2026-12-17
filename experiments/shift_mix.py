@@ -20,7 +20,7 @@ def transform(d, v, stage):
     return (v, v / 2, (v + d) / 2**0.5, (v - d) / 2**0.5)[stage]
 
 
-def train(seed):
+def train(seed, order_test=False):
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
@@ -48,6 +48,38 @@ def train(seed):
         return (remap(after, t.stack(pred)) - before).square().mean()
 
     t.manual_seed(404000 + seed)
+    if order_test:
+        from copy import deepcopy
+
+        starts = {}
+        for name, stages in (("forward", (1, 2, 3)), ("reverse", (3, 2, 1))):
+            rule.load_state_dict(
+                t.load(checkpoint(seed, True, True), weights_only=True)
+            )
+            opt = t.optim.Adam(rule.parameters())
+            avg = deepcopy(rule).requires_grad_(False)
+            count = 0
+            for stage in stages:
+                if name == "forward":
+                    starts[stage] = t.cuda.get_rng_state()
+                else:
+                    t.cuda.set_rng_state(starts[stage])
+                for _ in range(1000):
+                    opt.zero_grad()
+                    batch(stage).backward()
+                    opt.step()
+                    count += 1
+                    with t.no_grad():
+                        for a, b in zip(avg.parameters(), rule.parameters()):
+                            a.lerp_(b, 1 / count)
+                if name == "forward":
+                    ref = t.load(f"runs/shift_{stage}_{seed}.pt", weights_only=True)
+                    for k, v in rule.state_dict().items():
+                        t.testing.assert_close(v, ref[k], rtol=0, atol=0)
+                print(seed, name, stage, flush=True)
+            for tag, m in (("raw", rule), ("avg", avg)):
+                t.save(m.state_dict(), f"runs/order_{name}_{tag}_{seed}.pt")
+        return
     rows = []
     for stage in range(4):
         if stage:
@@ -71,4 +103,4 @@ def train(seed):
 if __name__ == "__main__":
     import sys
 
-    train(int(sys.argv[1]))
+    train(int(sys.argv[1]), "--order-test" in sys.argv)

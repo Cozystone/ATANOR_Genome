@@ -303,7 +303,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     )
                     if "--shift-panel" in sys.argv:
                         assert "--varmix" in sys.argv and "--continue-mix" in sys.argv
-                        mixed.compare_shifts(seed)
+                        mixed.compare_shifts(
+                            seed, order_test="--order-test" in sys.argv
+                        )
                 elif "--visual-polarity" in sys.argv:
                     assert not online
                     from .visual_polarity import VisualPolarity
