@@ -203,3 +203,6 @@ Competitive 420e9df, identical worlds and orders. Fork the learned lane before e
 
 ### Shared responsibility · Astra
 Tie current write allocation to the next read distribution after movement. Primary comparison against competitive, replication on interaction inputs against interaction. Only change per pair is tying. Keep unused second output for matching RNG. Same streams, all 00045c9 gates in each cell, no pooling to pass. Check identical fixed-control hits and exact alignment of writes with next reads accounting for label reversal. Report immediate return. Stop tying alone on failure.
+ 
+### Own first movement / Astra
+Shared competitive against 373017d. Replace only uniform first commands during development with frozen first head acting on current mixed recall. Keep random second movement, first-displacement loss, same worlds, motion matrix and passive decay. Matched control executes a within-batch random permutation of own lane first commands at each reach (same histogram, independent RNG). Both update from their own resulting movement. No gradients through choice. Confirm sequential dynamics match vectorized replay. Same archived physics and 00045c9 gates. Require all eight plus .03 own over permutation late B and return to credit self selection. Track nonzero command fraction as zero commands give no direct prediction gradient.
