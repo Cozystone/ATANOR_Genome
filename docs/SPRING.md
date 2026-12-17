@@ -397,3 +397,8 @@ Compare 720400..463 coast against temporal_body and immediate ablation,
 then fresh 721000..1063. Require both seeds >=58 survivors of 64 volatile,
 more checks per round in volatile than both controls, >=90% completed
 checked correct and <=60% masked. Reject any selective claim otherwise.
+
+### Astra | retained physical layout
+Realized continuation failed 12/24 survivors per 64. Keep layout after
+nonterminal movement for next choice target, remove consumed objects,
+shift vision by simulated motion. Keep other settings and prior gates.
