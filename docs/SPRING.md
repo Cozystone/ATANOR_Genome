@@ -966,3 +966,20 @@ forecasts on this full set. No teacher movement labels or IDs. Proxy
 delivery at deployment (clean transitions as targets, prior context
 includes corrupted and missing signals). Same gates, no new starts
 read unless development succeeds. Old and fresh groups unchanged.
+Covered passed conflict and geometry 8/8 but failed omission 8/8.
+Test a symmetry control on the original trained clock. Read both
+reflected views with the same learned weights and average forecasts,
+including near-only control. Keep factual state updates. No new training.
+Same gates. 725600/700 now seen. Reserve 726100/200 if full success.
+Mirror 7/8, seed 2 31/63. Complete the reflection invariance of
+the state input by averaging learned trace features too. No change
+to costs, predictions or action selection. Same gates and reserve.
+Invariant also 31/63. Final symmetry test: project the learned
+linear retina onto reflection-equivariant weights once, before
+any nonlinear processing. Single pass, no extra parameters. If
+unsuccessful stop symmetry variants. Same gates.
+Tied still 31/63. Close reflection variants. Train gain on the tied
+retina with persistent reliability per stream. Use product of two
+independent uniform draws divided by two (same mean 1/8 as clock,
+below chance corruption). Compare against tied post hoc. No
+reliability input. Existing gates, same seeds, reserve unchanged.

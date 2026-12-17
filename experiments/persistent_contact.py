@@ -34,8 +34,12 @@ def traces():
 
 
 def train(seed, arm="persistent"):
+    channel = arm == "channel"
+    if channel:
+        arm = "clock"
+    covered = arm == "covered"
     realized = arm == "realized"
-    calibrate = realized or arm == "cost"
+    calibrate = covered or realized or arm == "cost"
     if calibrate:
         arm = "clock"
     t.manual_seed(seed)
@@ -58,6 +62,10 @@ def train(seed, arm="persistent"):
             m.cell = Modulated(m.cell)
         else:
             m.cell.requires_grad_(True)
+    if channel:
+        from .symmetric import tie
+
+        tie(m)
     if calibrate:
         m.load_state_dict(
             t.load(
@@ -95,9 +103,13 @@ def train(seed, arm="persistent"):
             deliver = deliver | (reliability < 0.5)
         if continuing:
             corrupt = rand(l, n, 1) < (
-                1 / 8
-                if arm in ("polarity", "gain", "preserved", "state", "clock")
-                else 0
+                rand(1, n, 1) * rand(1, n, 1) / 2
+                if channel
+                else (
+                    1 / 8
+                    if arm in ("polarity", "gain", "preserved", "state", "clock")
+                    else 0
+                )
             )
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
@@ -264,6 +276,18 @@ def train(seed, arm="persistent"):
             loss = (
                 (selected - t.stack(future[::-1], 1)).square() * valid
             ).sum() / valid.sum().clamp_min(1)
+        if covered:
+            with t.no_grad():
+                tr_all = m.trace(z, d, t.ones_like(d))
+                last = nn_pad(states)[:, :, None].expand(-1, -1, 33, -1)
+                _, post = m.cell(
+                    tr_all.reshape(-1, 1, 12), last.reshape(1, -1, WIDTH).contiguous()
+                )
+                future = m.value(post).view_as(d)
+                target = near + ((d != MEAL) & (d != -HARM)) * future
+            loss = (y[..., 1] - target).square().mean() + (
+                y[..., 1] - teacher[..., 1]
+            ).square().mean()
         loss.backward()
         opt.step()
         return loss
@@ -282,7 +306,9 @@ def train(seed, arm="persistent"):
         if (i + 1) % 2000 == 0:
             print(seed, i + 1, loss.item(), flush=True)
     if calibrate:
-        arm = "realized" if realized else "cost"
+        arm = "covered" if covered else "realized" if realized else "cost"
+    if channel:
+        arm = "channel"
     t.save(m.state_dict(), f"runs/{arm}_contact_{seed}.pt")
 
 

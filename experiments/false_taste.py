@@ -13,12 +13,31 @@ ROOT = Path("results/conflict")
 
 
 def model(seed, arm):
+    if arm == "tied":
+        m = model(seed, "clock")
+        from .symmetric import tie
+
+        tie(m)
+        return m
+    if arm in ("mirror", "invariant"):
+        from .symmetric import Symmetric
+
+        return Symmetric(model(seed, "clock"), arm == "invariant")
     m = load(seed, "history2")
-    if arm in ("gain", "preserved", "state", "clock", "cost", "realized"):
+    if arm in (
+        "channel",
+        "gain",
+        "preserved",
+        "state",
+        "clock",
+        "cost",
+        "realized",
+        "covered",
+    ):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
-    if arm in ("cost", "realized"):
+    if arm in ("cost", "realized", "covered"):
         from .long_forecast import LongForecast
 
         m.head = LongForecast(m.head)
