@@ -29,13 +29,15 @@ def mapped(net, state, commands):
     return z * u.sign() * float(P[-1]) / full
 
 
-def act(model, net, state, h, k, q, s, c, n):
+def act(model, net, state, h, k, q, s, c, n, candidate=None):
     history = h[:, :0]
     raw = []
     issued = []
     for j, (commands, tick) in enumerate(zip((P, P, F), (2, 5, 13))):
         a = t.as_tensor(commands).float().expand(n, -1)
-        estimated = mapped(net, state[0], commands)
+        estimated = (
+            mapped(net, state[0], commands) if candidate is None else a.repeat(2, 1)
+        )
         oracle = t.tensor(bend(commands[None], c[:n, None])).float()
         options = t.cat([a, estimated[:n], oracle, a, estimated[n:]])
         context = k if j == 0 else history
@@ -43,6 +45,12 @@ def act(model, net, state, h, k, q, s, c, n):
             [context[:, None].expand(-1, len(commands), -1), options[:, :, None]], 2
         )
         scores = model.scores(h[:, None].expand(-1, len(commands), -1), j, ctx)
+        if candidate is not None and j > 0:
+            for index in [1, 4]:
+                sl = slice(n * index, n * (index + 1))
+                scores[sl] = candidate.scores(
+                    h[sl, None].expand(-1, len(commands), -1), j, ctx[sl]
+                )
         ix = scores.argmax(1)
         intended = options.gather(1, ix[:, None])
         u = commands[ix.numpy()]
@@ -56,6 +64,8 @@ def act(model, net, state, h, k, q, s, c, n):
         obs = t.tensor(pos - last).float()[:, None]
         history = t.cat([history, intended, obs], 1)
         last = pos
+    if candidate is not None:
+        return pos, path, history[:, :2], state
     if hasattr(net, "evidence"):
         events = net.evidence(t.tensor(np.stack(issued, 1)).float(), history[:, 1::2])
     else:
@@ -65,9 +75,16 @@ def act(model, net, state, h, k, q, s, c, n):
 
 
 @t.no_grad()
-def run(seed, b, q, bank, n=128):
+def run(seed, b, q, bank, n=128, fork=None):
     model = Terminal(seed, "extend", "causal_")
     model.load_state_dict(t.load(f"runs/causal_extend_{seed}.pt", weights_only=True))
+    candidate = None
+    if "--curved" in sys.argv:
+        candidate = Terminal(seed, "extend", "causal_")
+        candidate.load_state_dict(t.load(f"runs/curved_{seed}.pt", weights_only=True))
+        for k, v in model.state_dict().items():
+            if k.startswith(("eye.", "heads.0.")):
+                assert t.equal(v, candidate.state_dict()[k])
     model.eye.cuda()
     vision = Fusion().cuda()
     reader = Reader()
@@ -84,12 +101,14 @@ def run(seed, b, q, bank, n=128):
         )
     else:
         net = ResponseNet(expanded)
-    learner = name
+    learner = name if candidate is None else "curved"
     for m, name in [
         (vision, "free_eye"),
         (reader, "free_reader"),
         (net, name),
     ]:
+        if m is net and candidate is not None:
+            continue
         m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     code = bank + seed * 2 + b
     t.manual_seed(590000 + code)
@@ -97,9 +116,8 @@ def run(seed, b, q, bank, n=128):
     state = t.zeros(1, 2 * n, 16)
     rows = []
     metrics = []
-    for i, (_, f, s, g) in enumerate(
-        stream(code, n, 48, stable=bank in (13000, 14000))
-    ):
+    encounters = stream(code, n, 48, stable=bank in (13000, 14000, 15000))
+    for i, (_, f, s, g) in enumerate(encounters):
         img = t.nn.functional.avg_pool2d(
             frames(f.cuda(), t.tensor(g, device="cuda"), True), 8
         )
@@ -114,9 +132,30 @@ def run(seed, b, q, bank, n=128):
         c = np.zeros(5 * n)
         if 64 <= i < 128:
             c[: 3 * n] = np.tile([-0.65, 2.5], 3 * n // 2)
-        prior = mapped(net, state[0], P)[:n].numpy()
+        if fork is not None and i == 64:
+            return fork(
+                model,
+                net,
+                state[0, :n],
+                h[:n],
+                mom.modal(p)[:n],
+                q,
+                s,
+                g,
+                c[:n],
+                next(encounters),
+                vision,
+                reader,
+                mem,
+                mom,
+            )
+        prior = (
+            mapped(net, state[0], P)[:n].numpy()
+            if candidate is None
+            else np.tile(P, (n, 1))
+        )
         pos, path, event, state = act(
-            model, net, state, h, mom.modal(p), q, np.tile(s, 5), c, n
+            model, net, state, h, mom.modal(p), q, np.tile(s, 5), c, n, candidate
         )
         true = bend(P[None], c[:n, None])
         cmd = path[n : 2 * n, 0]

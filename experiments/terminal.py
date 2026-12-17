@@ -39,6 +39,13 @@ def train(seed):
         )
         model.heads[1].requires_grad_(True)
         t.manual_seed(432500 + seed)
+    curved = "--curved" in sys.argv
+    if curved:
+        assert extend and prefix
+        model.load_state_dict(
+            t.load(f"runs/causal_extend_{seed}.pt", weights_only=True)
+        )
+        t.manual_seed(830050 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     n = 512
@@ -60,17 +67,25 @@ def train(seed):
         )
         if not causal or i % 16 == 0:
             drive = sample
+            if curved:
+                curve = t.rand(n, device="cuda") * 2 - 0.5
             if causal:
                 estimate = Response(n, "cuda")
         forecast = estimate.predict() if causal else drive[:, 0, 2]
         u = choose(0, forecast[:, None])
-        z = u * drive[:, 0, 2]
+
+        def motor(a):
+            return (
+                a * (1 + curve) / (1 + curve * a.abs() / float(P[-1])) if curved else a
+            )
+
+        z = motor(u) * drive[:, 0, 2]
         v = choose(1, t.stack([u, z], 1))
         if extend:
             v[: n // 2] = p[0, t.randint(len(P), (n // 2,), device="cuda")]
         if causal:
             estimate.observe(u, z)
-        dz = u * drive[:, 0, 5] + v * drive[:, 1, 5] - z
+        dz = motor(u) * drive[:, 0, 5] + motor(v) * drive[:, 1, 5] - z
         w = a[t.randint(len(a), (n,), device="cuda")]
         if extend:
             hist = t.stack([u, z, v, dz], 1)[: n // 2]
@@ -86,7 +101,9 @@ def train(seed):
                     1
                 )
             ]
-        pos = (t.stack([u, v, w], 1) * drive[:, :, -1]).sum(1, keepdim=True)
+        pos = (t.stack([motor(u), motor(v), motor(w)], 1) * drive[:, :, -1]).sum(
+            1, keepdim=True
+        )
         event = (2 * ((g[:, None] - pos) / 2).sin().abs() <= 0.21).float()
         ctx = t.stack([u, z, v, dz, w], 1)
         bce = nn.functional.binary_cross_entropy_with_logits
@@ -107,6 +124,8 @@ def train(seed):
     name = "extend" if extend else "terminal"
     if causal:
         name = "causal_" + name
+    if curved:
+        name = "curved"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
