@@ -1,0 +1,156 @@
+"""Persistent parallel sensory scenes. No pulse, repeat or success labels."""
+
+import sys
+import torch as t
+from .free_history import (
+    WIDTH,
+    APART,
+    SLOW,
+    DWELL,
+    TIP,
+    MEAL,
+    HARM,
+    TASTE,
+    DRAIN,
+    CENTRES,
+    nn_pad,
+)
+from .free_assay import load, ContactWorld
+from .rest_motor import alphabet
+
+
+def traces():
+    paths = []
+    for seq in alphabet():
+        w = ContactWorld()
+        w.reset(0)
+        origin = w.data.qpos[0]
+        row = []
+        for u in seq:
+            w.step(u)
+            row.append([w.data.qpos[0] - origin, w.data.qvel[0]])
+        paths.append(row + [row[-1]] * (32 - len(seq)))
+    return t.tensor(paths, dtype=t.float32)
+
+
+def train(seed):
+    t.manual_seed(seed)
+    m = load(seed, "history2").train().cuda()
+    n, l = 96, 24
+    p = traces().cuda()
+    duration = t.tensor(list(map(len, alphabet())), device="cuda")
+    still = (t.arange(32, device="cuda") < duration[:, None]) & (p[..., 1].abs() < SLOW)
+    c = p.new_tensor(CENTRES)
+    width = p.new_tensor([0.16, 0.16, 0.09])
+    radii = TIP + p.new_tensor([0.105, 0.105, 0.06])
+    opt = t.optim.Adam(m.parameters(), capturable=True)
+
+    def rand(*shape):
+        return t.rand(*shape, device="cuda")
+
+    @t.no_grad()
+    def history():
+        gaps = -rand(l, n, 4).clamp_min(1e-10).log()
+        loc = (APART + (2 * t.pi - 4 * APART) * gaps / gaps.sum(2, True)).cumsum(2)
+        layouts = loc[:, :, :3].gather(2, rand(l, n, 3).argsort(2))
+        reg = (rand(n, 1) * 3).long()
+        sign = (rand(n, 1) > 0.5).float() * 2 - 1
+        shade = rand(l, n, 1) < 0.5
+        coin = rand(l, n, 1) < 0.5
+        deliver = rand(l, n, 1) < rand(1, n, 1)
+        explore = (rand(l, n, 1) * 33).long()
+        random = rand(l, n, 1) < 0.5
+        h = p.new_zeros(1, n, WIDTH)
+        pos = layouts[0]
+        rows = []
+        for i in range(l):
+            dist = (pos[:, :, None] - c + t.pi) % (2 * t.pi) - t.pi
+            b = (-0.5 * (dist / width[:, None]).square()).exp()
+            x = t.stack([b[:, 0] + 0.6 * b[:, 2], b[:, 1]], 1)
+            inside = (
+                2 * ((pos[:, None, :, None] - p[:, None, :, 0]) / 2).sin().abs()
+                <= radii[:, None]
+            )
+            hit = (inside & still[:, None, :]).unfold(-1, DWELL, 1).all(-1).any(-1)
+            # Monotone rest-to-rest trajectories. A just-tasted bud needs release.
+            if i == 0:
+                x.zero_()
+                hit.zero_()
+            else:
+                hit[:, :, 2] &= ~locked
+            z = m.vision(x)
+            a = t.where(
+                random[i],
+                explore[i],
+                m.predict(h[0], z)[..., 1].argmax(-1, keepdim=True),
+            )
+            gains = t.stack(
+                [
+                    t.where((sign > 0) | (reg == 2), MEAL, -HARM),
+                    t.where((sign < 0) | (reg == 2), MEAL, -HARM),
+                    TASTE * sign,
+                ],
+                2,
+            )
+            d = (gains * hit).sum(-1)
+            terminal = hit[:, :, :2].any(-1)
+            dark = terminal & shade[i]
+            actual = d.gather(1, a)
+            end = terminal.gather(1, a)
+            sampled = hit[:, :, 2].gather(1, a)
+            observed = t.where(sampled & ~deliver[i], 0.0, actual)
+            light = (~dark.gather(1, a)).float()
+            tr = m.trace(z.gather(1, a[..., None].expand(-1, -1, 8)), observed, light)
+            _, h = m.cell(tr, h)
+            rows.append((x, a, d, observed, light, end))
+            sign = t.where((light == 0) & coin[i] & (reg != 0), -sign, sign)
+            rel = pos - p[a, -1, 0]
+            locked = (
+                (sampled if i == 0 else (sampled | locked))
+                & (2 * (rel[:, 2:] / 2).sin().abs() <= radii[2])
+                & ~end
+            )
+            pos = t.where(end, layouts[i], rel)
+        return [t.stack(col, 1) for col in zip(*rows)]
+
+    def step():
+        opt.zero_grad(set_to_none=True)
+        x, a, d, observed, light, end = history()
+        z = m.vision(x)
+        tr = m.trace(
+            z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
+            observed.squeeze(-1),
+            light.squeeze(-1),
+        )
+        states, _ = m.cell(tr)
+        y = m.predict(nn_pad(states), z)
+        near = d - duration * DRAIN
+        selected = y[..., 1].gather(-1, a)
+        target = near.gather(-1, a)[:, :-1] + (~end[:, :-1]) * y.detach()[
+            :, 1:, :, 1
+        ].amax(-1, keepdim=True)
+        loss = (selected[:, :-1] - target).square().mean() + (
+            y[..., 0] - near
+        ).square().mean()
+        loss.backward()
+        opt.step()
+        return loss
+
+    stream = t.cuda.Stream()
+    stream.wait_stream(t.cuda.current_stream())
+    with t.cuda.stream(stream):
+        for _ in range(5):
+            step()
+    t.cuda.current_stream().wait_stream(stream)
+    graph = t.cuda.CUDAGraph()
+    with t.cuda.graph(graph):
+        loss = step()
+    for i in range(6, 6000):
+        graph.replay()
+        if (i + 1) % 2000 == 0:
+            print(seed, i + 1, loss.item(), flush=True)
+    t.save(m.state_dict(), f"runs/persistent_contact_{seed}.pt")
+
+
+if __name__ == "__main__":
+    train(int(sys.argv[1]))

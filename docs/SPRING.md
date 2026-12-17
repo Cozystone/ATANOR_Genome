@@ -838,3 +838,10 @@ Paired control frozen rest. Fresh 723900..963, 724000..063 same gates.
 Record two omissions and no-deadline variant separately. Adequate
 double repair would require >=50% exact then good per eligible too.
 No claim of general stopping from the one-omission gate alone.
+
+Persistent failed, only 30/233 retries; after one loss a uniform
+lifetime delivery prior gives expected delivery 1/3 vs unconditional
+1/2. Test independent blinks at same marginal (matched RNG draws),
+same fits, no thresholds changed. Repeat development sets, then fresh
+starts only on success. No direct association between observation loss
+and required action.
