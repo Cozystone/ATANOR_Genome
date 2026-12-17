@@ -17,6 +17,12 @@ def summary(folder,tag,start):
             controls=sum([json.loads(f.read_text()) for f in files],[])
             print('uniform',mean(r['kept']['meal'] for r in controls))
             print('better',sum(a['kept']['meal']>b['kept']['meal'] for a,b in zip(rows,controls)))
+        files=[Path(folder)/f'e12stress_{i}.json' for i in range(start,start+6)]
+        if all(f.exists() for f in files):
+            stress=[json.loads(f.read_text()) for f in files]
+            print('stress',sum(all(r['passed'] for r in pair) for pair in stress))
+            for key in ('prior0','kept0','blank0','prior1','kept1','blank1'):
+                print(key,round(mean(r[key]['meal'] for pair in stress for r in pair),4))
     for i,pair in enumerate(pairs):
         print(start+i,[[k for k,v in r['gates'].items() if not v] for r in pair])
 

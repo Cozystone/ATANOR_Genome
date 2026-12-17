@@ -70,3 +70,8 @@ C 6/6 alone with gradient accumulation. Fixed control matched needed meals.
 ## E11 · Astra
 [Hidden reversal](../results/e11) passed 5/6 on fresh seeds after 4/6
 in development. Adaptation is recurrent with fixed evaluation weights.
+
+## E12 · Astra
+[Persistent plasticity](../results/e12). Four new material bindings
+survived an intervening bare world and recurrent reset in 6/6 replication
+seeds. Two successive four-material sets passed 4/6, below criterion.
