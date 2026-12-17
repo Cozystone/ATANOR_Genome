@@ -924,3 +924,26 @@ Clock confirms causal resampling and correction, 3/4 conflict groups,
 Only 2/4 joint, historical retention 4/4. Both-law checked success
 25 to 161/256, unchanged-law all success 232 to 200/250 eligible.
 Research branch only. Keep independent checkpoint.
+
+### Astra / cost of resolving contradictory evidence
+
+Freeze clock including its near predictor and recurrent path. Train a
+shared neural correction to the longer bodily forecast. Unlike previous
+fits this head can see the sensed motor features, current predictions
+and duration of each candidate. Train on simulated fresh trajectories
+of clock, estimating future bodily change from executed movement and
+next decision. Full-delivery and intermittent sensing histories equally
+mixed, same sensor polarity process and random motor fraction. No action
+or checking labels. Same 6000 updates, seeds 1 and 2. Compare clock.
+Development 725500, historical failure groups 725300,725400. Freeze
+before fresh tests 725600 and 725700. Require unchanged conflict,
+original contact and omission gates simultaneously in every group.
+Also report former published groups. No pooled or best-seed promotion.
+
+Additional matched cost test. First strict contradiction, fork same
+post-harm body after light gap. Same two fruits. Move bud to nearest
+vs farthest legal actuator endpoint. Only pairs with distinct endpoints,
+no outcome filtering. At least 32 pairs per seed, cheap minus expensive
+sampling >=15pp and expensive minus cheap direct correct >=10pp.
+Report opposite-law success too. This tests sensitivity to movement
+cost, not optimality or discrimination of invisible laws.
