@@ -32,7 +32,7 @@ class Trial:
         self.k=t.zeros(1,1,32)
         self.last=t.zeros(1,dtype=t.long)
 
-    def stream(self,kind,write=False):
+    def stream(self,kind,write=False,update=None):
         w=self.w
         schedule=plan(1)
         rows=[]
@@ -52,6 +52,8 @@ class Trial:
                 self.k=observe(self.ctx,x,p,self.last,y,self.k)
                 if write:
                     self.state=self.layer.change(self.state,z,p,self.last[:,None],y[:,None])
+                if update is not None:
+                    update(x,self.last,y)
             rows.append(t.stack((w.visible,w.clear,w.hit,w.x==w.food,whole(w.store),w.index),1))
         v,c,d,e,b,idx=t.cat(rows).T
         m=(v==0)&(c==1)
