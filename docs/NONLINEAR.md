@@ -4,3 +4,6 @@ Train a 16-state GRU to predict unsigned initial displacement from past absolute
 
 ## Isolated switch
 Same predeclared late windows, independent 13000 bank, keep surface set A for all 192 reaches, change actuator only. Report actual first command support and mean absolute predicted effective command error across all nine P candidates vs identity, never fed to network. Negative if late performance does not beat unchanged controller. No training change.
+
+## Nonlinear event encoding
+Isolated change late error .089/.060 vs identity .072/.084. Over 52% first moves at maximum, which yields no bend information. Test one architecture change: encode each past command/movement pair through a nonlinear layer before recurrence instead of feeding raw magnitudes. Keep exact development stream, optimizer, loss, seeds and gates. Compare isolated errors on 13000, and original banks. Do not infer autonomous exploration.
