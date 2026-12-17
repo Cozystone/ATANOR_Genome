@@ -212,3 +212,6 @@ Single bottleneck: how does a shared gate distinguish two memories? Compare shar
 
 ### Write credit ablation / Astra
 Freeze only the gradient from state writes into their fractional allocation, retaining exact forward equations. Compare raw shared against shared_competitive and local residual against local_error. Same initialization, development and evaluation. Support gradient interference only if each late B and return active share increases by .10 in each paired cell. Adoption separately requires all 00045c9 criteria. Close stop-gradient on miss.
+
+### Risk before averaging / Astra
+Compare local_error and shared_competitive to the same variants trained on the weighted mean of individual squared forecast errors instead of squared mixture error. Original gradients through writes. Difference is exactly the weighted forecast variance, no hyperparameter. This can also favor overconfidence. Keep development, parameters, RNG, evaluation and 00045c9 gates unchanged. Require active shares >=.75 in each late window to credit selection alone. No joint adoption on a subset.
