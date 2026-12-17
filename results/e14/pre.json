@@ -1,0 +1,56 @@
+{
+  "11101": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  },
+  "11102": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  },
+  "11103": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  },
+  "11104": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  },
+  "11105": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  },
+  "11106": {
+    "use": true,
+    "skip": true,
+    "eat": true,
+    "whole": true,
+    "intervention": true,
+    "memory": true,
+    "benefit": true
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "architecture": "ATCU-E14",
+  "variant": "c",
+  "key_width": 16,
+  "candidates": 152,
+  "gate": "Shrinkage",
+  "sources": ["atcu/development.py", "atcu/synapse.py", "experiments/e14.py", "experiments/grow14.py", "experiments/e13v.py", "experiments/e12c.py", "experiments/e12f.py", "experiments/joint13.py", "experiments/e10.py", "experiments/e11f.py"]
+}

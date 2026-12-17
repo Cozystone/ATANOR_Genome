@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 11101,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "a68afa7e3b385b9e5602d4f1f2d74ca0f7680662e7d11854cf22cfe8c71f6c4f",
+    "acquired": [
+      "c84bff23c701ce091ae11c37f67776687cbb45ddda24a9431a4036629ce551ef",
+      "4515234b7629502771551cc329d03ca5aca5b25bf21dd8b737b544db500d59a2"
+    ]
+  },
+  {
+    "seed": 11102,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "619452fc4c4af0ce3cb97c425589ed7ded8da06e2ad4b2b3e6e357b1a6e27c6e",
+    "acquired": [
+      "d40ede01caf3e6a520ef32378e8735e21337a0f7418092a14b6cb771972d04ab",
+      "105c1a98a49b1307340b9ac881baa23536c49e6af2e72e8937734dabfb838f16"
+    ]
+  },
+  {
+    "seed": 11103,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "a15b08c96f5c0f30e8a0686c34501d07e2341cd587af2e6df182b2b5076e0069",
+    "acquired": [
+      "cdc16987ba6732410aa098c86ef6cb49cd0ba3a1f231d060aa87edc21c33c15a",
+      "986a2a1c7c5400c04cd5a4f81de89e910f7eaac374b65ee8060fdd04006f7dc9"
+    ]
+  },
+  {
+    "seed": 11104,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "a2738367414d9c63d2f92c3b05580008edb4ecb2d120ba30a908525c2e0aced3",
+    "acquired": [
+      "0ffc387ff0ee07dbd1d7b2352ce3bef83831e924cae1eea0467028708c096f3b",
+      "b3b1565a8c0e1c49592337f7856f6e291dd31e1ecfab2b6a2977f20d7e4ffbce"
+    ]
+  },
+  {
+    "seed": 11105,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "c40ce6a2d07c495d93cd6d1dda50bd67b047296e3c8103ba857ae9e4dc1d28fe",
+    "acquired": [
+      "56cf97e691624ddf2dfe44427c3477159ca52f273f297c547def8d13ea10cfa6",
+      "585b58fb6df97da55d79d64e3dc911f64a980daa13961dff92bdea0fe8a4e193"
+    ]
+  },
+  {
+    "seed": 11106,
+    "recipe": "26a64774285ebf77c17d3dbebe0e2b14172b325ccf84da566055c04e653badb1",
+    "inherited": "28de53a89fe66ae93d8435cdfdf9071b0f782f31a074d669da9aaca5f6dbc6af",
+    "acquired": [
+      "7d4456e65e9f4420d1f3704b906c3d4aa899f80b2359d8f715982de81c79443f",
+      "b5eeea51084e9d4290d95762b1849b25281a29efbe5ac05661d9799b86c5498d"
+    ]
+  }
+]
