@@ -9,6 +9,9 @@ def fit(seed,cls=Contrast,tag='c'):
     slow=deepcopy(layer)
     opt=t.optim.Adam(layer.parameters())
     w=Materials(seed,64,2400000)
+    if tag=='f':
+        from .conflict import Conflict
+        belt=Conflict(seed,8,2900000)
     g=t.Generator().manual_seed(seed+2500000)
     rev=t.zeros(16,dtype=t.bool)
     a=w.bits()
@@ -23,15 +26,25 @@ def fit(seed,cls=Contrast,tag='c'):
                 w.texture[:16]=0
                 rev=rev^(t.rand(16,generator=g)<1/64)
                 w.reverse[:16]=rev
-            x=input_row(w.sense(j%3),a)
+            obs=w.sense(j%3)
+            if tag=='f':
+                if j%3==0:
+                    belt.arrive()
+                obs[:8]=belt.sense(j%3)
+            x=input_row(obs,a)
             draw=w.bits()
-            if tag=='d':
+            if tag in ('d','f'):
                 with t.no_grad():
                     scores,motor=base(x[:,None],motor)
                     a=(scores[:,0,:,0]+.97*scores[:,0,:,1]).argmax(1)
             else:
                 a=draw
-            buf.append((x,w.skin(),a,w.act(j%3,a)))
+            skin=w.skin()
+            y=w.act(j%3,a)
+            if tag=='f':
+                y=y.clone()
+                y[:8]=belt.act(j%3,a[:8])
+            buf.append((x,skin,a,y))
         x,skin,act,y=[t.stack(v,1) for v in zip(*buf)]
         with t.no_grad():
             p,h=base(x,h)
@@ -53,4 +66,4 @@ def fit(seed,cls=Contrast,tag='c'):
 if __name__=='__main__':
     seed=int(sys.argv[1])
     tag=sys.argv[2] if len(sys.argv)>2 else 'c'
-    run(seed,fit(seed,tag=tag),tag)
+    run(seed,fit(seed,tag=tag),tag,audit=tag=='f')
