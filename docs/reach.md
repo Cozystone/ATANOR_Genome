@@ -9,3 +9,18 @@ Fixed and varied both 0/6 joint for each arm. Retire the fast residual candidate
 
 ## Developmental transfer test
 A single fixed gain does not identify a law over gains. Test whether varied pre-experience allows learning a reusable law. Before the original fixed sequence, add 3000 batches on gains 4, 6.25, 8.5 chosen uniformly, never test gains. Equal experience control at middle gain only. No fast residual. Test before both phases, and after each phase. Same conditions as above. New behavior tests use seed 19100+body. Record fresh zero-shot scores separately from relearning. Require the same individual gate on both orders in 5/6, show paired control and costs. No claim about autonomous exploration.
+
+## Action representation test
+After multi-body development both first bodies exceed 97% but return falls below 70%. Test a motor representation learned from past command and feedback interactions. Replace raw candidate command in the final head by its product with a learned bias-free bilinear form on past commands and proprioception (4 parameters). This explicitly assumes multiplicative dynamics and fixed pulse timing. No true gain, angle, correct action or auxiliary label. Compare to many on identical streams. Same thresholds. Save final weights for testing a withheld pulse magnitude and ablation. This is a structural hypothesis, not evidence of innate circuitry or general protection.
+
+## Learned sensory consequences
+Same action interaction family with linear inertia terms. Move fast correction to predicting the next felt joint increment of the executed command. Use only this prediction to represent a candidate action. No future observation at choice. Fit six coefficients by WEAVE Gram updates after action, no replay or cross-stage reset. Train the GRU as before on whole changes. Compare with coupled and raw. Same development and thresholds. Recheck pulse magnitude and time budget before promotion. If it works, test necessary role of changing weights via frozen forecast, and what happens with no varied development.
+
+## Confirmatory checks
+Independent initializations 11..16, independent starts 29100/29101, identical training budgets and both orders. Same individual thresholds. Freeze only the six learned motion coefficients after development for seeds 1..6. On saved final weights, independently test both directions with .30 and .60 pulse magnitudes, 256 each (seed 39100+body). Any mean below .80 precludes broad motion generalization. Compare with oracle reachability. Primary criterion stays at .45.
+
+## Scale stress follow-up
+Pulse scale changed from .45 to .30 or .60 collapsed transfer. The command-feedback product scales quadratically when both double. Normalize it by command energy. No reference amplitude or gain supplied. Same six seeds and conditions from scratch. Apply existing gate and require each body at each new amplitude >=.80 mean. Independent further challenge at .35/.55 and fresh starts, then different magnitudes within each pair. Explicit linear scaling prior, no claim for nonlinear motors.
+
+## Mixed pulse development
+Unit response succeeded at common scales but failed strongest-first (.628 in B). During the initial three-gain development only, draw each magnitude independently from uniform [.25,.65]. No change to later bodies, update count or model. Require same joint gate plus each probe cell >=.80 mean. Add .4/.5 in both orders on fresh starts seed 59100+body. This tests interpolation after exposure, not extrapolation.

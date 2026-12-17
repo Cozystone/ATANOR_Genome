@@ -21,7 +21,7 @@ class Plastic(TemporalWeave):
     def adapt(self,keys,residual):
         if self.mode=='plain':
             return
-        k = keys.detach().reshape(-1,32).double()
+        k = keys.detach().reshape(-1, self.fast.numel()).double()
         self.gram.addmm_(k.T,k)
         err = k.T@residual.detach().double().flatten()
         if self.mode=='diagonal':

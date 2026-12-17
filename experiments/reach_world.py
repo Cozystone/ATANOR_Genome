@@ -12,13 +12,11 @@ XML = """<mujoco><option timestep=".05" gravity="0 0 0"/>
 <light pos="0 0 3"/>
 <geom type="cylinder" size="1.35 .02" pos="0 0 -.1" rgba=".1 .15 .21 1"/>
 <geom name="fruit" type="sphere" size=".105" pos="1 0 0" rgba="1 .38 .06 1"/>
-<body><joint type="hinge" damping="1" armature=".05"/>
+<body><joint name="rotor" type="hinge" damping="1" armature=".05"/>
 <geom type="capsule" fromto="0 0 0 1 0 0" size=".035" mass=".08" rgba=".25 .63 .98 1"/>
 <geom name="tip" type="sphere" size=".105" pos="1 0 0" mass=".02" rgba=".3 .88 .95 1"/>
 </body></worldbody>
-<actuator><motor joint="0"/></actuator></mujoco>""".replace(
-    "<joint type", '<joint name="0" type'
-)
+<actuator><motor joint="rotor"/></actuator></mujoco>"""
 ACTIONS = np.linspace(-1, 1, 19)
 LIVE = Path("runs/reach.json")
 
@@ -86,7 +84,7 @@ def view():
 
     m = world(0)
     d = mj.MjData(m)
-    last = None
+    last = LIVE.read_text() if LIVE.exists() else None
     with viewer.launch_passive(m, d, show_left_ui=False, show_right_ui=False) as v:
         v.cam.distance, v.cam.elevation = 3.6, -78
         while v.is_running():
@@ -96,14 +94,14 @@ def view():
                     time.sleep(0.08)
                     v.sync()
                     continue
-                body, goal, commands = json.loads(raw)
+                gear, goal, commands = json.loads(raw)
             except (OSError, ValueError):
                 time.sleep(0.08)
                 continue
             last = raw
             with v.lock():
                 mj.mj_resetData(m, d)
-                m.actuator_gear[0, 0] = body
+                m.actuator_gear[0, 0] = gear
                 m.geom("fruit").pos[:2] = np.cos(goal), np.sin(goal)
                 m.geom("tip").rgba[:] = [0.3, 0.88, 0.95, 1]
                 mj.mj_forward(m, d)

@@ -1,0 +1,84 @@
+{"dev": "motion", "seed": 1, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.15234375}
+{"dev": "motion", "seed": 1, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 0.96484375}
+{"dev": "motion", "seed": 1, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.484375}
+{"dev": "motion", "seed": 1, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.296875}
+{"dev": "motion", "seed": 1, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.57421875}
+{"dev": "motion", "seed": 1, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.9453125}
+{"dev": "motion", "seed": 1, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.90234375}
+{"dev": "motion", "seed": 1, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.21484375}
+{"dev": "motion", "seed": 1, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.97265625}
+{"dev": "motion", "seed": 1, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.2578125}
+{"dev": "motion", "seed": 1, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.31640625}
+{"dev": "motion", "seed": 1, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.37890625}
+{"dev": "motion", "seed": 1, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 1, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.5234375}
+{"dev": "motion", "seed": 2, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.1484375}
+{"dev": "motion", "seed": 2, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 2, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.484375}
+{"dev": "motion", "seed": 2, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.30859375}
+{"dev": "motion", "seed": 2, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.56640625}
+{"dev": "motion", "seed": 2, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.953125}
+{"dev": "motion", "seed": 2, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.9140625}
+{"dev": "motion", "seed": 2, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.21875}
+{"dev": "motion", "seed": 2, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.96484375}
+{"dev": "motion", "seed": 2, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.26171875}
+{"dev": "motion", "seed": 2, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.30859375}
+{"dev": "motion", "seed": 2, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.3671875}
+{"dev": "motion", "seed": 2, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 2, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.50390625}
+{"dev": "motion", "seed": 3, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.140625}
+{"dev": "motion", "seed": 3, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 3, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.48046875}
+{"dev": "motion", "seed": 3, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.30078125}
+{"dev": "motion", "seed": 3, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.58203125}
+{"dev": "motion", "seed": 3, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.953125}
+{"dev": "motion", "seed": 3, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.8984375}
+{"dev": "motion", "seed": 3, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.19921875}
+{"dev": "motion", "seed": 3, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.95703125}
+{"dev": "motion", "seed": 3, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.25}
+{"dev": "motion", "seed": 3, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.30078125}
+{"dev": "motion", "seed": 3, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.3671875}
+{"dev": "motion", "seed": 3, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.98828125}
+{"dev": "motion", "seed": 3, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.48828125}
+{"dev": "motion", "seed": 4, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.203125}
+{"dev": "motion", "seed": 4, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 4, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.484375}
+{"dev": "motion", "seed": 4, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.34375}
+{"dev": "motion", "seed": 4, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.53515625}
+{"dev": "motion", "seed": 4, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.99609375}
+{"dev": "motion", "seed": 4, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.84765625}
+{"dev": "motion", "seed": 4, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.22265625}
+{"dev": "motion", "seed": 4, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.9765625}
+{"dev": "motion", "seed": 4, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.2578125}
+{"dev": "motion", "seed": 4, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.3203125}
+{"dev": "motion", "seed": 4, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.375}
+{"dev": "motion", "seed": 4, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 4, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.5234375}
+{"dev": "motion", "seed": 5, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.19921875}
+{"dev": "motion", "seed": 5, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 5, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.48828125}
+{"dev": "motion", "seed": 5, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.33203125}
+{"dev": "motion", "seed": 5, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.5625}
+{"dev": "motion", "seed": 5, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.98046875}
+{"dev": "motion", "seed": 5, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.8828125}
+{"dev": "motion", "seed": 5, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.21484375}
+{"dev": "motion", "seed": 5, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.96484375}
+{"dev": "motion", "seed": 5, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.24609375}
+{"dev": "motion", "seed": 5, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.28515625}
+{"dev": "motion", "seed": 5, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.375}
+{"dev": "motion", "seed": 5, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 5, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.50390625}
+{"dev": "motion", "seed": 6, "first": 0, "amp": 0.3, "oracle": 1.0, "success": 0.1328125}
+{"dev": "motion", "seed": 6, "first": 0, "amp": 0.45, "oracle": 1.0, "success": 1.0}
+{"dev": "motion", "seed": 6, "first": 0, "amp": 0.6, "oracle": 0.94921875, "success": 0.484375}
+{"dev": "motion", "seed": 6, "first": 0, "amp": 0.35, "oracle": 1.0, "success": 0.30078125}
+{"dev": "motion", "seed": 6, "first": 0, "amp": 0.55, "oracle": 0.98828125, "success": 0.57421875}
+{"dev": "motion", "seed": 6, "first": 0, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.953125}
+{"dev": "motion", "seed": 6, "first": 0, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.94140625}
+{"dev": "motion", "seed": 6, "first": 1, "amp": 0.3, "oracle": 1.0, "success": 0.22265625}
+{"dev": "motion", "seed": 6, "first": 1, "amp": 0.45, "oracle": 1.0, "success": 0.94140625}
+{"dev": "motion", "seed": 6, "first": 1, "amp": 0.6, "oracle": 1.0, "success": 0.2578125}
+{"dev": "motion", "seed": 6, "first": 1, "amp": 0.35, "oracle": 1.0, "success": 0.3203125}
+{"dev": "motion", "seed": 6, "first": 1, "amp": 0.55, "oracle": 1.0, "success": 0.3671875}
+{"dev": "motion", "seed": 6, "first": 1, "amp": [0.3, 0.6], "oracle": 1.0, "success": 0.99609375}
+{"dev": "motion", "seed": 6, "first": 1, "amp": [0.6, 0.3], "oracle": 1.0, "success": 0.47265625}
