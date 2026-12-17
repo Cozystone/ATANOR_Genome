@@ -387,3 +387,13 @@ volatile survival 27 and 31 vs 21 and 26, but dark cue increases checks
 even in irrelevant (+27.0/+16.3 pp) vs volatile (+24.8/+10.2 pp).
 Run python -m experiments.cue_effect 1 --feedback and repeat for 2.
 Keep temporal_body as reference. See results/temporal_coast/README.md.
+
+### Astra | realized continuation
+Use a fresh subsequent synthetic scene after each sampled motor action.
+Estimate continuation from the actual outcome of the learner's best immediate
+command there, starting at the previous ending store. Same GRU, auxiliary
+sensory prediction and all-action forks. No labels for information or checks.
+Compare 720400..463 coast against temporal_body and immediate ablation,
+then fresh 721000..1063. Require both seeds >=58 survivors of 64 volatile,
+more checks per round in volatile than both controls, >=90% completed
+checked correct and <=60% masked. Reject any selective claim otherwise.
