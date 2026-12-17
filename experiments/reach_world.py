@@ -94,7 +94,7 @@ def view():
                     time.sleep(0.08)
                     v.sync()
                     continue
-                gear, goal, commands = json.loads(raw)
+                gear, goal, commands, *load = json.loads(raw)
             except (OSError, ValueError):
                 time.sleep(0.08)
                 continue
@@ -102,6 +102,7 @@ def view():
             with v.lock():
                 mj.mj_resetData(m, d)
                 m.actuator_gear[0, 0] = gear
+                m.opt.gravity[0] = load[0] if load else 0
                 m.geom("fruit").pos[:2] = np.cos(goal), np.sin(goal)
                 m.geom("tip").rgba[:] = [0.3, 0.88, 0.95, 1]
                 mj.mj_forward(m, d)
