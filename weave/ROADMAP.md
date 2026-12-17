@@ -30,3 +30,16 @@ At horizon nine use three groups of three. Each trial begins with two
 fresh visible frames, followed by nine steps without visual correction.
 Reveal only the endpoint after prediction. The endpoint and the next
 frame form the next visible pair. No intervening frame used.
+## 02 causal follow-up after both Isaac timing failures
+Isaac recordings do not supply alternate futures. Use a new MuJoCo
+head with continuous yaw and a camera, initialized at random stationary
+poses. Fork identical initial states, choose opposite actions and render
+after nine physical steps without visual correction. Learn one random
+branch per pose, never the counterfactual. Hold out a changed scene,
+randomize camera pose and action magnitude. No coordinates enter model.
+512 train, 128 held-out pairs, six network seeds 17001-6 on common
+data. A neural field with learned shared spatial filters and context
+modulation vs ridge Field, copy, swapped action, zero action. Require
+lower held-out MSE than copy, zero and swap, and >80% correct paired
+assignment in 5/6. Report ridge separately. This does not reopen the
+Isaac gate or demonstrate freely chosen action. No more Isaac tuning.
