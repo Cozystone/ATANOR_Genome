@@ -52,3 +52,10 @@ propagates reserve until death at burst boundaries. Only evaluation uses
 the complete original 1200 tick world, actual deadlines and saturation.
 The recurrent core is inherited from the prior GRU experiments.
 No claim of autonomous uncertainty awareness or general transfer.
+
+Removing reserve from recurrent evidence failed (24/23 in development).
+The unmodified model has a 33-way tie on a blank retina, resulting in
+maximum negative torque. Diagnostic symmetry tie breaking reached 58/51
+and 53/51. This is not a learned improvement. With learned command offsets
+and duration costs, first commands changed to 12 and 17 from zero but
+volatile survival reached only 45/51 and 46/47. No tie change adopted.

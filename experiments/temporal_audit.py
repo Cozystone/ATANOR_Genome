@@ -1,7 +1,7 @@
 import sys, json
 from pathlib import Path
 import torch as t
-from .parallel_bodily import Context, SelfForecast, Temporal, life, pool, REGIMES
+from .parallel_bodily import Motor, Context, SelfForecast, Temporal, life, pool, REGIMES
 
 
 def run(
@@ -15,7 +15,9 @@ def run(
     bank=None,
 ):
     m = (
-        Context(seed)
+        Motor(seed)
+        if arm == "motor"
+        else Context(seed)
         if arm == "context"
         else SelfForecast(seed)
         if feedback

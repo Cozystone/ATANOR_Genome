@@ -64,6 +64,9 @@ def sample(
     s = rand()
     if sampler is not None:
         a = sampler(x, s)
+    motor = getattr(actor, "motor", False)
+    if motor:
+        x[:, 0] = 0
     if actor is not None:
         a = actor(x, s, pos, p, shade, coin, regime, initial)
     motion = p[a]
@@ -73,6 +76,8 @@ def sample(
     )
     still = near & (motion[:, :, None, :, 1].abs() < SLOW)
     taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
+    if motor:
+        taken[:, 0] = False
     dark = shade & taken[:, :, :2].any(-1)
     flip = dark & coin & (regime != 0)
     sign = 2 * ((flip.long().cumsum(1) - flip.long() + initial) % 2) - 1
@@ -94,10 +99,18 @@ def sample(
         contact = (
             (hit & (path[..., 1].abs() < SLOW)).unfold(-1, DWELL, 1).all(-1).any(-1)
         )
+        if motor:
+            contact[:, 0] = False
         outcomes = (
             s[..., None] - 32 * DRAIN + (contact * gain[:, :, None]).sum(-1)
         ).clamp(0, 1)
         lights = ~(shade[..., None] & contact[..., :2].any(-1))
+        if motor:
+            duration = 16 + (t.arange(33, device=p.device) - 16).abs()
+            outcomes = (
+                s[..., None] - duration * DRAIN + (contact * gain[:, :, None]).sum(-1)
+            ).clamp(0, 1)
+            end = outcomes.gather(-1, a[..., None]).squeeze(-1)
         if physical:
             duration = 16 + (t.arange(33, device=p.device) - 16).abs()
             arrival = (hit & (path[..., 1].abs() < SLOW)).any(-2).unfold(

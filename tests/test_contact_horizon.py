@@ -87,3 +87,23 @@ def test_continuous_store_absorbs_death(monkeypatch):
     assert (s[:, 0] == START).all()
     assert (s == 0).any()
     t.testing.assert_close(s[:, 1:], t.where(s[:, :-1] > 0, end[:, :-1], 0.0))
+
+
+def test_empty_field_has_only_time_cost(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.sequential_evidence import Evidence
+    from experiments.parallel_bodily import Motor
+    from experiments.contact_world.world import DRAIN
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    m = Motor(1)
+    x, a, s, end, light, outs, lights, d = sample(
+        paths(), t.tensor(CENTRES).float(), 8, 8, True, True, actor=Evidence(m)
+    )
+    assert not x[:, 0].any() and not d[:, 0].any()
+    duration = 16 + (t.arange(33) - 16).abs()
+    t.testing.assert_close(outs[:, 0], (s[:, 0, None] - duration * DRAIN).clamp(0, 1))
+    t.testing.assert_close(end, outs.gather(-1, a[..., None]).squeeze(-1))

@@ -449,3 +449,10 @@ empty field and real duration drain on every pulse. Other training scenes
 same sequential procedure. Empty field lasts a full movement during
 training, unlike deployment. No sensor-dependent branch in the learner.
 No attribution between factors unless separated. Same gates, 4000.
+
+### Astra | motor result
+First commands 12 and 17 instead of index zero. Stable 63/64 both,
+volatile 45/51 and 46/47. Reject. Keep sequential 4000 as experimental
+reference only. See results/sequential_720400/README.md. No changes to
+ContactWorld or original gates. Social observation harness from Claude
+merged at 7c1881d, tests only, no model result.

@@ -44,7 +44,7 @@ def life(
             i = scores.argmax().item()
             if symmetry:
                 maxima = a[scores == scores.max()]
-                i = maxima[(maxima-maxima.float().mean()).abs().argmin()].item()
+                i = maxima[(maxima - maxima.float().mean()).abs().argmin()].item()
             if audit:
                 audit.before(w)
             offset = len(w._log) if sensory else 0

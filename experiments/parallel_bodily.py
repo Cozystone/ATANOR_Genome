@@ -41,6 +41,15 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
+class Motor(Temporal):
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.offset = nn.Parameter(t.zeros(33, 8))
+
+    def sense(self, x, a):
+        return super().sense(x, a) + self.offset[a]
+
+
 class Context(Temporal):
     def trace(self, z, a, s, d, light):
         return super().trace(z, a, t.zeros_like(s), d, light)
@@ -71,10 +80,13 @@ def train(
     extended=False,
     continuous=False,
     context=False,
+    motor=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        Context(seed)
+        Motor(seed)
+        if motor
+        else Context(seed)
         if context
         else SelfForecast(seed)
         if self_feedback
@@ -164,6 +176,8 @@ def train(
             .transpose(2, 3)
             .flatten(3)
         )
+        if motor:
+            zs = zs + m.offset
         hx = h.unsqueeze(2).expand(-1, -1, 33, -1)
         st = s[..., None].expand_as(outs)
         y = m.head(t.cat([hx, zs, st[..., None]], -1))
@@ -243,6 +257,8 @@ def train(
         name = "continuous"
     if context:
         name = "context"
+    if motor:
+        name = "motor"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

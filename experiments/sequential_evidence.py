@@ -8,6 +8,7 @@ class Evidence:
     def __init__(self, m, continuous=False):
         self.continuous = continuous
         self.m = m
+        self.motor = hasattr(m, "offset")
         self.graph = None
         self.steps = 0
 
@@ -26,6 +27,8 @@ class Evidence:
             .all(-1)
             .any(-1)
         )
+        if self.motor:
+            contacts[:, 0] = False
         args = (x, s, contacts, shade, coin, regime, initial)
         if not x.is_cuda or self.steps < 3:
             self.steps += 1
@@ -51,6 +54,8 @@ class Evidence:
             .transpose(2, 3)
             .flatten(3)
         )
+        if self.motor:
+            z = z + m.offset
         h = x.new_zeros(1, n, 16)
         sign = 2 * initial[:, 0] - 1
         r = regime[:, 0]
