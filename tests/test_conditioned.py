@@ -78,3 +78,28 @@ def test_within_prefix_is_causal():
     assert not t.allclose(pred, pooled)
     pred.sum().backward()
     assert net.sensors[1].weight.grad is None
+
+
+def test_carry_basis_matches_unbroken_mujoco():
+    import numpy as np
+    from experiments.terminal import carry_basis
+    from experiments.rotor import Rotor
+
+    rng = np.random.default_rng(712)
+    for i, basis in enumerate(carry_basis()):
+        arm = Rotor(i % 2, 8)
+        last = np.zeros(8)
+        for _ in range(16):
+            cmd = rng.uniform(-0.5, 0.5, (8, 3))
+            data = np.column_stack([cmd, last, arm.state[:, 2]])
+            predicted = np.einsum("ni,itj->ntj", data, basis)
+            trace = []
+            if i >= 2:
+                arm.advance(last, 1, trace)
+            for u, d in zip(cmd.T, (3, 3, 7 if i >= 2 else 8)):
+                arm.advance(u, d, trace)
+            last = cmd[:, 2]
+            np.testing.assert_allclose(
+                predicted[:, :, 0], np.concatenate(trace, 1).cumsum(1), atol=1e-10
+            )
+            np.testing.assert_allclose(predicted[:, -1, 1], arm.state[:, 2], atol=1e-10)

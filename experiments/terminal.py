@@ -85,6 +85,22 @@ class Conditioned(Terminal):
         return head[1:](pre * (1 + gain)).squeeze(-1)
 
 
+def carry_basis():
+    from .reach_world import world, mj, rollout
+
+    for delayed in (False, True):
+        commands = np.repeat(np.eye(5)[:, :3], [3, 3, 8], axis=1)
+        if delayed:
+            commands = np.pad(commands[:, :-1], ((0, 0), (1, 0)))
+            commands[3, 0] = 1
+        initial = np.zeros((5, 3))
+        initial[4, 2] = 1
+        for b in (0, 1):
+            m = world(b)
+            states, _ = rollout.rollout(m, mj.MjData(m), initial, commands[..., None])
+            yield states[:, :, 1:]
+
+
 def delayed_grid():
     from .reach_world import world, mj, rollout
 
@@ -186,6 +202,10 @@ def train(seed):
         rng = t.Generator(device="cuda").manual_seed(
             (713000 if sequential else 712000) + seed
         )
+    carry = "--carry" in sys.argv
+    if carry:
+        assert within and not slow
+        dynamics = t.tensor(np.array(list(carry_basis())), device="cuda", dtype=q.dtype)
     n = 512
     a = t.tensor(F, device="cuda", dtype=t.float32)
     p = t.tensor(P, device="cuda", dtype=t.float32).expand(n, -1)
@@ -203,14 +223,18 @@ def train(seed):
         body = t.randint(2, (n,), device="cuda")
         basis = q[body]
         if mixed and i % 16 == 0:
-            basis = t.where(
-                t.rand(n, 1, 1, device="cuda", generator=rng) < 0.5, qlag[body], basis
-            )
+            delayed = t.rand(n, 1, 1, device="cuda", generator=rng) < 0.5
+            basis = t.where(delayed, qlag[body], basis)
         if slow:
             basis = qlag[body]
-        sample = basis * (t.randint(2, (n, 1, 1), device="cuda") * 2 - 1)
+        polarity_now = t.randint(2, (n, 1, 1), device="cuda") * 2 - 1
+        sample = basis * polarity_now
         if not causal or i % 16 == 0:
             drive = sample
+            if carry:
+                response = dynamics[body + 2 * delayed.flatten().long()]
+                direction = polarity_now.flatten()
+                velocity = previous = t.zeros(n, device="cuda")
             if curved:
                 curve = t.rand(n, device="cuda") * 2 - 0.5
             if causal:
@@ -224,8 +248,16 @@ def train(seed):
             )
 
         z = motor(u) * drive[:, 0, 2]
+        if carry:
+            offset = (
+                previous[:, None] * response[:, 3, :, 0]
+                + velocity[:, None] * response[:, 4, :, 0]
+            )
+            z = z + offset[:, 2]
         if within:
             path = motor(u)[:, None] * drive[:, 0, :3]
+            if carry:
+                path = path + offset[:, : path.size(1)]
             model.sense(
                 t.diff(path, dim=1, prepend=t.zeros_like(path[:, :1])),
                 "--pool" in sys.argv,
@@ -236,11 +268,15 @@ def train(seed):
         if causal:
             estimate.observe(u, z)
         dz = motor(u) * drive[:, 0, 5] + motor(v) * drive[:, 1, 5] - z
+        if carry:
+            dz = dz + offset[:, 5]
         if within:
             path = (
                 motor(u)[:, None] * drive[:, 0, :6]
                 + motor(v)[:, None] * drive[:, 1, :6]
             )
+            if carry:
+                path = path + offset[:, : path.size(1)]
             model.sense(
                 t.diff(path, dim=1, prepend=t.zeros_like(path[:, :1])),
                 "--pool" in sys.argv,
@@ -263,6 +299,20 @@ def train(seed):
         pos = (t.stack([motor(u), motor(v), motor(w)], 1) * drive[:, :, -1]).sum(
             1, keepdim=True
         )
+        if carry:
+            pos = pos + offset[:, -1:]
+            inputs = t.stack(
+                [
+                    direction * motor(u),
+                    direction * motor(v),
+                    direction * motor(w),
+                    previous,
+                    velocity,
+                ],
+                1,
+            )
+            velocity = (inputs * response[:, :, -1, 1]).sum(1)
+            previous = inputs[:, 2]
         event = (2 * ((g[:, None] - pos) / 2).sin().abs() <= 0.21).float()
         ctx = t.stack([u, z, v, dz, w], 1)
         bce = nn.functional.binary_cross_entropy_with_logits
@@ -326,6 +376,8 @@ def train(seed):
         name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
     if within:
         name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
+    if carry:
+        name = "seq_carrypool" if "--pool" in sys.argv else "seq_carry"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

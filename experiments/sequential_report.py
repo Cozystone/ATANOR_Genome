@@ -116,3 +116,12 @@ if __name__ == "__main__":
         print(branch, "joint", passed(instant, delay, old, lag))
         scores.append(min(instant[2], delay[2]))
     print("within timing benefit", scores[0] >= scores[1] + 0.02)
+
+if __name__ == "__main__":
+    scores = []
+    for branch in ("seq_carry", "seq_carrypool"):
+        instant = rates(branch + "_instant")
+        delay = rates(branch + "_delay")
+        print(branch, "joint", passed(instant, delay, old, lag))
+        scores.append(min(instant[2], delay[2]))
+    print("continuous timing benefit", scores[0] >= scores[1] + 0.02)

@@ -57,6 +57,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             name = "seq_" + ("protected" if "--protect" in sys.argv else name)
             if within:
                 name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
+            if "--carry" in sys.argv:
+                name = "seq_carrypool" if "--pool" in sys.argv else "seq_carry"
             if ticks:
                 name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
             if "--retain" in sys.argv:

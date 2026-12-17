@@ -99,3 +99,6 @@ Repeat seq_conditioned with --ticks, add --pool to training and evaluation for c
 
 ## Within-reach feedback
 Train as seq_conditioned with --within. Evaluate with --within on seq_conditioned commands. Add --pool to both for withinpool, or only --flatten in evaluation for flatten. Instant / delayed late .8141 / .7688, pooled .8152 / .7593, flatten .8612 / .6936. Joint fails (instant loss .0318), weaker-body timing gain .0095 below .02. TRUST passes instant for within and flatten only. Reliance on temporal structure is bidirectional in impact. No claim of uniform benefit.
+
+## Continuous block development
+Repeat within and withinpool with --carry for training and evaluation (seq_carry and seq_carrypool). Initial velocity and previous command are plant-only. Impulse basis test against continuous MuJoCo at float64, actual training float32. Newly drawn blocks start at rest every 16 reaches. Late instant / delayed .8130 / .7666 vs pooled .7988 / .7537. Difference on weaker timing .0129 below .02. Instant loss .0329 exceeds .03. TRUST passes only seq_carry_instant. Reject both, leave 25000 closed. Within-reach results from rest .8141 / .7688 were similar. Training at rest alone is an insufficient explanation. Timing dependence is not equivalent to robust gains.
