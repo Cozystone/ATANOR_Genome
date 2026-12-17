@@ -45,7 +45,10 @@ class Trial:
                 x=input_row(w.sense(j),self.last)
                 p,self.h=self.base(x[:,None],self.h)
                 q=self.ctx.predict(x[:,None],p,self.k.transpose(0,1))
-                z=self.layer.encode(x[:,None],w.skin()[:,None],p,q)
+                skin=w.skin()[:,None]
+                if hasattr(update,'condition'):
+                    update.condition(self.k,skin,self.state)
+                z=self.layer.encode(x[:,None],skin,p,q)
                 pred=self.layer.predict(self.state,z,q)
                 self.last=(pred[:,0,:,0]+.97*pred[:,0,:,1]).argmax(1)
                 y=w.act(j,self.last)

@@ -25,11 +25,15 @@ def field(seed,net,opp,read=False):
     return b
 
 
-def updater(seed,b):
+def updater(seed,b,mode=True):
     from .e10 import Accumulate
     from .learn11 import load
     fast,_,opt,*_=load(seed)
-    u=Accumulate(fast,b.base,opt,None)
+    if mode=='composite':
+        from .joint13 import Joint
+        u=Joint(fast,b.base,opt,None,b)
+    else:
+        u=Accumulate(fast,b.base,opt,None)
     u.step=4000
     return u
 
@@ -37,7 +41,7 @@ def updater(seed,b):
 def stress(seed,net,opp,live=False,audit=False):
     b=Trial(seed,net,opp)
     r={}
-    u=updater(seed,b) if live else None
+    u=updater(seed,b,live) if live else None
     sets=[]
     for j in range(2):
         if j:
@@ -68,7 +72,7 @@ def stress(seed,net,opp,live=False,audit=False):
 @t.no_grad()
 def run(seed,net,tag,live=False,audit=False):
     bodies=[field(seed,net,o) for o in (False,True)]
-    rows=[dict(growth=b.stream('new',True,updater(seed,b) if live else None)) for b in bodies]
+    rows=[dict(growth=b.stream('new',True,updater(seed,b,live) if live else None)) for b in bodies]
     for i,r in enumerate(rows):
         for name,state in [('kept',bodies[i].state),('blank',net.blank()),('opposite',bodies[1-i].state)]:
             test=field(seed,net,bool(i),True)
