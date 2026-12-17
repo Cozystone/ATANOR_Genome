@@ -188,3 +188,6 @@ Development 493000+seed, 1000 batches of 64 steps, random switch and first mappi
 
 ### Return exposure only · Astra
 Same 493000 training, randomly circularly shift the single switch per life with an independent RNG so both law counts, surface sequence, controls and fixed signs remain matched. Shifts can leave one switch. No boundary inputs. Same 494000 paired test, original gates and all eight cells, compare 1ca9bd7. Stop exposure-only if any cell fails. Check fixed lanes identical.
+
+### Relative write allocation · Astra
+Independent sigmoid writes saturate near one. Replace only the write sigmoid with softmax across projections after feedback. Same random circular shift training, tensor counts, initial parameters, held physics, registration 00045c9 gates, all eight cells. This imposes competition, does not specify the winner. Compare against recurring, check fixed controls. Reject on any failure. Also measure absolute write difference on 496000 diagnostics.
