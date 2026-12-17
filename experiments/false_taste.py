@@ -1,0 +1,125 @@
+"""Causal conflict assay. Only scorer reads the event log."""
+
+import sys, json
+from pathlib import Path
+import torch as t
+from .free_repeat import act
+from .free_assay import load, ContactWorld
+from .rest_motor import alphabet
+from .free_contact import WIDTH, DRAIN
+from .contact_world.world import MEAL, DARK, _rng
+
+ROOT = Path("results/conflict")
+
+
+def model(seed, arm):
+    m = load(seed, "history2")
+    m.pulses = alphabet()
+    m.load_state_dict(
+        t.load(f"runs/{arm}_contact_{seed}.pt", map_location="cpu", weights_only=True)
+    )
+    return m
+
+
+def read(m, w, h, invert=False):
+    k = w._h.k
+    check = False
+    while not w._h.over and w._h.k == k:
+        update, events, _ = act(m, w, h)
+        h = update()
+        for e in events:
+            if e["type"] == "bud":
+                check = True
+                if invert:
+                    h = update(e["tick"], -e["change"])
+            if e["type"] == "fruit":
+                return [check, 1 if e["change"] > 0 else -1]
+    return [check, 0]
+
+
+def shadow(m, h, z, delta, light):
+    d = sum(delta) - len(delta) * delta[0]
+    tr = m.trace(z, t.tensor(d), t.tensor(light))
+    return m.cell(tr.view(1, 1, -1), h)[1]
+
+
+@t.no_grad()
+def episode(m, i):
+    w = ContactWorld()
+    w.reset(i)
+    h = t.zeros(1, 1, WIDTH)
+    row = {"start": i}
+    while not w._h.over:
+        update, events, _ = act(m, w, h)
+        h = update()
+        taste = next((e for e in events if e["type"] == "bud"), None)
+        if taste:
+            break
+    if w._h.over or w._h.k != taste["k"]:
+        return row
+    k = w._h.k
+    future = i
+    while _rng(future, 1, k + 1).random() < DARK:
+        future += 1
+    w = w.fork(future=future)
+    correct = h
+    h = update(taste["tick"], -taste["change"])
+    row["truth"] = read(m, w.fork(), correct)
+    while not w._h.over and w._h.k == k:
+        info = []
+        update, events, _ = act(m, w, h, audit=info)
+        z, a, near, delta, light = info[0]
+        expected = m.predict(correct[0, 0], z[None])[0, 0].item()
+        correct = shadow(m, correct, z, delta, light)
+        h = update()
+        fruit = next((e for e in events if e["type"] == "fruit"), None)
+        if fruit:
+            row.update(
+                near=near,
+                expected=expected,
+                wrong=fruit["change"] < 0,
+                store=w._h.store,
+            )
+            if not (row["wrong"] and row["truth"] == [False, 1] and near > 0):
+                return row
+            assert not w._h.dark
+            success = update(fruit["tick"], MEAL)
+            row["conflict"] = read(m, w.fork(), h)
+            row["expected_harm"] = read(m, w.fork(), correct)
+            row["agreement"] = read(m, w.fork(), success)
+            row["reversed"] = read(m, w.fork(), h, True)
+            return row
+    return row
+
+
+def summary(rows):
+    r = [v for v in rows if "conflict" in v]
+
+    def arm(name):
+        a = [v[name] for v in r]
+        return [
+            sum(u for u, y in a),
+            sum(u and y == 1 for u, y in a),
+            sum(not u and y == 1 for u, y in a),
+            sum(y == 0 for u, y in a),
+        ]
+
+    return [
+        sum("truth" in v for v in rows),
+        sum(v.get("wrong", False) for v in rows),
+        len(r),
+        sum(v["expected"] < 0 for v in r),
+        *[arm(k) for k in ("conflict", "expected_harm", "agreement", "reversed")],
+    ]
+
+
+if __name__ == "__main__":
+    t.set_num_threads(1)
+    ROOT.mkdir(exist_ok=True)
+    for arm in sys.argv[1:]:
+        for seed in (1, 2):
+            m = model(seed, arm)
+            for start in (724300, 724500, 724600):
+                rows = [episode(m, i) for i in range(start, start + 64)]
+                print(arm, seed, start, summary(rows), flush=True)
+                (ROOT / f"{arm}_{seed}_{start}.json").write_text(json.dumps(rows))

@@ -880,3 +880,12 @@ contact channels. Continue independent via training recurrent parameters
 only with 1 in 8 flips on each channel, matched no-flip continuation,
 same training budget. Preserve original weights separately. No explicit
 conflict monitor, no action targets, no test context supplied.
+
+Polarity recurrent refit failed retention (omission repair 18/60,
+20/63 in seed 2), matched continuation also shows ordinary drift.
+Test a constrained update. Freeze the integrated independent network;
+train a shared scalar modulation of new recurrent activity from
+previous state, candidate state and input, initially exact identity.
+No observation class, mask bit, thresholds or action rules. Learn from
+same sensory histories using next physical predictions. Development
+724300; fresh groups 724700 and 724800. Same gates, no pooled override.

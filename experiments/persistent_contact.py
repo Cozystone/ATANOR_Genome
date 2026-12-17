@@ -36,6 +36,17 @@ def traces():
 def train(seed, arm="persistent"):
     t.manual_seed(seed)
     m = load(seed, "history2").train().cuda()
+    continuing = arm in ("polarity", "matched")
+    if continuing:
+        m.load_state_dict(
+            t.load(
+                f"runs/independent_contact_{seed}.pt",
+                map_location="cuda",
+                weights_only=True,
+            )
+        )
+        m.requires_grad_(False)
+        m.cell.requires_grad_(True)
     n, l = 96, 24
     p = traces().cuda()
     duration = t.tensor(list(map(len, alphabet())), device="cuda")
@@ -59,6 +70,8 @@ def train(seed, arm="persistent"):
         coin = rand(l, n, 1) < 0.5
         draw, reliability = rand(l, n, 1), rand(1, n, 1)
         deliver = draw < (reliability if arm == "persistent" else 0.5)
+        if continuing:
+            corrupt = rand(l, n, 1) < (1 / 8 if arm == "polarity" else 0)
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
         h = p.new_zeros(1, n, WIDTH)
@@ -100,6 +113,9 @@ def train(seed, arm="persistent"):
             end = terminal.gather(1, a)
             sampled = hit[:, :, 2].gather(1, a)
             observed = t.where(sampled & ~deliver[i], 0.0, actual)
+            if continuing:
+                inverted = t.where(end, MEAL - HARM - observed, -observed)
+                observed = t.where(corrupt[i], inverted, observed)
             light = (~dark.gather(1, a)).float()
             tr = m.trace(z.gather(1, a[..., None].expand(-1, -1, 8)), observed, light)
             _, h = m.cell(tr, h)

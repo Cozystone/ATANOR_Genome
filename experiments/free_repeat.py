@@ -16,11 +16,12 @@ def restore(w, angle):
     ]
 
 
-def act(m, w, h, locked=False, enforce=False):
+def act(m, w, h, locked=False, enforce=False, audit=None):
     start_k = w._h.k
     s, _, _ = w._out()
     z = m.vision(t.tensor(s[:64]).view(2, 32))
-    a = int(m.predict(h[0, 0], z)[:, 1].argmax())
+    scores = m.predict(h[0, 0], z)
+    a = int(scores[:, 1].argmax())
     delta = []
     light = 1.0
     offset = len(w._log)
@@ -45,10 +46,13 @@ def act(m, w, h, locked=False, enforce=False):
         if w._h.k != start_k and enforce:
             break
 
-    def update(mask_tick=None):
+    if audit is not None:
+        audit.append((z[a], a, scores[a, 0].item(), delta, light))
+
+    def update(mask_tick=None, gain=0.0):
         ds = delta.copy()
         if mask_tick is not None:
-            ds[mask_tick - w._h.tick + len(ds) - 1] = -DRAIN
+            ds[mask_tick - w._h.tick + len(ds) - 1] = gain - DRAIN
         tr = m.trace(z[a], t.tensor(sum(ds) - len(ds) * ds[0]), t.tensor(light))
         return m.cell(tr.view(1, 1, -1), h)[1]
 
