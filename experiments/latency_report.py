@@ -112,3 +112,52 @@ if __name__ == "__main__":
         all(keep) and val >= max(0.75, a + 0.10, rate(data[1], 96, 128) - 0.05),
     )
     print("executed contribution", val >= rate(data[2], 96, 128) + 0.05)
+
+
+def conditioned_report(prefix="conditioned", control="zero"):
+    frozen, _ = load("delay")
+    reference, _ = load("instant")
+    data = []
+    for name in (prefix, control):
+        for suffix in ("delay", "instant"):
+            x, _ = load(name + "_" + suffix)
+            np.testing.assert_array_equal(x[:, :, 0], frozen[:, :, 0])
+            data.append(x)
+        np.testing.assert_array_equal(data[-2][:, :64], data[-1][:, :64])
+    keep = []
+    for l, r in [(32, 64), (64, 72), (96, 128), (128, 136), (160, 192)]:
+
+        def metric(x):
+            z = x[:, l:r].sum(1)
+            return z[:, 2] / z[:, 0]
+
+        vals = [metric(d).mean() for d in data]
+        keep.append(vals[1] >= metric(reference).mean() - 0.03)
+        print(l, "delay instant / zero delay instant", np.round(vals, 4))
+        if l == 96:
+            print("late delay per seed and arm", metric(data[0]).round(4))
+            passed = vals[0] >= max(0.75, metric(frozen).mean() + 0.10, vals[1] - 0.05)
+            causal = vals[0] >= vals[2] + 0.05
+    print("execution", passed, "retention", all(keep), "state", causal)
+
+
+if __name__ == "__main__":
+    conditioned_report()
+
+    specific = []
+    for suffix in ("delay", "instant"):
+        original, _ = load("conditioned_" + suffix)
+        swap, _ = load("swap_" + suffix)
+        np.testing.assert_array_equal(original[:, :65], swap[:, :65])
+        np.testing.assert_array_equal(original[:, :, 0], swap[:, :, 0])
+
+        def late(data):
+            counts = data[:, 96:128].sum(1)
+            return counts[:, 2] / counts[:, 0]
+
+        loss = late(original) - late(swap)
+        print(
+            suffix, "opposite state", late(swap).mean().round(4), "loss", loss.round(4)
+        )
+        specific.append(loss.mean() > 0.05)
+    print("specificity", all(specific))

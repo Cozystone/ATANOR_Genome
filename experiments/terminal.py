@@ -28,6 +28,30 @@ class Terminal(Touch):
         return super().scores(h, j, history)
 
 
+class Conditioned(Terminal):
+    def enable(self):
+        self.cell = nn.GRUCell(6, 16)
+        self.modulation = nn.Linear(16, 128)
+        nn.init.zeros_(self.modulation.weight)
+        nn.init.zeros_(self.modulation.bias)
+        self.context = None
+
+    def observe(self, history):
+        self.context = self.cell(
+            history, None if self.context is None else self.context.detach()
+        )
+
+    def scores(self, h, j, history):
+        if j == 0 or self.context is None:
+            return super().scores(h, j, history)
+        head = self.heads[j]
+        gain = self.modulation(self.context[: len(h)]).chunk(2, 1)[j - 1]
+        if h.ndim == 3:
+            gain = gain[:, None]
+        pre = head[0](t.cat([h, history], -1))
+        return head[1:](pre * (1 + gain)).squeeze(-1)
+
+
 def delayed_grid():
     from .reach_world import world, mj, rollout
 
@@ -44,7 +68,8 @@ def delayed_grid():
 def train(seed):
     t.manual_seed(430500 + seed)
     prefix = "causal_" if "--causal" in sys.argv else ""
-    model = Terminal(seed, "direct", prefix).cuda()
+    conditioned = "--conditioned" in sys.argv
+    model = (Conditioned if conditioned else Terminal)(seed, "direct", prefix).cuda()
     extend = "--extend" in sys.argv
     if extend:
         model.load_state_dict(
@@ -59,6 +84,11 @@ def train(seed):
             t.load(f"runs/causal_extend_{seed}.pt", weights_only=True)
         )
         t.manual_seed(830050 + seed)
+    if conditioned:
+        assert "--mixed" in sys.argv and curved
+        with t.random.fork_rng(devices=[]):
+            model.enable()
+        model.cuda()
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     slow = "--delayed-only" in sys.argv
@@ -144,6 +174,8 @@ def train(seed):
         opt.zero_grad()
         loss.backward()
         opt.step()
+        if conditioned:
+            model.observe(t.cat([ctx, pos - (z + dz)[:, None]], 1))
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
     name = "extend" if extend else "terminal"
@@ -151,6 +183,8 @@ def train(seed):
         name = "causal_" + name
     if curved:
         name = "slow" if slow else "mixed" if mixed else "curved"
+    if conditioned:
+        name = "conditioned"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

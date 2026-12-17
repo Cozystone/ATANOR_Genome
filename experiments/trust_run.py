@@ -5,7 +5,7 @@ import torch as t
 from .rotor import Rotor, P, F, hit
 from .latency import Delayed
 from .asymmetric import Ceiling, drive
-from .terminal import Terminal
+from .terminal import Terminal, Conditioned
 from .picture_run import (
     choose,
     read,
@@ -22,9 +22,12 @@ from .scale_eye import Fusion
 
 
 @t.no_grad()
-def run(seed, b, bank, n=128):
+def run(seed, b, bank, n=128, *, capture=None, donor=None):
     base = Terminal(seed, "extend", "causal_")
-    adapted = Terminal(seed, "extend", "causal_")
+    conditioned = "--conditioned" in sys.argv
+    adapted = (Conditioned if conditioned else Terminal)(seed, "extend", "causal_")
+    if conditioned:
+        adapted.enable()
     eye = Fusion()
     reader = Reader()
     for m, name in [
@@ -32,9 +35,13 @@ def run(seed, b, bank, n=128):
         (
             adapted,
             (
-                "slow"
-                if "--delayed-only" in sys.argv
-                else "mixed" if "--mixed" in sys.argv else "curved"
+                "conditioned"
+                if conditioned
+                else (
+                    "slow"
+                    if "--delayed-only" in sys.argv
+                    else "mixed" if "--mixed" in sys.argv else "curved"
+                )
             ),
         ),
         (eye, "free_eye"),
@@ -79,6 +86,8 @@ def run(seed, b, bank, n=128):
     ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
     feasible = []
     lag = "--lag" in sys.argv
+    if capture is not None:
+        lag = not lag
     if lag:
         assert not asymmetric and ceiling is None
         oracle = Delayed(b)
@@ -116,6 +125,13 @@ def run(seed, b, bank, n=128):
             forecast[sl] = y[sl, 0]
         c = np.tile([-0.65, 2.5], 3 * n) if 64 <= i < 128 else np.zeros(6 * n)
         hist = h[:, :0]
+        if 64 <= i < 128:
+            if capture is not None:
+                capture.append(control.context.clone())
+            if donor is not None:
+                if i == 64:
+                    t.testing.assert_close(control.context, donor[0])
+                control.context = donor[i - 64]
         controls = []
         delayed = lag and 64 <= i < 128
         if delayed:
@@ -133,8 +149,10 @@ def run(seed, b, bank, n=128):
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
         if executed:
             choices.append(control.weight.argmax(1).view(6, n).sum(1).tolist())
-        if blend:
+        if blend or conditioned:
             control.observe(hist)
+            if conditioned and "--zero" in sys.argv:
+                control.context.zero_()
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
         if bound:
             pastkey = key
@@ -145,7 +163,7 @@ def run(seed, b, bank, n=128):
         mom.update(hist[:, :2])
         target = start[:, 1] + np.tile(g, 6)
         ok = hit(target, arm.state[:, 1]).reshape(6, n)
-        if "--quiet" not in sys.argv:
+        if capture is None and "--quiet" not in sys.argv:
             j = n + i % 2
             LIVE.write_text(
                 json.dumps(
@@ -174,6 +192,8 @@ def run(seed, b, bank, n=128):
             counts.append([int(mask.sum()), *ok[:, mask].sum(1).tolist()])
         rows.append(counts)
     assert np.allclose(arm.state[:, 0], 134.4)
+    if capture is not None:
+        return
     print(
         json.dumps(
             dict(
@@ -202,4 +222,9 @@ def run(seed, b, bank, n=128):
 if __name__ == "__main__":
     for seed in (1, 2):
         for b in (0, 1):
-            run(seed, b, int(sys.argv[1]))
+            donor = None
+            if "--swap" in sys.argv:
+                assert "--conditioned" in sys.argv and "--zero" not in sys.argv
+                donor = []
+                run(seed, b, int(sys.argv[1]), capture=donor)
+            run(seed, b, int(sys.argv[1]), donor=donor)
