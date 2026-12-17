@@ -607,3 +607,18 @@ motivate independent manipulations of access to evidence and retention.
 Wang et al. https://www.nature.com/articles/s41593-018-0147-8 provide
 a recurrent meta-learning comparison with different training signals.
 None of these establishes an innate checking circuit.
+### Astra | self-reference, primary question replaces survival
+Two copies share identical external motor observations. Independent
+initial synapses, same one-step online regression. A GRU monitors past
+motor/sensory input. A head inspecting current synapses forecasts signed
+error on a fresh direction. A motor net sees that forecast (detached)
+and the shared external history embedding. Train through the physical
+consequence of one chosen unit movement, only fresh sensory errors.
+No desired direction, exploration bonus, hidden laws, survival metric
+or unchosen transition targets. New toy assay, no inherited skills.
+Test 4096 pairs per seed 1,2. Own must lower held-out MSE vs exchanged
+self forecast and no movement, in both seeds, paired 95% lower bound
+positive. Verify exchange changes moves and improves forecasting vs swap.
+To claim repeated control require fresh feedback to beat stale forecast
+at movement two. Report zero prior mismatch and randomly rotated motors.
+No consciousness claim. No task-specific monitor inputs identifying errors.
