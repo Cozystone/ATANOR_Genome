@@ -1,0 +1,5 @@
+# Surface return protocol · Astra
+
+Preflight seed 1 order 0, mirrored signs, 1001 evenly spaced goals each. Far contact with correct response .909/.978 vs fixed positive .464/.606. These are controller references, not geometric maxima.
+Before reading results register 256 lives per body, four independent random unit contrasts A, four B correlated .8 with A and opposite response, Gaussian noise RMS norm .05 each presentation. Random independent A signs. Shuffle four objects every round, 16 rounds A then B. Evaluate each item once from the same frozen boundary before any return writes. New random angles. No phase, ID or sign to model.
+Gate per seed both orders and bodies, 5/6 seeds. Last A and B and immediate A return far contact (abs goal > .55) >= .80, return drop <= .05 from A and advantage >= .20 vs erasing fast weights only, return sign >= .90. Report shifted cues and ordinary normalized delta control. No tuning. Synthetic contrasts directly address existing Feedback, motor weights frozen. This tests accessible cues, not their discovery from pixels or temporal inference.
