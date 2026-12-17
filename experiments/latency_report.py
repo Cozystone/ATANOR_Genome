@@ -59,3 +59,26 @@ if __name__ == "__main__":
         all(retained)
         and rate(mixed, 96, 128) >= max(0.75, a + 0.10, rate(normal, 96, 128) - 0.05),
     )
+
+    delayed, _ = load("history_delay")
+    immediate, _ = load("history_instant")
+    shuffled, _ = load("unpaired_delay")
+    null, _ = load("unpaired_instant")
+    for lagged, fast in [(delayed, immediate), (shuffled, null)]:
+        np.testing.assert_array_equal(lagged[:, :64], fast[:, :64])
+        np.testing.assert_array_equal(x[:, :, 0], lagged[:, :, 0])
+    keep = []
+    for l, r in [(32, 64), (64, 72), (96, 128), (128, 136), (160, 192)]:
+        vals = [rate(d, l, r) for d in (delayed, shuffled, immediate, null)]
+        print(
+            l,
+            "history lag, shuffle lag, history instant, shuffle instant",
+            np.round(vals, 4),
+        )
+        keep.append(vals[2] >= rate(y, l, r) - 0.03)
+    val = rate(delayed, 96, 128)
+    print(
+        "history gate",
+        all(keep) and val >= max(0.75, a + 0.10, rate(immediate, 96, 128) - 0.05),
+    )
+    print("history contribution", val >= rate(shuffled, 96, 128) + 0.05)

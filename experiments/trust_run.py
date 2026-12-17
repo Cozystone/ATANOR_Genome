@@ -39,6 +39,14 @@ def run(seed, b, bank, n=128):
             assert t.equal(v, adapted.state_dict()[k])
     adapted.eye.cuda()
     eye.cuda()
+    blend = "--history" in sys.argv
+    if blend:
+        from .motor_history import Blend
+
+        assert "--mixed" not in sys.argv
+        control = Blend(seed, adapted, 6 * n, "--unpaired" in sys.argv)
+    else:
+        control = adapted
     code = bank + 2 * seed + b
     t.manual_seed(590000 + code)
     unit = "--unit" in sys.argv
@@ -104,7 +112,7 @@ def run(seed, b, bank, n=128):
         if delayed:
             prior = last_raw
         for j, (menu, duration) in enumerate(zip([P, P, F], [3, 3, 8])):
-            u = choose(adapted, h, j, hist if j else mom.modal(forecast), menu)
+            u = choose(control, h, j, hist if j else mom.modal(forecast), menu)
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
             if delayed:
                 controls.extend([last_raw] + [raw] * (duration - 1))
@@ -114,6 +122,8 @@ def run(seed, b, bank, n=128):
                 z = arm.advance(raw, duration)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+        if blend:
+            control.observe(hist)
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
         if bound:
             pastkey = key
