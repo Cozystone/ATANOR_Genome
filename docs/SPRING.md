@@ -7,3 +7,6 @@ Evaluate unchanged seq_varied on the same 26000 bank against seq_conditioned. Ex
 
 ## Passive-motion counterfactual, diagnosis only
 Frozen varied, same worlds. At each start branch the simulator for three ticks with zero force. Subtract this displacement only for updating the visual response estimate, response RMS and Frame correction. All contact heads, motion GRU, traces and scores still see real motion. Privileged simulator state cannot be deployed. Require +.05 late full B on both compliant bodies with <=.03 loss rigid to prioritize learning this decomposition. Separately report early and late changes by curvature. Do not count diagnostic as success.
+
+## First command coverage · Astra
+Starting from seq_varied, freeze everything except a zero-initialized first-head gain from existing context. Draw the first command uniformly from existing candidates during development, let the two frozen later heads finish. Fit only observed final contact, no oracle trajectory. Extra 4000 updates per seed, no claim of equal training budget. Compare against exactly the same checkpoint with this modulation absent, bank 26000 and identical SPRING settings. Require +.05 late B on both compliant bodies, at most .03 loss rigid late B and .03 loss late return on any body, no early B loss over .03. Existing gates still apply. No uncertainty calibration claim.
