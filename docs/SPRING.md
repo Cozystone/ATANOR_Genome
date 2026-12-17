@@ -230,3 +230,6 @@ Use risk_shared_competitive training with its raw recurrent context. Replace fin
 
 ### Same denominator / Astra
 Reproduce 77d1f1f. At end of reach 64 compare cumulative classification and post-observation natural gate argmax (ties half), mean share. Also report before reach 64 using only past evidence and changes of actual first command under switching to retrospective lower error projection on that reach, no intervention into history. A gap >.10 in both seeds warrants targeting selection. No claim of reach improvement.
+
+### Relative reliability / Astra
+Risk_local_error gate sees absolute squared errors plus motion. Common errors can reflect motor scale and uninformative movements. Replace absolute error by signed difference to the other candidate, same broadcast, same motion inputs, same predictor, gradients and random streams. Matched negative control exchanges credit per step (498000+seed, evaluation 499000). No imposed winner or persistence. Require original gates 00045c9 all eight and .10 late A share above swapped each for attribution. Compare risk_shared_competitive too and report first eight return. Stop relative input alone on miss.
