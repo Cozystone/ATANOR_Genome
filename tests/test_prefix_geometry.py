@@ -16,3 +16,18 @@ def test_prefix():
     y[5:]+=100
     t.testing.assert_close(out[:6],estimate(z,y)[:6])
     assert not estimate(t.zeros_like(z),y).any()
+
+
+def test_online_matches_batch():
+    from experiments.prefix_geometry import Online
+    rule = Online().double()
+    x, y = t.randn(2, 12, 5, 17, dtype=t.float64)
+    z = t.randn(12, 5, 2, dtype=t.float64)
+    state = z.new_zeros(5, 16)
+    model = t.nn.Sequential(*rule.children())
+    signal = model(t.cat([x, y], -1)) - model(t.cat([y, x], -1))
+    pred = []
+    for a, b, sensor in zip(x, y, z):
+        pred.append((rule.slope(state) * sensor).sum(-1, keepdim=True))
+        state = rule(state, a, b, sensor)
+    t.testing.assert_close(t.stack(pred), estimate(z, signal))

@@ -26,7 +26,10 @@ def losses():
         yield worst <= 1.1
 
 
-def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=False):
+def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=False, prefix=False):
+    if prefix:
+        assert not motor
+        motor = True
     if motor:
         assert not horizon
         horizon = True
@@ -34,7 +37,7 @@ def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=
     if consolidate or horizon:
         assert order_test and not (consolidate and horizon)
         folder = (
-            "motor_consistency"
+            ("prefix" if prefix else "motor_consistency")
             if motor
             else "three_motion" if horizon else "consolidation"
         )
@@ -153,6 +156,7 @@ if __name__ == "__main__":
 
     order_test = "--order-test" in sys.argv
     consolidate = "--consolidate" in sys.argv
+    prefix = "--prefix" in sys.argv
     motor = "--motor-consistency" in sys.argv
     horizon = "--three" in sys.argv
     if not order_test:
@@ -165,7 +169,7 @@ if __name__ == "__main__":
             [
                 s
                 for b in bodies
-                for s in panel(task, b, order_test, consolidate, horizon, motor)
+                for s in panel(task, b, order_test, consolidate, horizon, motor, prefix)
             ]
         )
         print(
@@ -173,7 +177,7 @@ if __name__ == "__main__":
             (
                 (
                     "vs one"
-                    if horizon or motor
+                    if horizon or motor or prefix
                     else "advantage" if consolidate else "sensitive"
                 )
                 + ", retained, improved, calibrated"

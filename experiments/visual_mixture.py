@@ -108,8 +108,10 @@ class Mixture(ContactTiming):
         self.joint_stats = []
 
     def compare_shifts(
-        self, seed, order_test=False, consolidate=False, horizon=False, motor=False
+        self, seed, order_test=False, consolidate=False, horizon=False, motor=False, prefix=False
     ):
+        if prefix and (not order_test or consolidate or horizon or motor):
+            raise ValueError("incompatible prefix options")
         if motor and (not order_test or consolidate or horizon):
             raise ValueError("incompatible motor options")
         if horizon and (not order_test or consolidate):
@@ -133,8 +135,15 @@ class Mixture(ContactTiming):
             if order_test
             else [f"runs/shift_{stage}_{seed}.pt" for stage in (1, 2, 3)]
         )
+        if prefix:
+            paths[2:] = [f"runs/prefix_{seed}.pt", f"runs/prefix_reverse_{seed}.pt"]
         for path in paths:
-            rule = deepcopy(self.rule)
+            if prefix and len(self.snapshots) >= 2:
+                from .prefix_geometry import Online
+                with t.random.fork_rng(devices=[]):
+                    rule = Online()
+            else:
+                rule = deepcopy(self.rule)
             rule.load_state_dict(
                 t.load(
                     path,

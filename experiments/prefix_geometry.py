@@ -19,7 +19,24 @@ def estimate(z, evidence):
     p,q=prefix(z*evidence).split(1,-1)
     return (a*(w*p-v*q)+b*(u*q-v*p))/(u*w-v*v)
 
-def run(seed):
+class Online(nn.Sequential):
+    """Six sufficient statistics padded to the existing 16-channel interface."""
+    def __init__(self):
+        super().__init__(nn.Linear(34,32),nn.SiLU(),nn.Linear(32,1))
+
+    def forward(self, state, x, y, z):
+        signal=super().forward(t.cat([x,y],-1))-super().forward(t.cat([y,x],-1))
+        a,b=z.split(1,-1)
+        delta=t.cat([a*a,a*b,b*b,z*signal,t.ones_like(a)],-1)
+        return state+nn.functional.pad(delta,(0,state.size(-1)-6))
+
+    def slope(self,state):
+        u,v,w,p,q,n=state[...,:6].split(1,-1)
+        ridge=((u+w)/(2*n.clamp_min(1))).clamp_min(t.finfo(state.dtype).eps)
+        u,w=u+ridge,w+ridge
+        return t.cat([w*p-v*q,u*q-v*p],-1)/(u*w-v*v)
+
+def run(seed, reverse=False):
     t.manual_seed(409000+seed)
     state=t.load(f'runs/seq_varied_{seed}.pt',weights_only=True)
     eye,remap,head=Strip(),Remap(),Touch().heads[0]
@@ -42,7 +59,15 @@ def run(seed):
     def predict(x,y,z):
         return estimate(z,model(t.cat([x,y],-1))-model(t.cat([y,x],-1)))
     opt=t.optim.Adam(model.parameters())
-    for stage in [0,1,2,3]:
+    if reverse:
+        draws=t.load(f'runs/prefix_rng_{seed}.pt',weights_only=True)
+    else:
+        draws={}
+    for stage in ([0,3,2,1] if reverse else [0,1,2,3]):
+        if reverse:
+            t.cuda.set_rng_state(draws[stage])
+        else:
+            draws[stage]=t.cuda.get_rng_state()
         for _ in range(1000):
             x,y,z,_=batch(stage,False)
             loss=(remap(y,predict(x,y,z))-x).square().mean()
@@ -50,6 +75,10 @@ def run(seed):
             loss.backward()
             opt.step()
         print(seed,stage,loss.item(),flush=True)
+    if reverse:
+        t.save(model.state_dict(),f'runs/prefix_reverse_{seed}.pt')
+        return
+    t.save(draws,f'runs/prefix_rng_{seed}.pt')
     t.save(model.state_dict(),f'runs/prefix_{seed}.pt')
     controls={}
     for order in ['forward','reverse']:
@@ -83,3 +112,4 @@ def run(seed):
 if __name__=='__main__':
     for seed in [1,2]:
         run(seed)
+        run(seed,True)

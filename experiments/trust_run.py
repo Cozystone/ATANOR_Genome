@@ -309,6 +309,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                             consolidate="--consolidate" in sys.argv,
                             horizon="--three" in sys.argv,
                             motor="--motor-consistency" in sys.argv,
+                            prefix="--prefix" in sys.argv,
                         )
                 elif "--visual-polarity" in sys.argv:
                     assert not online
@@ -540,7 +541,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             and "--quiet" not in sys.argv
             and (not handover or plant == "rigid" or spring)
         ):
-            j = n + i % 2
+            j = (2 if "--prefix" in sys.argv and "--order-test" in sys.argv else 1) * n + i % 2
             live = (
                 LIVE.with_name("slide.json" if linear else "spring.json")
                 if spring
