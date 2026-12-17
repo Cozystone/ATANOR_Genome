@@ -46,7 +46,14 @@ class Consequence(nn.Module):
         return self.head(t.cat([h, z, store[..., None]], -1))
 
     def trace(self, z, a, store, delta, light):
-        return t.cat([z, t.stack([(a - 16) / 16, store, delta, light], -1)], -1)
+        y = t.stack([(a - 16) / 16, store, delta, light], -1)
+        joint = t.cat([z, y], -1)
+        if hasattr(self, "cross"):
+            joint = joint + (z.unsqueeze(-1) * y.unsqueeze(-2)).flatten(-2) @ self.cross
+        return joint
+
+    def interactions(self):
+        self.cross = nn.Parameter(self.focus.new_zeros(8, 6))
 
 
 def sample(p, centres, scenes=False):
@@ -95,6 +102,8 @@ def outcome(p, retina, pos, a, store, light, gains):
 def train(seed, name="consequence"):
     t.manual_seed(521000 + seed)
     m = Consequence(seed).cuda()
+    if name == "contact_cross":
+        m.interactions()
     p = paths().cuda()
     centres = t.tensor(CENTRES, dtype=t.float32, device="cuda")
     opt = t.optim.Adam(m.parameters())
@@ -108,7 +117,7 @@ def train(seed, name="consequence"):
         y = m.predict(h, z, s)
         body = (y[..., 0] - (whole(s + d) - whole(s))).square().mean()
         tactile = nn.functional.binary_cross_entropy_with_logits(y[..., 1], touch)
-        loss = body if name == "body_only" else body + tactile
+        loss = body if name in ("body_only", "contact_cross") else body + tactile
         opt.zero_grad()
         loss.backward()
         opt.step()

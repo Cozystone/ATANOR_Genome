@@ -56,7 +56,12 @@ def life(m, seed, regime, clear=False, live=False):
 
 def run(seed, name, live, fresh=False):
     m = Consequence(seed)
-    m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    base = "contact_cross" if name == "muted_cross" else name
+    if base == "contact_cross":
+        m.interactions()
+    m.load_state_dict(t.load(f"runs/{base}_{seed}.pt", weights_only=True))
+    if name == "muted_cross":
+        del m.cross
     result = {}
     for clear in (False, True):
         rows = {}
