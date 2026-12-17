@@ -276,6 +276,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed.reserve = Reserve(
                     t.load(f"runs/reservation_{seed}.pt", weights_only=True)
                 )
+        elif "--contact-timing" in sys.argv:
+            assert timed and "--four" in sys.argv
+            from .contact_timing import ContactTiming
+
+            mixed = ContactTiming(seed, code, n, spring)
         elif timed:
             from .visual_timing import Timed
 
