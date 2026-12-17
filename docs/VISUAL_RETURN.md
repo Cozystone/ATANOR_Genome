@@ -3,3 +3,5 @@ Same SURFACE gates and paired erase/shift. Replace direct cue by learned 12x12 g
 
 ## Follow-up after seed 1
 Dim return .64–.72, insufficient. Change only the eye input by standardizing each frame over pixels (both trained and random). Same initialization, worlds and gates for development. If successful require new independent worlds before promotion. No object-dependent normalization.
+
+Independent replication, same gates and checkpoints. Use stream(200+b+2*(seed-1)) with image RNG 113501 + b + 2*(seed-1), shared across orders. Do not select seeds.
