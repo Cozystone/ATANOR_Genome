@@ -1,0 +1,11 @@
+# Self-chosen motion — Astra
+
+Registrations f6fd472, 6d62244, 4e78999. Run python -m experiments.self_motion then python -m experiments.self_motion_report --live with local seq_varied checkpoints and CUDA. Repeat both with --paired and then --pool. Native viewer uses python -m experiments.reach_world --view. Both training phases fit one observed endpoint contact per example, with random development actions and a learned second choice during first-head training. No uncertainty labels. This is a separate frozen-eye probe from rest with normalized command and movement history supplied. No continuity, food intake, or retention claim.
+
+Each file is seed_gear. Own is contact under greedy decisions. Passive forces a random first pulse but allows feedback. Idle forces zero. Masked removes feedback, flip negates only feedback from the same saved state. Conditional trials use the same synthetic image and true drive. 4096 starts per cell.
+
+- Initial 4/4 registered passes do not establish information seeking. Command-only with prior motion missing (post hoc) yielded zero initial moves, near chance contact.
+- ../paired_motion uses two complete pairs. Conditional on agreement, both are wrong with probability 1/50, conditional on conflict the first is wrong with probability 1/2. Prior_flip negates just the second measurement from agreement (a causal fork, not the natural conflict distribution). Raw concatenation passed 0/4.
+- ../pooled_motion applies shared learned products then averages the two prior representations. 13382 head parameters vs 11654 raw. Conflict contact rose from .496–.640 to .708–.795 (rounded), agreement .982–.992. Conflict contact roughly matches passive pulse. Agreement still produced movement .530–.997. Registered 0/4, no confirmation or promotion.
+
+Post hoc geometry check in tests/test_self_motion.py explains why less movement is an invalid optimality assumption here. Given agreement, pausing and trusting the prior can reach .98. Selecting pulse direction using the likely polarity and target, then adjusting from feedback, can reach .99193/.98849 over the sampled target grid. Reversing reliable feedback punishes this useful strategy. Preserve failure. Future tests need a physical tradeoff verified before training and evidence of an advantage over equal passive experience.

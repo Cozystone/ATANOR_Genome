@@ -1,0 +1,48 @@
+{
+  "unknown": {
+    "move": 0.292724609375,
+    "own": 0.640380859375,
+    "own_masked": 0.500732421875,
+    "own_flip": 0.354248046875,
+    "own_changed": 0.292724609375,
+    "idle": 0.49462890625,
+    "idle_masked": 0.49462890625,
+    "idle_flip": 0.49462890625,
+    "idle_changed": 0.0,
+    "passive": 0.79443359375,
+    "passive_masked": 0.457275390625,
+    "passive_flip": 0.01318359375,
+    "passive_changed": 0.969482421875
+  },
+  "known": {
+    "move": 0.2919921875,
+    "own": 0.980712890625,
+    "own_masked": 0.8779296875,
+    "own_flip": 0.695068359375,
+    "own_changed": 0.2919921875,
+    "idle": 0.982177734375,
+    "idle_masked": 0.982177734375,
+    "idle_flip": 0.982177734375,
+    "idle_changed": 0.0,
+    "passive": 0.795166015625,
+    "passive_masked": 0.52099609375,
+    "passive_flip": 0.059326171875,
+    "passive_changed": 0.93896484375
+  },
+  "prior_flip": {
+    "move": 0.291015625,
+    "own": 0.70166015625,
+    "own_masked": 0.5576171875,
+    "own_flip": 0.416015625,
+    "own_changed": 0.291015625,
+    "idle": 0.602294921875,
+    "idle_masked": 0.602294921875,
+    "idle_flip": 0.602294921875,
+    "idle_changed": 0.0,
+    "passive": 0.794189453125,
+    "passive_masked": 0.452392578125,
+    "passive_flip": 0.009765625,
+    "passive_changed": 0.969482421875
+  },
+  "passed": false
+}
