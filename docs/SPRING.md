@@ -191,3 +191,6 @@ Same 493000 training, randomly circularly shift the single switch per life with 
 
 ### Relative write allocation · Astra
 Independent sigmoid writes saturate near one. Replace only the write sigmoid with softmax across projections after feedback. Same random circular shift training, tensor counts, initial parameters, held physics, registration 00045c9 gates, all eight cells. This imposes competition, does not specify the winner. Compare against recurring, check fixed controls. Reject on any failure. Also measure absolute write difference on 496000 diagnostics.
+
+### Fixed half diagnostic · Astra
+After seeing first competitive seed (old probe .795–.865), hold trained competitive parameters constant. Replace only learned writes by 0.5 for both candidates, same total update fractions. Compare pre-return probe, first eight return and late B on matched worlds. Require .10 pre-return advantage in every cell to credit allocation for preservation. This is a post-training ablation, not independent training or a new adoption gate.
