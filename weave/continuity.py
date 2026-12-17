@@ -100,5 +100,8 @@ if __name__=='__main__':
     seed = int(sys.argv[1])
     sets = list(map(data,sys.argv[2:4]))
     for mode in sys.argv[4:]:
-        result = port(seed,sets,int(mode[4:] or 0)) if mode.startswith('port') else trial(seed,mode,sets)
+        if mode.startswith("reverse_"):
+            result = trial(seed,mode[8:],sets[::-1])
+        else:
+            result = port(seed,sets,int(mode[4:] or 0)) if mode.startswith('port') else trial(seed,mode,sets)
         Path(f'runs/keep_{mode}_{seed}.json').write_text(json.dumps(result,allow_nan=False)+'\n')

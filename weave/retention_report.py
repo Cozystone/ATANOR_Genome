@@ -22,5 +22,13 @@ def report(root,modes):
                     for r,a,b in zip(data[mode],data['plain'],data['diagonal'])))
 
 
+    if 'scalar' in data:
+        for prefix in ('','reverse_'):
+            rows = list(zip(*(data[prefix+m] for m in ('full','plain','scalar'))))
+            saved = [all(f[1]['score'][j]<min(a[1]['score'][j],b[1]['score'][j])
+                         for j in (0,1)) for f,a,b in rows]
+            print(prefix,'both final',sum(saved),'plus B learning',
+                  sum(ok and f[1]['score'][1]<f[0]['score'][1] for ok,(f,_,_) in zip(saved,rows)))
+
 if __name__=='__main__':
     report(Path(sys.argv[1]),sys.argv[2:])

@@ -24,5 +24,10 @@ class Plastic(TemporalWeave):
         k = keys.detach().reshape(-1,32).double()
         self.gram.addmm_(k.T,k)
         err = k.T@residual.detach().double().flatten()
-        change = err/self.gram.diagonal() if self.mode=='diagonal' else t.linalg.solve(self.gram,err)
+        if self.mode=='diagonal':
+            change = err/self.gram.diagonal()
+        elif self.mode=='scalar':
+            change = err/(1+self.gram.trace()-len(self.gram))
+        else:
+            change = t.linalg.solve(self.gram,err)
         self.fast.add_(change)

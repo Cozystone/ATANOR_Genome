@@ -65,3 +65,62 @@ The bench accepts horizon/bin pairs 1 1, 1 3, 9 3.
     python -m unittest discover -s tests
     python -m weave.bench 1 1 eye_episode.npz eye_bouts.npz
     python -m weave.transfer S eye_episode.npz eye_bouts.npz
+
+## Continuity handoff - Astra
+
+WEAVE remains the same neural field. [Temporal revision](../../weave/temporal.md)
+adds the preceding visual difference, then tests signed edge weights
+and a temporal center term. This is a compound architectural change.
+No recurrent feedback. Isaac one-step signed MSE .00040250/.00012782,
+beating velocity for all six on both. Only 1/6 passed all one-step
+controls jointly, 0/6 at nine steps. In new moving MuJoCo starts
+with matched final poses and opposite arrival speeds, temporal passed
+3/6 and signed 0/6. Signed matched command direction .999 on average
+but arrival motion only .618. Do not grant control.
+
+### Persistent learning, not a new project
+
+[Protocol](../../weave/ROADMAP.md). The signed field keeps all slow
+weights and Adam state between recordings. [Fast weights](../../weave/plastic.py)
+reuse the inverse endpoint of E03 and E13's cumulative second moments
+for the learned 32-channel activities. A single shared residual readout
+is updated against observed pixel error. No replay, object key, task
+switch gate or installed E16 controller. It is not a learned choice
+of what to protect. Fast state is 1056 doubles. Diagonal is unstable
+and is included as a failed diagnostic, not a competitive baseline.
+
+The last quarter of each recording is held out from this training run
+and scored with no writes, first after A then after B. Earlier studies
+already used these recordings. These are within-development tests.
+A = Episode and B = Bouts except reverse rows. Values are mean MSE.
+
+| Model | A before B | A after B | B before B | B after B |
+|---|---:|---:|---:|---:|
+| WEAVE plain | .000519 | .000558 | .000219 | .000327 |
+| WEAVE full | .000682 | .000539 | .000389 | .000288 |
+| WEAVE scalar | .000518 | .000558 | .000221 | .000328 |
+| Reverse plain | .000444 | .000248 | .000703 | .000490 |
+| Reverse full | .000427 | .000332 | .000711 | .000574 |
+| Reverse scalar | .000447 | .000247 | .000705 | .000491 |
+| E17 ATCU port, per tick | .004094 | .004013 | .004747 | .003427 |
+| E17 port, nine ticks, detached | .001323 | .001195 | .000943 | .000796 |
+| E17 port, nine ticks, linked | .001370 | .001187 | .001067 | .000827 |
+
+Original comparison passed 5/6. Removing the fast output after B
+raises full-model A error to .000694 and B to .000348. This shows
+dependence, not superiority. The stricter comparison to plain AND
+stable scalar on both final scores plus B improvement passed 4/6
+forward, 0/6 reversed. Final constant-velocity floors on the same
+suffixes .000514/.000198 still beat forward full. Reject promotion.
+The archived ATCU port benefits from changing update cadence. Longer
+gradients alone have mixed effects. This short replay-free test is
+not a verdict on the isolated cell or lifelong ATCU development.
+
+Run in addition to the commands above, S = 17001 through 17006.
+All raw metrics are committed. No private sensor data is included.
+
+    python -m weave.moving
+    python -m weave.compare S eye_episode.npz eye_bouts.npz time signed static
+    python -m weave.temporal_report
+    python -m weave.continuity S eye_episode.npz eye_bouts.npz plain full diagonal scalar reverse_plain reverse_full reverse_scalar port port1 port9
+    python -m weave.retention_report results/weave plain full diagonal scalar reverse_plain reverse_full reverse_scalar port port1 port9
