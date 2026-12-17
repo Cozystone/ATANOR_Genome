@@ -1,6 +1,7 @@
 """Paired terminal heads. Each training scene yields just one terminal event."""
 
 import sys
+from .response import Response
 import numpy as np
 import torch as t
 from torch import nn
@@ -8,9 +9,11 @@ from .picture_touch import Touch, frames, grid, P, F
 
 
 class Terminal(Touch):
-    def __init__(self, seed, mode):
+    def __init__(self, seed, mode, prefix=""):
         super().__init__()
-        self.load_state_dict(t.load(f"runs/touch_motor_{seed}.pt", weights_only=True))
+        self.load_state_dict(
+            t.load(f"runs/{prefix}touch_motor_{seed}.pt", weights_only=True)
+        )
         self.requires_grad_(False)
         self.mode = mode
         self.heads[2].requires_grad_(True)
@@ -27,10 +30,13 @@ class Terminal(Touch):
 
 def train(seed):
     t.manual_seed(430500 + seed)
-    model = Terminal(seed, "direct").cuda()
+    prefix = "causal_" if "--causal" in sys.argv else ""
+    model = Terminal(seed, "direct", prefix).cuda()
     extend = "--extend" in sys.argv
     if extend:
-        model.load_state_dict(t.load(f"runs/terminal_{seed}.pt", weights_only=True))
+        model.load_state_dict(
+            t.load(f"runs/{prefix}terminal_{seed}.pt", weights_only=True)
+        )
         model.heads[1].requires_grad_(True)
         t.manual_seed(432500 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
@@ -44,18 +50,26 @@ def train(seed):
         score = model.scores(h[:, None].expand(-1, len(P), -1), j, seq)
         return p.gather(1, score.argmax(1, keepdim=True))[:, 0]
 
+    causal = "--causal" in sys.argv
     for i in range(4000):
         f = nn.functional.normalize(t.randn(n, 16, device="cuda"))
         g = t.rand(n, device="cuda") * 2 - 1
         h = model.eye(nn.functional.avg_pool2d(frames(f, g, False), 8))
-        drive = q[t.randint(2, (n,), device="cuda")] * (
+        sample = q[t.randint(2, (n,), device="cuda")] * (
             t.randint(2, (n, 1, 1), device="cuda") * 2 - 1
         )
-        u = choose(0, drive[:, 0, 2, None])
+        if not causal or i % 16 == 0:
+            drive = sample
+            if causal:
+                estimate = Response(n, "cuda")
+        forecast = estimate.predict() if causal else drive[:, 0, 2]
+        u = choose(0, forecast[:, None])
         z = u * drive[:, 0, 2]
         v = choose(1, t.stack([u, z], 1))
         if extend:
             v[: n // 2] = p[0, t.randint(len(P), (n // 2,), device="cuda")]
+        if causal:
+            estimate.observe(u, z)
         dz = u * drive[:, 0, 5] + v * drive[:, 1, 5] - z
         w = a[t.randint(len(a), (n,), device="cuda")]
         if extend:
@@ -91,9 +105,11 @@ def train(seed):
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
     name = "extend" if extend else "terminal"
+    if causal:
+        name = "causal_" + name
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
 if __name__ == "__main__":
-    for seed in (1, 2):
+    for seed in [int(x) for x in sys.argv[1:] if x.isdigit()] or (1, 2):
         train(seed)

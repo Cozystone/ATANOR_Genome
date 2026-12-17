@@ -44,22 +44,37 @@ def execute(model, h, k, q, s):
 
 @t.no_grad()
 def evaluate(seed, b, q, n=128, terminal=None, bank_base=7000):
+    prefix = "causal_" if terminal in ("causal", "free") else ""
     name = "shared" if "--shared" in sys.argv else "touch"
     model = Shared() if name == "shared" else Touch()
-    model.load_state_dict(t.load(f"runs/{name}_motor_{seed}.pt", weights_only=True))
+    model.load_state_dict(
+        t.load(f"runs/{prefix}{name}_motor_{seed}.pt", weights_only=True)
+    )
     reference = None
     if terminal:
         from .terminal import Terminal
 
         reference = model
-        model = Terminal(seed, terminal)
-        stage = "extend" if terminal == "extend" else "terminal"
-        model.load_state_dict(t.load(f"runs/{stage}_{seed}.pt", weights_only=True))
+        model = Terminal(seed, terminal, prefix)
+        stage = "extend" if terminal in ("extend", "causal", "free") else "terminal"
+        model.load_state_dict(
+            t.load(f"runs/{prefix}{stage}_{seed}.pt", weights_only=True)
+        )
         reference.eye.cuda()
     model.eye.cuda()
-    net = eye(seed)
+    if terminal == "free":
+        from .scale_eye import Fusion
+
+        net = Fusion()
+        net.load_state_dict(t.load(f"runs/free_eye_{seed}.pt", weights_only=True))
+        net.cuda()
+    else:
+        net = eye(seed)
+    reader_prefix = "free_" if terminal == "free" else ""
     reader = Reader()
-    reader.load_state_dict(t.load(f"runs/reader_{seed}.pt", weights_only=True))
+    reader.load_state_dict(
+        t.load(f"runs/{reader_prefix}reader_{seed}.pt", weights_only=True)
+    )
     bank = bank_base + 2 * seed + b
     t.manual_seed(490000 + bank)
 
@@ -78,7 +93,7 @@ def evaluate(seed, b, q, n=128, terminal=None, bank_base=7000):
         _, base, _ = execute(
             reference, h0, t.tensor(s * q[0, 2]).float()[:, None], q, s
         )
-        frozen = 1 if terminal == "extend" else 2
+        frozen = 1 if terminal in ("extend", "causal", "free") else 2
         np.testing.assert_array_equal(base[:, :frozen], commands[:, :frozen])
     far = abs(g) > 0.55
     upper = [int(hit(g, pos)[far].sum()), int(far.sum())]
