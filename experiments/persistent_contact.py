@@ -36,7 +36,7 @@ def traces():
 def train(seed, arm="persistent"):
     t.manual_seed(seed)
     m = load(seed, "history2").train().cuda()
-    continuing = arm in ("polarity", "matched", "gain", "preserved")
+    continuing = arm in ("polarity", "matched", "gain", "preserved", "state")
     if continuing:
         m.load_state_dict(
             t.load(
@@ -46,7 +46,7 @@ def train(seed, arm="persistent"):
             )
         )
         m.requires_grad_(False)
-        if arm in ("gain", "preserved"):
+        if arm in ("gain", "preserved", "state"):
             from .forecast_gain import Modulated
 
             m.cell = Modulated(m.cell)
@@ -77,7 +77,7 @@ def train(seed, arm="persistent"):
         deliver = draw < (reliability if arm == "persistent" else 0.5)
         if continuing:
             corrupt = rand(l, n, 1) < (
-                1 / 8 if arm in ("polarity", "gain", "preserved") else 0
+                1 / 8 if arm in ("polarity", "gain", "preserved", "state") else 0
             )
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
@@ -147,7 +147,7 @@ def train(seed, arm="persistent"):
             observed.squeeze(-1),
             light.squeeze(-1),
         )
-        if arm == "preserved":
+        if arm in ("preserved", "state"):
             twin = m.trace(
                 z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
                 clean.squeeze(-1),
@@ -155,13 +155,20 @@ def train(seed, arm="persistent"):
             )
             tr = t.cat([tr, twin], 0)
         states, _ = m.cell(tr)
-        if arm == "preserved":
+        if arm in ("preserved", "state"):
             states, student = states.chunk(2, 0)
             with t.no_grad():
-                teacher = m.predict(nn_pad(m.cell.base(twin)[0]), z)
-            consistency = (
-                (m.predict(nn_pad(student), z) - teacher).square().mean((0, 1, 2)).sum()
-            )
+                ref = m.cell.base(twin)[0]
+            if arm == "state":
+                consistency = (student - ref).square().mean()
+            else:
+                teacher = m.predict(nn_pad(ref), z)
+                consistency = (
+                    (m.predict(nn_pad(student), z) - teacher)
+                    .square()
+                    .mean((0, 1, 2))
+                    .sum()
+                )
         y = m.predict(nn_pad(states), z)
         near = d - duration * DRAIN
         selected = y[..., 1].gather(-1, a)
@@ -171,7 +178,7 @@ def train(seed, arm="persistent"):
         loss = (selected[:, :-1] - target).square().mean() + (
             y[..., 0] - near
         ).square().mean()
-        if arm == "preserved":
+        if arm in ("preserved", "state"):
             loss = loss + consistency
         loss.backward()
         opt.step()

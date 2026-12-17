@@ -14,7 +14,7 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
-    if arm in ("gain", "preserved"):
+    if arm in ("gain", "preserved", "state"):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
@@ -57,9 +57,11 @@ def shadow(m, h, z, delta, light):
 
 
 @t.no_grad()
-def episode(m, i, intervene=False):
+def episode(m, i, intervene=False, frame=None):
     w = ContactWorld()
     w.reset(i)
+    if frame:
+        w.on_frame = frame
     h = t.zeros(1, 1, WIDTH)
     row = {"start": i}
     while not w._h.over:
@@ -75,6 +77,8 @@ def episode(m, i, intervene=False):
     while _rng(future, 1, k + 1).random() < DARK:
         future += 1
     w = w.fork(future=future)
+    if frame:
+        w.on_frame = frame
     correct = h
     h = update(taste["tick"], -taste["change"])
     row["truth"] = read(m, w.fork(), correct)
@@ -107,7 +111,10 @@ def episode(m, i, intervene=False):
                     hook.remove()
                 row["scale"] = float(h.norm() / baseline.norm().clamp_min(1e-12))
                 row["identity"] = read(m, w.fork(), baseline)
-            row["conflict"] = read(m, w.fork(), h, record=row if intervene else None)
+            live = w.fork()
+            if frame:
+                live.on_frame = frame
+            row["conflict"] = read(m, live, h, record=row if intervene else None)
             row["expected_harm"] = read(m, w.fork(), correct)
             row["agreement"] = read(m, w.fork(), success)
             row["other_law"] = read(m, w.fork(flip=True), h)

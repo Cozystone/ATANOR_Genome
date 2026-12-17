@@ -908,3 +908,12 @@ base, same architecture, same budget; MSE over hidden coordinates.
 No change bit or task identifier. Compare fixed previous independent
 on starts 725100..163 and 725200..263, same gates. Also repeat previous
 published contact and omission groups for reference. Preserve all misses.
+
+State retention passes correction and omission 4/4 and original 3/4 on
+fresh starts. Historical 724100 and 724200 original only 1/4. Strong
+transfer limitation. Final simulator alignment: expose development
+to empty inter-scene intervals (GAP, estimated in selected command
+durations), including correlated illumination, no new student input or
+architecture. Same training and gates. Fresh 725300,725400 and published
+724100,724200. Compare predecessor on same starts. Freeze after this
+alignment; do not promote without prior skills.

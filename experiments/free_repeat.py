@@ -32,6 +32,8 @@ def act(m, w, h, locked=False, enforce=False, audit=None):
             # the world's original dwell code resets the counter to zero.
             w._h.dwell["bud"] = -1
         s, b, end = w.step(pulses[a][j] if pulses else torque(a, j))
+        if hasattr(w, "on_frame"):
+            w.on_frame(w)
         delta.append(float(b[1]))
         light = min(light, float(s[64]))
         if end:
