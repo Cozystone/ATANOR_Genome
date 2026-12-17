@@ -175,7 +175,7 @@ if __name__ == "__main__":
             mode = next(
                 (
                     m
-                    for m in ("two_views", "paired_views", "lag_views")
+                    for m in ("two_views", "paired_views", "lag_views", "clean_views")
                     if "--" + m in sys.argv
                 ),
                 None,

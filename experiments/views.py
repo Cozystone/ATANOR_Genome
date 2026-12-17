@@ -17,11 +17,15 @@ class Views:
         other = raw.clone()
         noise = t.randn(len(raw), 8, generator=self.gen)
         other[:, 8:] = t.nn.functional.normalize(noise, dim=1) / 2**0.5
+        if self.mode == "clean_views":
+            raw = raw.clone()
+            raw[:, 8:] = 0
+            other[:, 8:] = 0
         return (t.stack([raw, other], 1) @ self.mix).unbind(1)
 
     def encode(self, x, y, maps, test):
         z = (x + y) / 2
-        if self.mode == "two_views" or self.stat is None:
+        if self.mode in ("two_views", "clean_views") or self.stat is None:
             return cues(z, maps).repeat(6 if test else 2, 1, 1)
 
         def apply(stat):
@@ -37,7 +41,7 @@ class Views:
         )
 
     def update(self, x, y):
-        if self.mode == "two_views":
+        if self.mode in ("two_views", "clean_views"):
             return
         pair = (
             self.previous
