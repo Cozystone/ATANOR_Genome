@@ -16,6 +16,8 @@ ATANOR Genome은 이 질문에서 출발한다. 장기 목표는 적은 계산�
 
 [MuJoCo 회전 팔 실험 · Astra](results/reach) — 두 몸에서 운동 결과를 예측해 가려진 물건에 다시 닿는 시험. [실험 조건](docs/reach.md)
 
+[연속 동작과 반증 실험 · Astra](results/continuity) — 이전 물체를 집을 때의 운동 감각이 다음 물체에 대한 첫 동작을 바꾸는지 검증한다.
+
 ## 이전 연구 결과
 
 [방향 전이 및 간섭 검증](results/direction) · 두 자원 조건 모두 종합 0/6. 소형 GRU와 Mamba 참조 구현보다 오차가 낮았지만, 각도 보간 및 커널 회귀에 졌다. 새 계통의 우위는 미입증이다.
