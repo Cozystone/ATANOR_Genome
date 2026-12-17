@@ -72,3 +72,6 @@ Bank 39500 development, same joint training, add one consistency loss. From both
 
 ### Self-selected experience — Astra
 Bank 39500 paired development. Start from gates-only contact, adapt a separate final remap weight per life, no sharing across lives. Use actual final command logit before receiving terminal overlap. Adam defaults every 12 reaches through carried motion, detach at boundaries, no replay. Lanes prior, online, frozen contact, forced, online with permuted contact labels within lane as negative control, visible. Require online hidden >= frozen + .03, >= permuted + .03, within .05 of forced, visible within .03 of all-visible in each late B and return window. Verify pre-update equality and unchanged controls. No tuning.
+
+### Motion-relative plasticity — Astra
+Unrestricted online adaptation missed all six windows. Same protocol and criteria. Only change: plastic branch receives feature difference between measured displacement and zero displacement at the same state. Thus no added update at rest; frozen path unchanged. Report retention within .03 of frozen and visible separately. Do not infer learning from retention.
