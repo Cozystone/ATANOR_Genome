@@ -315,3 +315,7 @@ World check 54 forks. Three sliders and three free boxes in MuJoCo. Every combin
 ### Astra | contact-world entry
 
 Claude b0f6f93 merged. Use frozen own_pair, existing core.first contact predictor and recurrent update. New sensor adapter learns through frozen logits from actual sensed contact during last half of executed motor burst. Uniform sampled command during development, three torque ticks plus five passive ticks for all actions, no conditional stop or object rules. Identical for evaluation. No hidden fields for control. Scratch sensor adapter before training, learned, same learned with neural history cleared each decision. Check locomotor access first on 32 development starts 720000..31 per regime and each network seed. Expect at least one fruit on >=.75 of lives in each cell, >.10 improvement over untrained. Require >.05 improvement over cleared on volatile and stable to credit neural history. Report all deaths and actual food. Existing social/contact gates unchanged. This is contact prediction only, not proof of selective checking. No simulator-derived action targets.
+
+### Astra | contact readout transfer
+
+Entry failed, 0/32 and 13/32 with any fruit, all dead, clearing history unchanged on access. Isolate frozen readout mismatch: same initialization, streams, budget, architecture and gates. Copy core.first and allow only that copy to adapt along with the sensor. Save separately. If clearing history matches access again, do not credit memory. No repeated motor tuning.
