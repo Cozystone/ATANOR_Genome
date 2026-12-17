@@ -30,12 +30,24 @@ def score(rows):
 @t.no_grad()
 def run(seed, b, mode, live):
     bank = (
-        dict(screen=480000, swap=481000, close=482000, noisy=483000, identical=484000)[
-            mode
-        ]
+        dict(
+            screen=480000,
+            swap=481000,
+            close=482000,
+            noisy=483000,
+            identical=484000,
+            orthogonal=486000,
+            independent=487000,
+            rewired=488000,
+            factor0=491000,
+            factor1=491000,
+        )[mode]
         + 2 * seed
         + b
     )
+    shifted = "--shifted" in sys.argv
+    if shifted:
+        assert mode == "orthogonal"
     m = Controller()
     m.load_state_dict(
         t.load(f"runs/volatility_{seed}.pt", map_location="cpu", weights_only=True)
@@ -52,7 +64,8 @@ def run(seed, b, mode, live):
     skin = surfaces(n, mode == "close")
     role = rng.integers(2, size=n)
     fixed = rng.choice([-1.0, 1.0], (n, 2))
-    noisy = mode in ("noisy", "identical")
+    mapped = mode in ("orthogonal", "independent", "rewired", "factor0", "factor1")
+    noisy = mapped or mode in ("noisy", "identical")
     count = 4 if noisy else 2
     if noisy:
         skin = t.nn.functional.normalize(t.randn(n, 4, 16), dim=-1)
@@ -60,6 +73,24 @@ def run(seed, b, mode, live):
             skin = skin[:, :1].expand_as(skin)
         role = rng.random((n, 4)).argsort(1) < 2
         fixed = rng.choice([-1.0, 1.0], (n, 4))
+    if mapped:
+        from .surface_map import rotation, wiring, render, encode
+
+        tag = "shifted_map" if shifted else "surface_map"
+        if mode.startswith("factor"):
+            from .surface_map import paired_render
+
+            decoy = rotation(t.randn(n, 4, 4))
+            tag = mode
+        w = t.load(f"runs/{tag}_{seed}.pt", weights_only=True)
+        mix = wiring(mode == "rewired")
+        core = t.randn(n, 4, 4)
+        skin = (
+            t.nn.functional.normalize(core, dim=-1)
+            if mode == "independent"
+            else rotation(core)
+        )
+        raw_state = t.zeros(n, 16, 16)
     rows = []
     for i in range(192):
         if i:
@@ -73,14 +104,27 @@ def run(seed, b, mode, live):
         )
         e = skin[np.arange(n), item]
         other = skin[np.arange(n), rng.integers(count, size=n)]
-        if noisy:
+        if mode.startswith("factor"):
+            noise = t.randn(n, 8)
+            pattern = decoy[np.arange(n), rng.integers(4, size=n)]
+            raw = paired_render(e, pattern, noise, mix)
+            e = encode(w, raw)
+            other = encode(w, paired_render(other, pattern, noise, mix))
+        elif mapped:
+            nuisance = t.randn(n, 12)
+            raw = render(e, nuisance, mix)
+            e = encode(w, raw)
+            other = encode(w, render(other, nuisance, mix))
+        elif noisy:
             gain = t.rand(n, 1) + 0.5
             noise = t.randn_like(e) * 0.1
             e = t.nn.functional.normalize(e * gain + noise)
             other = t.nn.functional.normalize(other * gain + noise)
         cue = t.cat([e, other, e])
         own, scrambled, forced = read(state, cue).chunk(3)
-        h = t.cat([own, plain[0], scrambled, forced])
+        h = t.cat(
+            [own, read(raw_state, raw) if mapped else plain[0], scrambled, forced]
+        )
         u = command(m.first(h))
         u[3 * n :] = u[:n][rng.permutation(n)]
         assert t.equal(u[:n].sort(0).values, u[3 * n :].sort(0).values)
@@ -106,7 +150,10 @@ def run(seed, b, mode, live):
         arm.advance(applied, 8)
         one, two, three, four = signals(u, early, c, response).chunk(4)
         state = step(m.cell, state, cue, t.cat([one, three, four]))
-        _, plain = m.cell(two[:, None], plain)
+        if mapped:
+            raw_state = step(m.cell, raw_state, raw, two)
+        else:
+            _, plain = m.cell(two[:, None], plain)
         fields = [
             *hit(target, arm.state[:, 1]).reshape(4, n),
             blind_hit,
@@ -138,7 +185,16 @@ def run(seed, b, mode, live):
 
 if __name__ == "__main__":
     mode = sys.argv[1]
-    folder = Path("results/surface_state") / mode
+    folder = (
+        Path(
+            "results/surface_map"
+            if mode in ("orthogonal", "independent", "rewired", "factor0", "factor1")
+            else "results/surface_state"
+        )
+        / mode
+    )
+    if "--shifted" in sys.argv:
+        folder = Path("results/surface_map/shifted")
     folder.mkdir(exist_ok=True, parents=True)
     for seed in [1, 2]:
         for b in [0, 1]:
