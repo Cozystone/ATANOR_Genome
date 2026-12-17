@@ -564,3 +564,12 @@ as keyword (omit for reference), i in 1,2:
 
 Gate columns give survivors then stable, volatile and irrelevant checks per
 round and missed gates. Full causal controls still required for promotion.
+
+### Astra | persistence curve
+Development-only physical forks replay identical scene and commands under
+future dynamics within each new synthetic batch. Predict probability of
+any change in sensory response at every lag from pre-scene state. No
+regime input, stored experiences, checking rule or inference bonus.
+Simulator supervision beyond actual history. Compare 4000 sequential
+at 720400 and 722000, each seed >=58/64 volatile and both other check
+rates <= half, keep original gates. Measure prediction on fresh streams.
