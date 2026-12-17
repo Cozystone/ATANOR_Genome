@@ -114,3 +114,6 @@ Matched orders, same slow trajectories and bank 40000. Each post-update scalar r
 
 ### Three-motion sensory prediction — Astra
 Bank 40000 paired forward/reverse. Same streams, slow initialization, 3000 steps, no weight averaging in candidate. Replace one-step backward reconstruction by three successive backward remaps of a separately rendered endpoint of the same first patch after each three-command group. Same observation pairs for online state. Supervision only at four endpoints per 12 movements, extra rendering during training. Evaluate raw one-step vs three-step for both orders. Require worse-order hidden gain >=.03 over raw in each joint window, old within .03 of raw, and prior order, peak, visible, progress and calibration criteria. No tuning.
+
+### Motor score consistency — Astra
+Bank 40000, both orders, same batch streams and every one-step reconstruction. Add mean KL from frozen first-command scores on the observed start patch to scores on its reconstruction for both signs of rigid RMS travel response, softmax over nine commands. No optimal action labels or contact feedback. Training only. Check held top-choice disagreement on fresh intermediate angles in both seeds and orders. Require previous three-motion gates against one-step raw: worse order +.03 joint, old >= -.03, peak/order, visible, progress and calibration unchanged. No tuning.
