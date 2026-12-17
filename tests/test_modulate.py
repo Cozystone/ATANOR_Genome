@@ -169,3 +169,14 @@ def test_risk_equals_squared_mixture_error_plus_variance():
     t.testing.assert_close(
         individual_risk(pred, w, obs), var + (mean - obs[:, 1:4].sum(1)).square()
     )
+
+
+def test_motor_copy_controls_preserve_observation():
+    from experiments.motor_copy import controls
+
+    x = t.arange(24).view(4, 6)
+    p = t.tensor([2, 0, 3, 1])
+    mixed, other = controls(x, p)
+    assert t.equal(other, x[p])
+    assert t.equal(mixed[:, [0, 4]], other[:, [0, 4]])
+    assert t.equal(mixed[:, [1, 2, 3, 5]], x[:, [1, 2, 3, 5]])
