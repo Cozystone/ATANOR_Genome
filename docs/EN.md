@@ -1,3 +1,5 @@
+> [Current development plan](PLAN.md). Earlier experiment records follow.
+
 # ATANOR Genome · neural network research for AGI
 
 [한국어](../README.md) · [Mathematics](architecture.md) · [Protocol](../experiments/E01.md) · [Data](../results/e01)

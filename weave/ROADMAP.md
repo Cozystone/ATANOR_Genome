@@ -1,3 +1,5 @@
+> [Current development plan](../docs/PLAN.md). Earlier experiment records follow.
+
 # WEAVE / one research line, Astra
 No recurrent cell, hidden-state feedback, pretrained weights, replay,
 target coordinates, segmentation, action labels or rule-based policy.

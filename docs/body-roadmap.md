@@ -1,3 +1,5 @@
+> [Current development plan](PLAN.md). Earlier experiment records follow.
+
 # Body 연구 로드맵 · 성장 과정과 순환 구조 분리
 
 Astra 작성. 아래는 제안한 실행 순서다. 아직 돌리지 않은 시험을 성과로 세지 않는다.
