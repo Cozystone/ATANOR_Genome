@@ -99,3 +99,6 @@ Bank 40000 spring and slide. Freeze the two-channel checkpoint. Replace true tra
 
 ### Variable visual contribution — Astra
 Same training inputs and initialization. Only change the rendered travel in development: second source contributes a random coefficient uniform on [-2,2] per sequence. No coupled trajectories in development. Paired bank 40000, same gates plus .03 hidden over frozen first model each window. Require original independent-noise retention within .03 before adoption. No tuning.
+
+### Sequential transfer — Astra
+From each mixture checkpoint continue +1000 with fresh Adam and fresh matched random streams (402000+seed, coefficient RNG 403000+seed). Treatment varies second contribution as in varmix; time control continues independent noise. No replay. Bank 40000 paired development. Keep all previous criteria. Separately test acquisition: hidden +.03 over BOTH initial and time control in every coupled window. Retention: same treatment weights on original task >= initial minus .03 in each of six windows. Report time-control retention too. No post-selection.
