@@ -88,3 +88,4 @@ C passed all gates in 2/6 pairs, D in 1/6. Dense controls also showed
 selective lesion effects. No autonomous physical growth demonstrated.
 See [E15](../results/e15) for the failed prospective interference tests and matched-count control.
 See [E16](../results/e16) for conditional response estimation, frozen controls and separate behavioral gates.
+The architecture series ends at [E17](../results/e17). Observer only. Resume body research.
