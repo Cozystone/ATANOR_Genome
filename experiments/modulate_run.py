@@ -17,7 +17,7 @@ class HalfWrite(Modulator):
 
 
 @t.no_grad()
-def run(seed, b, name="modulate"):
+def run(seed, b, name="modulate", audit=None):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
     model = (
@@ -124,6 +124,19 @@ def run(seed, b, name="modulate"):
         response = t.tensor(arm.advance(applied, 3), dtype=t.float32)[:, None]
         arm.advance(applied, 8)
         hits.append(hit(target, arm.state[:, 1]).reshape(5, 2, n).sum(2).tolist())
+        if audit is not None:
+            audit(
+                core,
+                start[: 2 * n],
+                h[: 2 * n],
+                belief[: 2 * n],
+                image.cpu(),
+                order,
+                sign[: 2 * n],
+                target[: 2 * n],
+                arm.state[: 2 * n],
+                u[: 2 * n],
+            )
         obs = signals(u, early, c, response)
         for sl, full in [(slice(0, 2 * n), False), (slice(2 * n, None), True)]:
             state[sl], ctx[sl] = model.update(

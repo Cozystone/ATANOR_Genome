@@ -62,3 +62,19 @@ def test_interaction_uses_same_capacity_and_is_exchangeable():
     t.testing.assert_close(b, y.flip(1))
     _, z = m.update(core, s, e, h, t.zeros_like(obs), c)
     t.testing.assert_close(m.writes(z), t.full((4, 2), 0.5))
+
+
+def test_selection_forks_change_only_read():
+    import numpy as np
+    from experiments.selection import fork_states
+
+    h = t.arange(12).reshape(6, 2, 1)
+    belief = t.full((6, 1), -1)
+    original = h.clone()
+    for order in (np.array([0, 1]), np.array([1, 0])):
+        base, right, wrong = fork_states(h, belief, order).chunk(3)
+        assert t.equal(base, belief)
+        assert t.equal(h, original)
+        for i in range(6):
+            assert right[i] == h[i, order[i // 3]]
+            assert wrong[i] == h[i, 1 - order[i // 3]]
