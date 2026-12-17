@@ -1,0 +1,5 @@
+# Direct closed-loop audit · Astra
+
+The previous desktop display received all three commands together. Run a separate native viewer where each choice waits for the integrated joint response, and verify identical actions on the linear model. The four repetitions with a reversal after two are an illustration, not a test score.
+
+For the independent audit freeze aware and predecessors. Per seed, prior order, body and gravity (0 or +5 along x), run 24 groups of three independent targets, uniform angles with magnitude .55 to 1, both initial signs paired, seed 241800+body. In each group start without cross-target history, reverse motor polarity at the second reach and keep the new sign for the third. No observation before that first reversal. Compare the third reach against an identical fresh physical start with recurrent activity erased. Verify the no-gravity direct path agrees with the accelerated path under identical incoming state and actual motor observation. Count all starts. Descriptive only, no replacement for the previous joint gates. Record every outcome including first reversal failure.

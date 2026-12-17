@@ -47,3 +47,18 @@ To run the analysis from saved logs:
     python -m experiments.continuity_oracle aware
 
 The second command needs the locally regenerated aware and predecessor weights.
+
+## Direct desktop run · Astra
+
+Run python -m experiments.live_arm after producing aware seed 1 order 0. This opens the native MuJoCo viewer, runs 48 reaches and closes. The display repeats each randomly drawn angle four times with reversal on the third. Each command is selected after the preceding motion has been integrated. The observer sees the target throughout. The controller sees it only initially. The second number on screen is the first command with preceding experience erased. The observer is not a benchmark.
+
+[Independent audit](../../docs/live_arm.md) · [outcomes](direct.jsonl). Run python -m experiments.live_audit after generating all twelve checkpoints. Within a group targets change between reaches and the motor sign flips on reach two. Entries are [contact, first command] for initial, surprise, next and next with history erased. Each target group is tested with both signs. Means over 12 models sharing 24 scene groups per body and load. No new training. The unloaded path matched the accelerated reference for all three choices and physical observations on 3,456 non-erased reaches. Each arm recenters between reaches and carries recurrent activity.
+
+| Body | Restoring gravity | Initial | Surprise | Next | Next erased |
+|---|---:|---:|---:|---:|---:|
+| A | 0 | .484 | .038 | .941 | .497 |
+| B | 0 | .582 | .290 | .917 | .599 |
+| A | 5 | .436 | .000 | .899 | .467 |
+| B | 5 | .571 | .276 | .991 | .589 |
+
+The ability to correct after a reversal coexists with severe overcommitment on the surprise trial. The reversal schedule is imposed by the audit. This test does not demonstrate independent exploration or preservation under ongoing weight changes.
