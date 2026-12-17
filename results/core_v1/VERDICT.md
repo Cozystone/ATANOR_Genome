@@ -329,3 +329,14 @@ fb2e212 torque protocol, seeds 328100601–606, 2048 each warm/random, normal, h
 |GRU 424|69.21|.299700/.118131/.377172|1480/1930/1796|-268.12 / 2006.44|2.541|1.095|
 
 Failed to preserve both 75.91% and +1344.25 from archived aligned ATCU. Survival rose slightly but continuation alone did not recover forward preference. Scores are on-policy, not matched states. No retry.
+
+## Hopper online preference from consecutive errors — Astra, failed and stopped
+
+c7087a2 protocol, seeds 328100601–606, 2048 each random warmup / normal / half torque / restored. For consecutive realized transitions within an episode use previous minus current pre-update prediction MSE as the preference target. Accumulate centered per-channel covariance of the observed next state with this target divided by its per-channel variance (centered sums, denominator floor 1e-12). Select highest dot product with predicted next observation among 16 candidates. Statistics persist across resets, previous loss does not. No external reward or termination label in target. Only evaluator branches use forward plus survival to score 120 pairs. CPU excludes physics and evaluator, maximum seed-phase p95. Raw seed/phase and block data in hopper_preference.json.
+
+|model|pair %|common MSE|return normal/shift/back|mean forward/survival|max h|p95 ms|
+|---|---|---|---|---|---|
+|ATCU 583|65.93|.156303|1436.83/1359.94/844.28|-779.15/1994.78|3.728|1.367|
+|GRU 424|67.02|.273660|1607.36/2208.85/1755.55|-125.57/1985.61|2.574|1.227|
+
+ATCU below archived 70.47% and +108.81. Consecutive errors concern different inputs, so easier transitions can mimic learning progress. Preference for error decreases was imposed, not autonomously discovered. No retry.
