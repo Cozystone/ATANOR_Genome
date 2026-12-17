@@ -263,3 +263,9 @@ Use same banks, signs and target percentiles. Distances per gear where from rest
 
 ### Information and actuator ceiling / Astra
 After matched recoverability, compute a population ceiling conditional on legal commands, no target before first command, independent uniform side and independent sign on half of objects. Give evaluator knowledge of all stable signs, and exact response sign after nonzero pulse. Use geometric hit intervals and bound initial velocity under 14 passive ticks. Report original and matched-hard separately. An expected ceiling below .80 invalidates using .80 on that distribution only.
+
+### Astra | repeated reversals, before training
+
+Keep both_moves architecture, loss, 999 updates and evaluation. Training only.
+Renewal flips independently at each boundary with probability 1/32 (one expected change per shortest initial exposure of the previous schedule). Periodic control has exactly the same count per life, evenly spaced with random phase. Separate shared RNG 514000+seed. Neither timing nor identity is exposed. Expect faster return from learning to reinterpret own movement errors across repeated changes.
+Require original 00045c9 joint gates, first eight return +.03 versus both_moves and late B and late return within .01 or better in each of eight paired cells. Report early B separately. Require positive early return differences versus periodic in every cell to attribute benefit to irregular timing. No timing sweep.
