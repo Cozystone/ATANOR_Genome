@@ -364,3 +364,16 @@ Frozen fork after A (0) and B (1), identical 256 fresh four-trial random mixed p
 |GRU|75%|100 to 40.69%|93.68%|2.293|1.698|1/6|
 
 ATCU four seeds ordered all pairs but none reached 90% B. Two reached 90% initial A and both lost >5pp. No numerical overflow, boundedness unproven. Last 128 online trials A/B 81.51/77.60% ATCU, 100/93.10% GRU. Mixed-prefix evaluation adds distribution shift. No retry or phase 2.
+
+## Continuous ATCU-v2 norm cap and readout projection — Astra
+
+Single paired run, 6219695 seeds and protocol. Run python experiments/core_delay_cap.py from root. delay_cap_projection.json contains both new arms. GRU and original ATCU are archived controls from integrated_delay.json, so latency comparisons across runs are descriptive. Cap each step z/max(1, norm(z)/3). Protected arm removes the projection of the actual Adam readout weight increment onto the running sum of previous observed outcome times query state (40 float64 statistics, no new trainable parameters). Bias and state dynamics remain unprotected. No reset or phase signal. Memory threshold 85%, A0/A1/B1 each >=90%, loss <=5pp, 1e-5 norm tolerance. Same counts at prior 90% memory threshold.
+
+|arm|paired %|A0 to A1 %|B1 %|max norm|p95 ms|joint|
+|---|---|---|---|---|---|---|
+|cap only|100|100 to 97.98|100|3.000001|2.376|5/6|
+|cap + projection|100|100 to 95.12|100|3.000001|2.418|4/6|
+|archived ATCU|87.63|66.50 to 61.39|59.34|17.133|1.758|0/6|
+|archived GRU|75|100 to 40.69|93.68|2.293|1.698|1/6|
+
+Both beat the requested GRU count. Only cap alone meets the earlier 5/6 gate. Cap recovered initial A and B. Projection reduced A retention by 2.86pp, failing the drop limit on seeds 004 and 005 vs 005 alone. Admit cap only to phase 2 exploration. No independent replication or evidence for general forgetting protection. No retry.
