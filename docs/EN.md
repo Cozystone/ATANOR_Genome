@@ -75,3 +75,10 @@ in development. Adaptation is recurrent with fixed evaluation weights.
 [Persistent plasticity](../results/e12). Four new material bindings
 survived an intervening bare world and recurrent reset in 6/6 replication
 seeds. Two successive four-material sets passed 4/6, below criterion.
+
+## E13 · Astra
+
+[Continual learning and transfer](../results/e13). On six new seeds,
+H passed novel surface transfer 6/6, E12S retention 5/6, and the crossed
+distractor test 5/6. The primary joint result including old skills was
+4/6, below criterion. See the separate uninterrupted-life experiments.
