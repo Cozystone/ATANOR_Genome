@@ -28,7 +28,7 @@ def stream(b, n):
 
 
 @t.no_grad()
-def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None):
+def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None, paired=False):
     models = restore_all(seed, order)
     net = Motor()
     net.load_state_dict(
@@ -41,7 +41,7 @@ def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None):
     out = {}
     for i, f, s, g in stream(b if eye is None and sensor is None else b + bank, n):
         if sensor is not None:
-            f = sensor(f, g)
+            f = sensor(f, g, i)
         elif eye is not None:
             from .eye import render
 
@@ -50,6 +50,8 @@ def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None):
         k = corr.read(f)
         probes = {str(i): k}
         if i == 32:
+            if paired:
+                probes["before"] = (before * f).sum(1, keepdim=True).float()
             probes.update(erase=t.zeros_like(k), shift=corr.read(f.roll(1, 0)))
         for name, p in probes.items():
             u = net.choose(h, mom.modal(p))
@@ -75,6 +77,8 @@ def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None):
                 else:
                     corr.update(f, k, e, True)
                 mom.update(e)
+                if paired and i == 15:
+                    before = corr.weights.clone()
     print(
         json.dumps(
             dict(

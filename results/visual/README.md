@@ -34,3 +34,20 @@ The final two commands require a local clone of Cozystone/ATANOR_The-Creator con
     python -m experiments.scale_report
 
 The third command produces scale/counts.jsonl on stdout. The last reads the stored results, printing late A/B, return, erase, shift, sign and pass in seed/order/body order.
+
+## Paired retention and multiple views
+
+[Protocol](../../docs/PAIRED_VIEWS.md). The previous raw counts were reproduced exactly. Far reach on the same return images, using pre-B response weights and the same final response energy, then final weights. Before weights are evaluator-only.
+
+| History views | Return views | Before | After | Original bank |
+|---|---|---:|---:|---|
+| 1 | 1 | .951 | .878 | 0/8 |
+| 3 | 3 | .955 | .927 | 8/8 |
+| 3 | 1 | .948 | .874 | diagnostic |
+| 1 | 3 | .955 | .918 | diagnostic |
+
+The return-only change recovered 82% of the mean gain. This suggests sensitivity to the current image. It does not prove that stored knowledge is intact. Multiple views are normalized mean features of three synthetic frames at fixed bearing, not autonomous fixation or learned tracking. Cost triples for image processing.
+
+Fresh three-view bank .955 before, .931 after, **6/8, below gate**. Both misses share seed 2 body 0 across orders. Late A 1.0 vs return 227/239 (.94979) fails the original five-point gate even though the paired drop is smaller. Two network seeds only. No threshold changes.
+
+Run python -m experiments.scale_reach --paired with no extra flags (paired), --views (views), --views --fresh (pvfresh), --views --cross (pvhistory), --cross (pvreturn). The cross evaluator changes view count at return only. The network never receives round indices. Save stdout under scale with matching .jsonl names. Run python -m experiments.paired_report for late A/B, paired before, return, erased, shifted, sign accuracy and gate.
