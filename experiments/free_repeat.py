@@ -24,12 +24,13 @@ def act(m, w, h, locked=False, enforce=False):
     delta = []
     light = 1.0
     offset = len(w._log)
-    for j in range(16 + abs(a - 16)):
+    pulses = getattr(m, "pulses", None)
+    for j in range(len(pulses[a]) if pulses else 16 + abs(a - 16)):
         if locked:
             # Prevent a second taste until physical separation. Outside,
             # the world's original dwell code resets the counter to zero.
             w._h.dwell["bud"] = -1
-        s, b, end = w.step(torque(a, j))
+        s, b, end = w.step(pulses[a][j] if pulses else torque(a, j))
         delta.append(float(b[1]))
         light = min(light, float(s[64]))
         if end:

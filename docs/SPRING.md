@@ -827,3 +827,14 @@ eligible, retry increase >=15pp, exactly one retry then good after
 one omission >=50% of eligible, excessive retries after success <=10%
 of eligible. Two omissions exploratory. Time and relocation diagnostics
 never replace original 60-tick fixed site gate. No action labels.
+
+Rest transfer improves fixed-site retry then good to 26/59,30/60,
+41/64,35/64. One group misses. Double omission zero timely completions.
+Training proxy shuffled layout each movement. Continue history2 with
+persistent relative layouts and intermittent sensory delivery (no agent
+flag). Learn continuation on actual sampled next image instead of
+independent next layout. Same GRU, motor, 6000 updates and Adam defaults.
+Paired control frozen rest. Fresh 723900..963, 724000..063 same gates.
+Record two omissions and no-deadline variant separately. Adequate
+double repair would require >=50% exact then good per eligible too.
+No claim of general stopping from the one-omission gate alone.
