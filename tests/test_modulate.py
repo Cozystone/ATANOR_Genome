@@ -35,3 +35,13 @@ def test_recurring_matches_stream():
     assert t.equal(x, y)
     assert t.equal(a[:, :, [0, 4]], b[:, :, [0, 4]])
     assert not t.equal(a, b)
+
+
+def test_competing_writes():
+    model = Modulator(True)
+    x = t.randn(9, 2, 16)
+    w = model.writes(x)
+    t.testing.assert_close(w.sum(1), t.ones(9))
+    t.testing.assert_close(w.flip(1), model.writes(x.flip(1)))
+    w[:, 0].sum().backward()
+    assert model.out.weight.grad[1].norm() > 0

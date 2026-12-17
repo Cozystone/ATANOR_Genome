@@ -11,11 +11,18 @@ from .volatility import vision, signals
 from .self_motion import grid, scene, remaining, command, Rotor, hit, LIVE, frames
 
 
+class HalfWrite(Modulator):
+    def writes(self, context):
+        return context.new_full(context.shape[:2], 0.5)
+
+
 @t.no_grad()
 def run(seed, b, name="modulate"):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
-    model = Modulator()
+    model = HalfWrite() if name == "half" else Modulator(name == "competitive")
+    if name == "half":
+        name = "competitive"
     model.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     eye = vision(seed)
     t.manual_seed(bank)
@@ -155,7 +162,15 @@ def score(data):
 
 
 if __name__ == "__main__":
-    name = "recurring" if "--recurring" in sys.argv else "modulate"
+    name = (
+        "competitive"
+        if "--competitive" in sys.argv
+        else "recurring"
+        if "--recurring" in sys.argv
+        else "modulate"
+    )
+    if "--half" in sys.argv:
+        name = "half"
     folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):

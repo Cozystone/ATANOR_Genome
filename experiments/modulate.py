@@ -9,20 +9,25 @@ from .ongoing import mechanics, remaining
 
 
 class Modulator(nn.Module):
-    def __init__(self):
+    def __init__(self, competitive=False):
         super().__init__()
+        self.competitive = competitive
         self.cell = nn.GRUCell(22, 16)
         self.out = nn.Linear(16, 2)
 
     def weights(self, context):
         return self.out(context)[..., 0].softmax(1)
 
+    def writes(self, context):
+        logits = self.out(context)[..., 1]
+        return logits.softmax(1) if self.competitive else logits.sigmoid()
+
     def update(self, core, state, cue, h, obs, context, full=False):
         data = obs[:, None].expand(-1, 2, -1)
         context = self.cell(
             t.cat([h, data], 2).flatten(0, 1), context.flatten(0, 1)
         ).reshape_as(context)
-        w = self.out(context)[..., 1].sigmoid()
+        w = self.writes(context)
         prop = step(
             core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
         ).reshape_as(state)
@@ -71,12 +76,13 @@ def batch(n, l, maps, shifts=None):
     return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
 
 
-def train(seed, recurring=False):
+def train(seed, recurring=False, competitive=False):
+    recurring = recurring or competitive
     shifts = t.Generator().manual_seed(495000 + seed) if recurring else None
-    name = "recurring" if recurring else "modulate"
+    name = "competitive" if competitive else "recurring" if recurring else "modulate"
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
-    model = Modulator()
+    model = Modulator(competitive)
     predictor = nn.Linear(16, 1)
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     n, l = 64, 64

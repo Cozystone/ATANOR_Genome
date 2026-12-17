@@ -6,13 +6,13 @@ import numpy as np
 from .modulate_run import score
 
 
-def compare(folder):
+def compare(folder, reference="modulate"):
     rows = []
     for s in (1, 2):
         for b in (0, 1):
             base, new = [
                 json.loads((Path("results") / f / f"{s}_{b}.json").read_text())
-                for f in ("modulate", folder)
+                for f in (reference, folder)
             ]
             assert base["bank"] == new["bank"]
             for k in ("hits", "weights", "probes"):
@@ -38,7 +38,7 @@ def writes(seed, name):
     from .modulate import load, Modulator, batch, recall
 
     core, maps = load(seed)
-    m = Modulator()
+    m = Modulator(name == "competitive")
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     t.manual_seed(496000 + seed)
     n = 512
@@ -51,6 +51,6 @@ def writes(seed, name):
             state, ctx = m.update(
                 core.cell, state, cue[:, i], recall(state, cue[:, i]), obs[:, i], ctx
             )
-            values.append(m.out(ctx)[..., 1].sigmoid())
+            values.append(m.writes(ctx))
     w = t.stack(values)[-16:]
     return [w.mean().item(), (w[:, :, 0] - w[:, :, 1]).abs().mean().item()]
