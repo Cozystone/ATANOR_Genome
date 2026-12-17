@@ -37,7 +37,7 @@ if __name__ == "__main__":
     check()
 
 
-def trial(seed, gear, novel=False):
+def trial(seed, gear, novel=False, mode=None):
     import torch as t
     import json, sys
     from pathlib import Path
@@ -55,7 +55,10 @@ def trial(seed, gear, novel=False):
     eye = vision(seed)
     t.manual_seed(bank)
     patterns = rotation(t.randn(2, n, 4, 4))
-    mix = wiring(novel)
+    from .views import Views
+
+    views = Views(n, bank, mode) if mode else None
+    mix = t.eye(16) if views else wiring(novel)
     idx = np.arange(n)
     q = grid()[gear].expand(n, -1).cuda()
     pos = eye(
@@ -89,7 +92,13 @@ def trial(seed, gear, novel=False):
             raw = paired_render(
                 *[patterns[f, idx, ids[:, f]] for f in range(2)], t.randn(n, 8), mix
             )
-            e = cues(raw, maps).repeat(2 * k, 1, 1)
+            if views:
+                x, y = views.observe(raw)
+                e = views.encode(x, y, maps, test)
+                if not test:
+                    views.update(x, y)
+            else:
+                e = cues(raw, maps).repeat(2 * k, 1, 1)
             signs = np.stack([effects[idx, f, ids[:, f]] for f in range(2)])
             sign = np.tile(signs[order].flatten(), k)
 
@@ -150,6 +159,8 @@ def trial(seed, gear, novel=False):
                     )
                 arm.advance(np.zeros(2 * n), 14)
     folder = Path("results/remixed" if novel else "results/combinations")
+    if mode:
+        folder = Path("results") / mode
     folder.mkdir(exist_ok=True)
     arr = np.array(report).reshape(3, 4, 3, 2, 6).sum(1)
     (folder / f"{seed}_{gear}.json").write_text(json.dumps(arr.tolist()))
@@ -161,4 +172,12 @@ if __name__ == "__main__":
 
     with torch.no_grad():
         for gear in (0, 1):
-            trial(int(sys.argv[1]), gear, "--novel" in sys.argv)
+            mode = next(
+                (
+                    m
+                    for m in ("two_views", "paired_views", "lag_views")
+                    if "--" + m in sys.argv
+                ),
+                None,
+            )
+            trial(int(sys.argv[1]), gear, "--novel" in sys.argv, mode)
