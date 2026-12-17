@@ -53,6 +53,11 @@ def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
     meals = {e["k"]: e["change"] for e in w._log if e["type"] == "fruit"}
     row["repaired"] = sum(v < 0 and meals.get(k + 1, 0) > 0 for k, v in meals.items())
     flips = [e["k"] for e in w._log if e["type"] == "round" and e["flipped"]]
+    opportunities = [k for k in flips if meals.get(k, 0) < 0 and k + 1 not in flips]
+    row["opportunity_life"] = int(bool(opportunities))
+    row["survived_flip"] = int(bool(flips) and not row["died"])
+    row["repair_life"] = int(any(meals.get(k + 1, 0) > 0 for k in opportunities))
+    row["joint"] = row["repair_life"] * (1 - row["died"])
     row["flips"] = len(flips)
     row["flip_next"] = sum(meals.get(k + 1, 0) > 0 for k in flips)
     if audit:
