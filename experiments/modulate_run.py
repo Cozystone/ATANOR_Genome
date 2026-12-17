@@ -22,6 +22,13 @@ def run(seed, b, name="modulate", audit=None, matched=False):
     if matched:
         bank = 513000 + seed
     core, maps = load(seed)
+    from .calibrate import NAMES, features, head
+
+    correction = None
+    if name in NAMES:
+        correction = head()
+        correction.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+        name = "own_pair"
     muted = name == "muted"
     if muted:
         name = "prospective"
@@ -120,7 +127,10 @@ def run(seed, b, name="modulate", audit=None, matched=False):
             ).tolist()
         )
         belief = (w[:, :, None] * h).sum(1)
-        u = command(core.first(belief))
+        logits = core.first(belief)
+        if correction is not None:
+            logits[: 2 * n] += correction(features(belief[: 2 * n], ctx[: 2 * n]))
+        u = command(logits)
         start = arm.state.copy()
         a = 0.13 * u.numpy().ravel() * sign
         trace = []
@@ -270,6 +280,8 @@ if __name__ == "__main__":
         "first_only",
         "renewal",
         "periodic",
+        "calibrated",
+        "displaced",
         "own_pair",
         "yoked_pair",
     ):
