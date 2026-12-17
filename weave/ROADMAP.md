@@ -49,3 +49,16 @@ streams, with no architecture changes except input shape. One-step
 uses one command, nine-step uses all nine. Six seeds, same criteria.
 This is an exploratory transfer check, not a new held-out Isaac set.
 No tuning. If either fails, stop architecture promotion.
+## 03 continuity, direct transfer from Genome
+One A then B trajectory, no restarts during a recording, weights and
+optimizer carried across both. Same two development Isaac recordings.
+Use first 3/4 of each only for learning; final quarter of each read
+without writes after A and after B. No sample duplication for growth.
+Shared visible pair and motor command. E17 ATCU Stream gets its normal
+recurrent context in each test. Compare signed WEAVE, plus local
+fast error readout with Gram protection (E03 inverse endpoint and
+E13 statistics), diagonal ablation and E17 port. Score before writes.
+No task label, hand-picked protected channel, or replay. Require lower
+old A error after B than plain AND diagonal and lower B error than
+before B in 5/6 seeds 17001-6. Report drift, copy and readout wipe.
+Not long-term proof, not ATCU proper trained across long gradients.
