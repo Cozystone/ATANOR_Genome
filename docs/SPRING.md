@@ -677,3 +677,16 @@ window, keeping acting base and all visual inputs unchanged. Compare on
 same executed commands for sensory error and across lives for behavior.
 Swap repeated in loop. Distinct histories after first divergence. No
 private-correction claim without consistent error and choice effects.
+
+### Astra | close the executed forecast path within the same assay
+The interim base-feedback control passed random partner 594/663 and
+623/663 but forecast exchange did not impair behavior. It used a scouting
+pass and fed back the local base rather than the executed forecast.
+Register final arm: exact sequential actions and signed innovations
+from the final prediction. Matched direct predictor sees identical
+feedback protocol. Same budgets, training data, gates and starts.
+Exchange only the predicted response used in recurrent updates with
+the other network prediction for the same executed command (shadow
+receives exactly the actual action stream). Compare same movement errors,
+future choices, stale vs updated memory, forks and color channel permutation.
+No additional architecture sweep or held starts on failure.

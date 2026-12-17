@@ -17,7 +17,8 @@ class Body:
         self.trace = np.zeros((30, 3), np.float32)
         self.d = np.zeros(30, np.float32)
         self.h = t.zeros(1, 1, 32)
-        self.j = 0
+        self.j = 29
+        self.errors = []
         self.last = None
 
     def act(self, m, x, body, mode):
@@ -32,6 +33,8 @@ class Body:
                 value = t.tensor(
                     [[float(self.d.sum() - 30 * np.median(self.d))]], dtype=t.float32
                 )
+                if hasattr(self, "previous"):
+                    self.errors.append([(x - float(value)) ** 2 for x in self.previous])
                 _, self.h = m.update(old, prior, a, value, self.h)
             c, b = m.encode(
                 t.from_numpy(x[:64]).reshape(1, 1, 2, 32),
@@ -42,6 +45,16 @@ class Body:
                 r = t.zeros_like(r)
             if mode == "stale" and self.last is not None:
                 r = m.read(c, b, self.oldh)
+            if hasattr(m, "peer"):
+                _, other = m.peer.encode(
+                    t.from_numpy(x[:64]).reshape(1, 1, 2, 32),
+                    t.from_numpy(self.trace)[None, None],
+                )
+                alt = m.read(c, other, self.h)
+                ix = m.score(b, r).argmax()
+                self.previous = [float(m.score(b, q).flatten()[ix]) for q in (r, alt)]
+                if mode == "exchange":
+                    r = alt
             self.oldh = self.h
             a = m.score(b, r).argmax(-1)
             self.last = c, b, a
@@ -98,7 +111,11 @@ def life(m, seed, regime, mode, live):
     finally:
         if view:
             view.close()
-    return tally(world), pair
+    row = tally(world)
+    if actor.errors:
+        row["errors"] = len(actor.errors)
+        row["own_loss"], row["other_loss"] = np.sum(actor.errors, 0).tolist()
+    return row, pair
 
 
 @t.no_grad()
@@ -106,10 +123,15 @@ def run(seed, direct=False, live=False):
     t.set_num_threads(1)
     m = Agent(direct)
     m.load_state_dict(t.load(f"runs/social_{seed}_{int(direct)}.pt", weights_only=True))
-    root = Path("results/social_loop")
+    if not direct:
+        m.peer = Agent()
+        m.peer.load_state_dict(
+            t.load(f"runs/social_{3 - seed}_0.pt", weights_only=True)
+        )
+    root = Path("results/social_corrected")
     root.mkdir(exist_ok=True)
     data = {}
-    for mode in ["full"] if direct else ["full", "base", "stale"]:
+    for mode in ["full"] if direct else ["full", "exchange", "base", "stale"]:
         for r in (
             ["random", "able", "independent", "alone", "masked", "scrambled"]
             if mode == "full"
@@ -129,6 +151,7 @@ def run(seed, direct=False, live=False):
             )
             row = pool(rows)
             data[mode + "_" + r] = row
+            data["raw_" + mode + "_" + r] = rows
             if mode == "full" and r == "random":
                 data["pairs"] = pairs
             print(
