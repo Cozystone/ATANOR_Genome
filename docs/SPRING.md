@@ -749,3 +749,13 @@ mask costs >=15pp across all volatile starts. Death is not a behavior.
 Count every started opportunity including misses, disclose censoring.
 Single fit 6000 updates per seed. No threshold tuning. These are active
 sensing gates, not self-consciousness or survival gates.
+
+Initial arm fails. In the first 32 starts seed 1 had 123 successful
+fruits and 59 noncompletions after a volatile sample, zero wrong fruits.
+At reset the blank retina forces identical action scores. Argmax takes
+the extreme negative pulse and expends 26 ticks without fresh input.
+One motor-interface falsification, no retraining or selection: use the
+existing consequence_eval equal-max symmetry control (least torque for
+exact ties), and the existing variable pulse interface (duration of
+torque plus 16 coast ticks) as a 2x2 factorial. No condition on stimulus,
+belief or contact. Same starts and gates. Separate exploration only.
