@@ -243,6 +243,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     timed = "--visual-timing" in sys.argv
     if timed:
         assert "--mixed-reach" in sys.argv
+    online = "--online-motion" in sys.argv
     mixed = None
     if "--mixed-reach" in sys.argv:
         from .mixed_reach import Mixed, reachable
@@ -285,7 +286,13 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed = JointTiming(seed, code, n, spring, composed=composed)
             else:
                 assert not composed
-                mixed = ContactTiming(seed, code, n, spring)
+                if online:
+                    from .online_motion import Online
+
+                    mixed = Online(seed, code, n, spring)
+                    mixed.relative = "--relative-motion" in sys.argv
+                else:
+                    mixed = ContactTiming(seed, code, n, spring)
             if "--cross-motion" in sys.argv:
                 assert "--joint" in sys.argv
                 mixed.cross = True
@@ -419,6 +426,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 z = arm.advance(raw, duration, trace)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+            if online and j == 2:
+                mixed.predict(control, h, hist)
             if mixed:
                 mixed.move(hist[:, -1:])
             if streaming:
@@ -478,6 +487,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             ok = contact(linear, target, arm.state[:, 1:3].sum(1)).reshape(6, n)
         else:
             ok = hit(target, arm.state[:, 1]).reshape(6, n)
+        if online:
+            mixed.learn(ok)
         if (
             capture is None
             and "--quiet" not in sys.argv
@@ -562,6 +573,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 **(dict(reserve=True) if "--reserve" in sys.argv else {}),
                 **(dict(optional=True) if optional else {}),
                 **(dict(selected=True) if "--selected" in sys.argv else {}),
+                **(dict(plastic=mixed.audit) if online else {}),
                 **(dict(timing=mixed.diagnostics) if timed else {}),
                 **(dict(mixed_reaches=mixed.rows) if mixed else {}),
                 **(dict(streaming=True) if streaming else {}),

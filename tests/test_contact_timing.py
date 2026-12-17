@@ -45,3 +45,24 @@ def test_consistency_matches_signed_travel_without_teacher_gradients():
     loss.backward()
     assert loss.item() == 1 and student.grad.item() == -4
     assert scale.grad is None
+
+
+def test_online_motion_is_individual_and_relative_at_rest():
+    from experiments.online_motion import Online
+    from experiments.visual_remap import Remap
+
+    model = Online.__new__(Online)
+    model.single = Remap().requires_grad_(False)
+    model.n = 3
+    model.relative = True
+    model.delta = t.nn.Parameter(t.randn(2, 3, 17, 64))
+    model.codebook = t.randn(6, 3, 17)
+    model.state = model.codebook[model.lanes].clone()
+    expected = model.single(model.codebook[:5], t.zeros(5, 3, 1))
+    with t.no_grad():
+        model.move(t.zeros(18, 1))
+        t.testing.assert_close(model.codebook[:5], expected)
+        model.move(t.ones(18, 1))
+    grad = t.autograd.grad(model.state[0, 1].sum(), model.delta)[0]
+    assert grad[0, 1].abs().sum() > 0
+    assert not grad[1].any() and not grad[0, [0, 2]].any()

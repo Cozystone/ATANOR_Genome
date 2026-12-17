@@ -200,6 +200,8 @@ class ContactTiming(Timed):
                 motor[lane, self.hidden] = self.codebook[lane, self.hidden]
                 continue
             r, w = model(x, y, extra)
+            if lane == 1 and hasattr(self, "trace_read"):
+                self.trace_read(x, r, w)
             motor[lane] = t.lerp(x[0], self.codebook[lane], r)
             source = (
                 x[1].roll(2, 0)
