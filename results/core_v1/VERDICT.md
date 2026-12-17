@@ -403,3 +403,14 @@ Required each object's pre-satiation channel accuracy >=90%, first >=85%, correc
 |GRU|100|100|99.37|100|100|50/50|49.76|2.13534|.42677|12/12|
 
 Permit phase 3 falsification tests. Shared mechanism succeeded, no ATCU advantage. Post-satiation raw increment MSE ATCU .03413 to .03975, GRU .03239 to .02966. Correct ordering does not establish calibrated predictions. Two opposite object codes, stable tactile identity, forced exposure, known life boundary and fixed equal-weight utility limit inference. No evidence yet for self-generated goals, reversal learning or retention across lives.
+
+## Phase 3 outcome reversal and return — Astra, passed
+
+Run python experiments/core_reversal.py. reversal_delta.json. Same a4d7647 training, 12 seeds 328102001–012, frozen slow weights, 512 paired histories per seed (1024 branches). Two initial contacts from .125 each, then decisions at .25/.375 or reverse to leave room for subsequent selective satiation. This initial choice differs from phase 2's post-satiation first choice. Clamp both stores back to that same pre-choice state after each test contact to isolate evidence. Swap effects without cue, execute initial choice once, read next choice, restore law without cue, execute corrected choice once, read again, then fill previously lower store with no further learning. Carry h and F, no reversal resets. A separate latency fork permits four contacts without affecting return. Matched controls omit just the relevant F write, retaining actual feedback into h. Required 90/85/85/80% per seed and majority sticking with worse correction when off. Last metric requires both pre/post choices correct.
+
+|model|initial %|correct %|contacts|return %|joint sat %|off stick %|off correct %|peak h|CPU p95 ms|pass|
+|---|---|---|---|---|---|---|---|---|---|---|
+|ATCU|94.702|99.976|1.00024|99.992|99.992|97.990|5.225|3.000001|.522|11/12|
+|GRU|99.308|100|1|100|100|96.737|2.848|2.135|.433|12/12|
+
+CPU maximum per-seed single decision p95. Raw increment MSE both objects initial/corrected/returned ATCU .002302/.001364/.001431, GRU .001212/.000462/.000593. ATCU 328102007 failed initial only (83.79%). Three ATCU branches needed two contacts, no censoring. This tests reacquisition after evidence, not latent recall before evidence. Antipodal objects make one contact diagnostic of both and no selective harm or spontaneous checking was tested. Same seeds as phase 2. Proceed to phase 4 exploration, no architectural superiority claim.
