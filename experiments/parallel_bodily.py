@@ -63,6 +63,7 @@ def train(
     retained=False,
     refine=False,
     sequential=False,
+    extended=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
@@ -102,7 +103,7 @@ def train(
         actor = Evidence(m)
     else:
         actor = None
-    for i in range(4000):
+    for i in range(8000 if extended else 4000):
         if refine:
             with t.no_grad():
                 rng = t.cuda.get_rng_state()
@@ -216,7 +217,7 @@ def train(
     if refine:
         name = "refined"
     if sequential:
-        name = "sequential"
+        name = "sequential_long" if extended else "sequential"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

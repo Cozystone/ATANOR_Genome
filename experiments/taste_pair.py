@@ -50,9 +50,9 @@ class Recorder:
         )
 
 
-def run(seed, live):
+def run(seed, live, name="temporal_body"):
     m = Temporal(seed)
-    m.load_state_dict(t.load(f"runs/temporal_body_{seed}.pt", weights_only=True))
+    m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     rows = []
     for i in range(64):
         a, b = Recorder(False), Recorder(True)
@@ -72,7 +72,7 @@ def run(seed, live):
                 a.actions[a.index : a.index + 1] != b.actions[b.index : b.index + 1],
             ]
         )
-    folder = Path("results/taste_pair")
+    folder = Path("results/taste_pair" if name=="temporal_body" else f"results/{name}_pair")
     folder.mkdir(exist_ok=True)
     (folder / f"{seed}.json").write_text(json.dumps(rows))
     print(

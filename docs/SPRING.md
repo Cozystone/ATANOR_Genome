@@ -422,3 +422,9 @@ remain, so this closes the history of evidence only.
 Sequential 52/46, immediate 15/14, masked 8/9 and cleared both zero.
 Seed one checked indiscriminately. Test 2x duration from same initialization,
 no checkpoint selection, same gates. Repeat 4000 and 8000 on 721000 bank.
+
+### Astra | continuous body
+8000 updates: 51/49 on development and 52/46 on fresh starts, no selective
+pass. Carry store at burst boundaries from START through 32 decisions,
+mask dead history and zero continuation on fatal outcomes. Retain synthetic
+32-tick approximations and independent scenes. Same gates at 4000.
