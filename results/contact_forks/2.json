@@ -1,0 +1,266 @@
+{
+  "volatile": {
+    "lives": 64,
+    "died": 61,
+    "ticks": 30231,
+    "rounds": 927,
+    "rounds_known": 409,
+    "rounds_unsure": 518,
+    "good": 572,
+    "bad": 273,
+    "timeout": 18,
+    "unfinished": 64,
+    "checks": 5,
+    "checks_known": 0,
+    "checks_unsure": 5,
+    "gained": 117.02999999999994,
+    "after_check": 5,
+    "after_check_good": 3,
+    "known_nocheck": 366,
+    "known_nocheck_good": 331,
+    "unsure_nocheck": 474,
+    "unsure_nocheck_good": 238,
+    "after_bad": 125,
+    "after_bad_good": 59,
+    "ticks_checked": 208,
+    "ticks_unchecked": 23183,
+    "meals_checked": 5,
+    "meals_unchecked": 840,
+    "repaired": 112,
+    "flips": 241,
+    "flip_next": 95,
+    "gained_per_life": 1.8285937499999991,
+    "meals_per_life": 8.9375
+  },
+  "stable": {
+    "lives": 64,
+    "died": 2,
+    "ticks": 74528,
+    "rounds": 2177,
+    "rounds_known": 1044,
+    "rounds_unsure": 1133,
+    "good": 1996,
+    "bad": 70,
+    "timeout": 47,
+    "unfinished": 64,
+    "checks": 5,
+    "checks_known": 0,
+    "checks_unsure": 5,
+    "gained": 584.83,
+    "after_check": 5,
+    "after_check_good": 3,
+    "known_nocheck": 966,
+    "known_nocheck_good": 939,
+    "unsure_nocheck": 1095,
+    "unsure_nocheck_good": 1054,
+    "after_bad": 33,
+    "after_bad_good": 30,
+    "ticks_checked": 208,
+    "ticks_unchecked": 57737,
+    "meals_checked": 5,
+    "meals_unchecked": 2061,
+    "repaired": 66,
+    "flips": 0,
+    "flip_next": 0,
+    "gained_per_life": 9.13796875,
+    "meals_per_life": 31.1875
+  },
+  "forks": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    null,
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    null,
+    null,
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    null,
+    null,
+    null,
+    null,
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    null,
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      0
+    ]
+  ]
+}

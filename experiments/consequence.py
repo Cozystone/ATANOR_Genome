@@ -100,6 +100,8 @@ def outcome(p, retina, pos, a, store, light, gains):
 
 
 def train(seed, name="consequence"):
+    if name not in ("consequence", "body_only", "aligned_body", "contact_cross"):
+        raise ValueError(name)
     t.manual_seed(521000 + seed)
     m = Consequence(seed).cuda()
     if name == "contact_cross":

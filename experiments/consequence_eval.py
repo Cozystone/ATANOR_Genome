@@ -9,7 +9,7 @@ from .contact_world.evaluator import tally, pool
 
 
 @t.no_grad()
-def life(m, seed, regime, clear=False, live=False):
+def life(m, seed, regime, clear=False, live=False, audit=None):
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
     h = t.zeros(1, 1, 16)
@@ -28,6 +28,8 @@ def life(m, seed, regime, clear=False, live=False):
             z = m.sense(t.tensor(sense[:64]).reshape(2, 32), a)
             s = t.full((33,), float(body[0]))
             i = m.predict(h[0].expand(33, -1), z, s)[:, 0].argmax().item()
+            if audit:
+                audit.before(w)
             light = 1.0
             for j in range(32):
                 sense, body, done = w.step(torque(i, j))
@@ -41,6 +43,8 @@ def life(m, seed, regime, clear=False, live=False):
                 obs = m.trace(
                     z[i], a[i], s[i], t.tensor(body[0]) - s[i], t.tensor(light)
                 )
+                if audit:
+                    audit.after(w, m, sense, body, h, z[i], a[i], s[i], light)
                 _, h = m.cell(obs.reshape(1, 1, -1), h)
     finally:
         if view:
@@ -51,6 +55,8 @@ def life(m, seed, regime, clear=False, live=False):
     flips = [e["k"] for e in w._log if e["type"] == "round" and e["flipped"]]
     row["flips"] = len(flips)
     row["flip_next"] = sum(meals.get(k + 1, 0) > 0 for k in flips)
+    if audit:
+        audit.finish(w)
     return row
 
 
