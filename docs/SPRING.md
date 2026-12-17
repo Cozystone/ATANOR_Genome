@@ -504,3 +504,9 @@ Interval 22/24 then 24/29, pooled 41/33 then 38/27 rejected.
 Use an additive bilinear skip from history+reserve times motor/retina
 in first hidden layer of sequential head. No semantics for individual
 features, output meanings and recurrence unchanged. Same gates and banks.
+
+### Astra | prospective sensory prediction
+Sequential control plus shared representation predicting sensory outcomes
+of a uniformly sampled later scene given current state and the later sensory
+field and candidate movement. No intervening outcomes, no clock or regime
+labels. Auxiliary head discarded at evaluation. Reuse starts/gates.
