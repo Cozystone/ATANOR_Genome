@@ -196,6 +196,9 @@ if __name__ == "__main__":
     if "--shared" in sys.argv:
         assert name in ("competitive", "interaction")
         name = "shared_" + name
+    for key in ("own_first", "permuted_first", "local_error", "swapped"):
+        if "--" + key in sys.argv:
+            name = key
     folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):

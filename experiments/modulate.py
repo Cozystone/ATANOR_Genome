@@ -28,6 +28,14 @@ class Modulator(nn.Module):
 
     def update(self, core, state, cue, h, obs, context, full=False):
         data = obs[:, None].expand(-1, 2, -1)
+        if hasattr(self, "forecast"):
+            error = (
+                self.forecast(h) * data[..., :1] - data[..., 1:4].sum(-1, True)
+            ).square()
+            if self.swap is not None:
+                mask = t.rand(len(h), 1, 1, generator=self.swap) < 0.5
+                error = t.where(mask, error.flip(1), error)
+            h = error.expand_as(h)
         if self.interaction:
             h = h * (
                 data[..., :1] * data[..., 1:4].sum(-1, True)
@@ -64,7 +72,7 @@ def recall(state, cue):
     return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
 
 
-def batch(n, l, maps, shifts=None):
+def batch(n, l, maps, shifts=None, stream=False):
     i = t.arange(n)[:, None]
     a, b = rotation(t.randn(2, n, 4, 4)).unbind()
     j, k = t.randint(4, (2, n, l))
@@ -81,11 +89,18 @@ def batch(n, l, maps, shifts=None):
     fixed = t.randint(2, (n, 2, 4))[i, which, item]
     sign = t.where(volatile, t.randint(2, (n, l)), fixed).float().unsqueeze(-1) * 2 - 1
     u, v = t.randint(3, (2, n, l, 1)).float() - 1
-    obs = motions(mechanics()[t.randint(2, (n,))], u, v, sign)
+    body = t.randint(2, (n,))
+    if stream:
+        return cues(x, maps), body, u, v, sign
+    obs = motions(mechanics()[body], u, v, sign)
     return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
 
 
-def train(seed, recurring=False, competitive=False, interaction=False, tied=False):
+def train(
+    seed, recurring=False, competitive=False, interaction=False, tied=False, local=None
+):
+    if local:
+        tied = True
     competitive = competitive or interaction or tied
     recurring = recurring or competitive
     shifts = t.Generator().manual_seed(495000 + seed) if recurring else None
@@ -105,6 +120,12 @@ def train(seed, recurring=False, competitive=False, interaction=False, tied=Fals
     model = Modulator(competitive, interaction, tied)
     predictor = nn.Linear(16, 1)
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
+    if local:
+        name = local
+        model.forecast = predictor
+        model.swap = (
+            t.Generator().manual_seed(498000 + seed) if name == "swapped" else None
+        )
     n, l = 64, 64
     for i in range(1000):
         cue, obs = batch(n, l, maps, shifts)
@@ -131,5 +152,12 @@ def train(seed, recurring=False, competitive=False, interaction=False, tied=Fals
 
 
 def variant(name):
+    if name in ("local_error", "swapped"):
+        model = Modulator(tied=True)
+        model.forecast = nn.Linear(16, 1)
+        model.swap = t.Generator().manual_seed(499000) if name == "swapped" else None
+        return model
+    if name in ("own_first", "permuted_first"):
+        return Modulator(tied=True)
     base = name.removeprefix("shared_")
     return Modulator(base == "competitive", base == "interaction", base != name)

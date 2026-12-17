@@ -92,3 +92,45 @@ def test_shared_allocation():
         shared.writes(c)[:, 0].sum().backward()
         assert shared.out.weight.grad[0].norm() > 0
         assert not shared.out.weight.grad[1].any()
+
+
+def test_sequential_motion_matches_parallel():
+    from experiments.own_first import movement
+    from experiments.modulate import batch
+    from experiments.ongoing import mechanics
+
+    t.manual_seed(493001)
+    g = t.Generator().manual_seed(495001)
+    maps = t.stack([t.eye(16)] * 2)
+    cue, body, u, v, sign = batch(64, 64, maps, g, stream=True)
+    t.manual_seed(493001)
+    g.manual_seed(495001)
+    x, target = batch(64, 64, maps, g)
+    assert t.equal(x, cue)
+    matrix = mechanics()[body]
+    vel = t.zeros(64, 1)
+    rows = []
+    for j in range(64):
+        obs, vel = movement(matrix, vel, u[:, j], v[:, j], sign[:, j])
+        rows.append(obs)
+    t.testing.assert_close(t.stack(rows, 1), target, rtol=1e-6, atol=1e-6)
+
+
+def test_local_error_has_no_identity_cue():
+    from experiments.modulate import variant
+
+    model = variant("local_error")
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(4, 2, 16, 16)
+    e = t.randn(4, 2, 16)
+    c = t.zeros(4, 2, 16)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    _, a = model.update(cell, s, e, h, obs, c)
+    _, b = model.update(cell, s.flip(1), e.flip(1), h.flip(1), obs, c)
+    t.testing.assert_close(a, b.flip(1))
+    model.weights(a)[:, 0].sum().backward()
+    assert model.forecast.weight.grad.norm() > 0
+    obs[:, 0] = 0
+    _, zero = model.update(cell, s, e, h, obs, c)
+    t.testing.assert_close(zero[:, 0], zero[:, 1])
