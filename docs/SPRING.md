@@ -224,3 +224,6 @@ Parent risk_shared_competitive. Before allocating an update, re-read each curren
 
 ### Temporal self-evidence preflight / Astra
 Frozen prospective on 504000+seed, first 64 reaches of motor_copy with own first, no switches. Evaluator only. Compare lower cumulative squared forecast error vs smaller proposed forecast drift and single latest error at reach 64, half credit ties. Require cumulative error identifies governing projection >=.75 in each seed and beats latest by .10. Break attribution by independent exchange at each reach, require .45-.55. If missed, reject this evidence as sufficient. No new memory in agent.
+
+### Recurrent evidence readout / Astra
+Use risk_shared_competitive training with its raw recurrent context. Replace final scalar read/write logit by a learned recurrent logit. Its innovation is a learned linear combination of the original output and squared error of its own first motion forecast. Its retention is sigmoid of the second context output, initialized as in parent. Compare with the same innovation and no retained logit. No sign, window or change indicator provided. Immediate and recurrent variants train from scratch on matched streams. Pass selection only if each late window in each cell >=.75 and late A improves .10 over immediate. All 00045c9 requirements for adoption. Close if missed. No claim that this architecture is innate.
