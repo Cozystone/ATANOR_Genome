@@ -199,6 +199,12 @@ if __name__ == "__main__":
     for key in ("own_first", "permuted_first", "local_error", "swapped"):
         if "--" + key in sys.argv:
             name = key
+    for key in ("stop_local_error", "stop_shared_competitive"):
+        if "--" + key in sys.argv:
+            name = key
+    for key in ("risk_local_error", "risk_shared_competitive"):
+        if "--" + key in sys.argv:
+            name = key
     folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):

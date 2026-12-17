@@ -134,3 +134,38 @@ def test_local_error_has_no_identity_cue():
     obs[:, 0] = 0
     _, zero = model.update(cell, s, e, h, obs, c)
     t.testing.assert_close(zero[:, 0], zero[:, 1])
+
+
+def test_stop_write_blocks_only_credit():
+    from experiments.modulate import variant
+
+    cell = t.nn.GRU(6, 16, batch_first=True).requires_grad_(False)
+    s = t.randn(4, 2, 16, 16)
+    e = t.randn(4, 2, 16)
+    c = t.randn(4, 2, 16)
+    h = recall(s, e)
+    obs = t.randn(4, 6)
+    for name in ("shared_competitive", "local_error"):
+        base = variant(name)
+        m = variant("stop_" + name)
+        m.load_state_dict(base.state_dict())
+        original, a = base.update(cell, s, e, h, obs, c)
+        stopped, b = m.update(cell, s, e, h, obs, c)
+        assert t.equal(original, stopped) and t.equal(a, b)
+        assert original.requires_grad and not stopped.requires_grad
+        m.weights(b)[:, 0].sum().backward()
+        assert m.out.weight.grad[0].norm() > 0
+
+
+def test_risk_equals_squared_mixture_error_plus_variance():
+    from experiments.modulate import individual_risk
+
+    pred = t.randn(64, 2, 1)
+    w = t.randn(64, 2).softmax(1)
+    obs = t.randn(64, 6)
+    y = pred[:, :, 0] * obs[:, :1]
+    mean = (w * y).sum(1)
+    var = (w * (y - mean[:, None]).square()).sum(1)
+    t.testing.assert_close(
+        individual_risk(pred, w, obs), var + (mean - obs[:, 1:4].sum(1)).square()
+    )

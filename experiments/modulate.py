@@ -11,6 +11,7 @@ from .ongoing import mechanics, remaining
 class Modulator(nn.Module):
     def __init__(self, competitive=False, interaction=False, tied=False):
         super().__init__()
+        self.stop_write = False
         self.tied = tied
         self.interaction = interaction
         self.competitive = competitive or interaction or tied
@@ -45,6 +46,8 @@ class Modulator(nn.Module):
             t.cat([h, data], 2).flatten(0, 1), context.flatten(0, 1)
         ).reshape_as(context)
         w = self.writes(context)
+        if self.stop_write:
+            w = w.detach()
         prop = step(
             core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
         ).reshape_as(state)
@@ -97,9 +100,16 @@ def batch(n, l, maps, shifts=None, stream=False):
 
 
 def train(
-    seed, recurring=False, competitive=False, interaction=False, tied=False, local=None
+    seed,
+    recurring=False,
+    competitive=False,
+    interaction=False,
+    tied=False,
+    local=None,
+    stop_write=False,
+    risk=False,
 ):
-    if local:
+    if local or stop_write or risk:
         tied = True
     competitive = competitive or interaction or tied
     recurring = recurring or competitive
@@ -126,6 +136,13 @@ def train(
         model.swap = (
             t.Generator().manual_seed(498000 + seed) if name == "swapped" else None
         )
+    if stop_write:
+        assert name in ("local_error", "shared_competitive")
+        model.stop_write = True
+        name = "stop_" + name
+    if risk:
+        assert name in ("local_error", "shared_competitive")
+        name = "risk_" + name
     n, l = 64, 64
     for i in range(1000):
         cue, obs = batch(n, l, maps, shifts)
@@ -134,14 +151,26 @@ def train(
         seq = []
         for j in range(l):
             h = recall(state, cue[:, j])
-            seq.append((h * model.weights(context).unsqueeze(-1)).sum(1))
+            if risk:
+                seq.append(
+                    individual_risk(predictor(h), model.weights(context), obs[:, j])
+                )
+            else:
+                seq.append((h * model.weights(context).unsqueeze(-1)).sum(1))
             state, context = model.update(
                 core.cell, state, cue[:, j], h, obs[:, j], context
             )
         loss = (
-            (predictor(t.stack(seq, 1)) * obs[:, :, :1] - obs[:, :, 1:4].sum(-1, True))
-            .square()
-            .mean()
+            t.stack(seq).mean()
+            if risk
+            else (
+                (
+                    predictor(t.stack(seq, 1)) * obs[:, :, :1]
+                    - obs[:, :, 1:4].sum(-1, True)
+                )
+                .square()
+                .mean()
+            )
         )
         opt.zero_grad()
         loss.backward()
@@ -151,7 +180,18 @@ def train(
     t.save(model.state_dict(), f"runs/{name}_{seed}.pt")
 
 
+def individual_risk(predictions, weights, obs):
+    errors = predictions.squeeze(-1) * obs[:, :1] - obs[:, 1:4].sum(-1, True)
+    return (weights * errors.square()).sum(1)
+
+
 def variant(name):
+    if name.startswith("risk_"):
+        return variant(name[5:])
+    if name.startswith("stop_"):
+        m = variant(name[5:])
+        m.stop_write = True
+        return m
     if name in ("local_error", "swapped"):
         model = Modulator(tied=True)
         model.forecast = nn.Linear(16, 1)
