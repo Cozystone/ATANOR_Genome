@@ -433,3 +433,11 @@ mask dead history and zero continuation on fatal outcomes. Retain synthetic
 Continuous exposure 34/26 and 32/29. Against sequential 4000 change
 only the reserve input to the recurrent update (zero). Keep prediction
 conditioned on current reserve. Same gates, both start banks.
+
+### Astra | motor tie diagnostic only
+721000 sequential death review. 9 and 10 lives with zero good meals and
+only six first-round bud contacts per seed. Blank camera leads to exact
+33-way forecast tie, argmax index zero gives maximal negative torque.
+Test symmetry of exact maximum set via nearest maximizing command to
+centroid, all steps. Diagnostic only, no learning credit or adoption.
+Use 720400 and 721000. Primary goal unchanged.

@@ -41,6 +41,11 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
+class Context(Temporal):
+    def trace(self, z, a, s, d, light):
+        return super().trace(z, a, t.zeros_like(s), d, light)
+
+
 class SelfForecast(Temporal):
     def __init__(self, seed):
         super().__init__(seed)
@@ -65,10 +70,13 @@ def train(
     sequential=False,
     extended=False,
     continuous=False,
+    context=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        SelfForecast(seed)
+        Context(seed)
+        if context
+        else SelfForecast(seed)
         if self_feedback
         else Temporal(seed)
         if temporal
@@ -233,6 +241,8 @@ def train(
         name = "sequential_long" if extended else "sequential"
     if continuous:
         name = "continuous"
+    if context:
+        name = "context"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

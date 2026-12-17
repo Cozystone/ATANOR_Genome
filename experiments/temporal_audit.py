@@ -1,7 +1,7 @@
 import sys, json
 from pathlib import Path
 import torch as t
-from .parallel_bodily import SelfForecast, Temporal, life, pool, REGIMES
+from .parallel_bodily import Context, SelfForecast, Temporal, life, pool, REGIMES
 
 
 def run(
@@ -14,7 +14,13 @@ def run(
     arm=None,
     bank=None,
 ):
-    m = SelfForecast(seed) if feedback else Temporal(seed)
+    m = (
+        Context(seed)
+        if arm == "context"
+        else SelfForecast(seed)
+        if feedback
+        else Temporal(seed)
+    )
     name = "experienced_body" if experienced else "temporal_body"
     if comparison:
         name = comparison
