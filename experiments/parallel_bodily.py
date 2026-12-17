@@ -42,9 +42,9 @@ class Temporal(Horizon):
 
 
 class Contrast(Temporal):
-    def predict(self,h,z,s):
-        near,change=self.head(t.cat([h,z,s[...,None]],-1))[...,:2].unbind(-1)
-        return t.stack((near if self.near else near+change,near),-1)
+    def predict(self, h, z, s):
+        near, change = self.head(t.cat([h, z, s[..., None]], -1))[..., :2].unbind(-1)
+        return t.stack((near if self.near else near + change, near), -1)
 
 
 class Motor(Temporal):
@@ -89,10 +89,13 @@ def train(
     motor=False,
     contrast=False,
     mismatch=False,
+    persistent=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
-        Contrast(seed) if contrast else Motor(seed)
+        Contrast(seed)
+        if contrast
+        else Motor(seed)
         if motor
         else Context(seed)
         if context
@@ -103,12 +106,12 @@ def train(
         else Horizon(seed)
     ).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
-    extra=[]
+    extra = []
     if mismatch:
         with t.random.fork_rng():
-            error=nn.Linear(64,16).cuda()
-        extra=list(error.parameters())
-    opt = t.optim.Adam([*m.parameters(), *val.parameters(),*extra])
+            error = nn.Linear(64, 16).cuda()
+        extra = list(error.parameters())
+    opt = t.optim.Adam([*m.parameters(), *val.parameters(), *extra])
     p = paths().cuda()
     c = t.tensor(CENTRES, dtype=t.float32, device="cuda")
     n, l = 32, 32
@@ -137,6 +140,10 @@ def train(
         actor = Evidence(m, continuous)
     else:
         actor = None
+    if persistent:
+        from .persistent_scenes import Scenes
+
+        actor = Scenes(m)
     for i in range(8000 if extended else 4000):
         if refine:
             with t.no_grad():
@@ -205,8 +212,8 @@ def train(
                 t.cat([after.view(n, l, 33, 16), outs[..., None]], -1)
             ).squeeze(-1)
             if contrast:
-                baseline=val(t.cat([hx,outs[...,None]],-1)).squeeze(-1)
-                future = (future-baseline)*(outs>0)-delta
+                baseline = val(t.cat([hx, outs[..., None]], -1)).squeeze(-1)
+                future = (future - baseline) * (outs > 0) - delta
             target = y[..., 0].detach().amax(2)
             if realized:
                 # Query the next independent layout at the actual ending store.
@@ -250,9 +257,9 @@ def train(
             )
             loss = (active * per_step).sum() / active.sum()
         if mismatch:
-            shared=m.head[:-1](t.cat([hx,zs,st[...,None]],-1))
-            target_error=(y[...,2:].detach()-m.encode(d)).square()
-            loss=loss+(error(shared)-target_error).square().mean()
+            shared = m.head[:-1](t.cat([hx, zs, st[..., None]], -1))
+            target_error = (y[..., 2:].detach() - m.encode(d)).square()
+            loss = loss + (error(shared) - target_error).square().mean()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -279,8 +286,12 @@ def train(
         name = "context"
     if motor:
         name = "motor"
-    if contrast: name="contrast"
-    if mismatch: name="mismatch"
+    if contrast:
+        name = "contrast"
+    if mismatch:
+        name = "mismatch"
+    if persistent:
+        name = "persistent"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

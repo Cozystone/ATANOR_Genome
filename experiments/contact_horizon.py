@@ -62,6 +62,8 @@ def sample(
     coin = rand() < 0.5
     initial = t.randint(2, (n, 1), device=p.device)
     s = rand()
+    if hasattr(actor, "generate"):
+        return actor.generate(p, c, pos, s, shade, coin, regime, initial)
     if sampler is not None:
         a = sampler(x, s)
     motor = getattr(actor, "motor", False)

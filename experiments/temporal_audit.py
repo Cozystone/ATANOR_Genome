@@ -1,7 +1,16 @@
 import sys, json
 from pathlib import Path
 import torch as t
-from .parallel_bodily import Contrast, Motor, Context, SelfForecast, Temporal, life, pool, REGIMES
+from .parallel_bodily import (
+    Contrast,
+    Motor,
+    Context,
+    SelfForecast,
+    Temporal,
+    life,
+    pool,
+    REGIMES,
+)
 
 
 def run(
@@ -15,7 +24,9 @@ def run(
     bank=None,
 ):
     m = (
-        Contrast(seed) if arm=="contrast" else Motor(seed)
+        Contrast(seed)
+        if arm == "contrast"
+        else Motor(seed)
         if arm == "motor"
         else Context(seed)
         if arm == "context"

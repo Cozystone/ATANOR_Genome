@@ -107,3 +107,34 @@ def test_empty_field_has_only_time_cost(monkeypatch):
     duration = 16 + (t.arange(33) - 16).abs()
     t.testing.assert_close(outs[:, 0], (s[:, 0, None] - duration * DRAIN).clamp(0, 1))
     t.testing.assert_close(end, outs.gather(-1, a[..., None]).squeeze(-1))
+
+
+def test_scenes_deplete_and_shift_without_new_layout(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.persistent_scenes import Scenes
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    m = Temporal(1)
+
+    # Fixture controller only. Command 21 moves about one radian.
+    def score(h, z, s):
+        out = t.zeros(*s.shape, 2)
+        out[:, 21, 0] = 1
+        return out
+
+    monkeypatch.setattr(m, "predict", score)
+    p = paths()
+    c = t.tensor(CENTRES).float()
+    pos = t.tensor([[[2.4, -1.6, 1.0], [1.0, -1.0, 2.0]]])
+    flags = t.zeros(1, 2, dtype=t.bool)
+    rule = t.zeros(1, 1, dtype=t.long)
+    x, a, s, end, light, outs, lights, d = Scenes(m).generate(
+        p, c, pos, t.ones(1, 2) * 0.6, flags, flags, rule, rule
+    )
+    t.testing.assert_close(d[0, 0, 21], t.tensor(-0.03))
+    angle = (2.4 - p[21, 20, 0] - c + t.pi) % (2 * t.pi) - t.pi
+    t.testing.assert_close(x[0, 1, 0], (-0.5 * (angle / 0.16).square()).exp())
+    t.testing.assert_close(outs.gather(-1, a[..., None]).squeeze(-1), end)

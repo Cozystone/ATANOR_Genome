@@ -487,3 +487,8 @@ persists up to deadline or fruit, depleted objects disappear, projected
 motion shifts remaining view. Contact is approximated by isolated pulses
 from rest, new trials begin at decision boundaries. No reward or change
 to deployment. Same 4000 updates, gates and two start banks.
+
+### Astra | average body over the choice interval
+Persistent 49/37 and 47/34. Return to sequential. Average whole after
+one and two moves (same initial whole), train with that target and act
+from it. No change to contact costs, no bonus. Same gates and banks.

@@ -25,8 +25,9 @@ def life(
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
     for _ in range(boot_delay):
-        sense,body,done=w.step(0.)
-        if done: break
+        sense, body, done = w.step(0.0)
+        if done:
+            break
     if mask:
         w = w.fork(mask=True)
     h = t.zeros(1, 1, 16)
