@@ -318,3 +318,14 @@ bb483e5 및 4e543a9 조건을 그대로 복원했다. hopper_disconnect.json의 
 |GRU-param|57.37/57.54/57.50|.23077/.07688/.16695|2256.3/2428.2/1986.6|218.62/2007.28|2.605|1.068375|
 
 급변과 복귀 두 구간에서 각각 동일 씨앗 6/6의 순위 보존과 총점이 GRU-param보다 높아 사전 선언한 교차 기준 통과. ATCU 평균 순위 75.91%, 총점 3331.28, 공통 MSE .140735. 중력 실험 대비 순위 −.06%p, 총점 −1.85%. 복귀 MSE는 GRU보다 높고 정상 p95는 이전 1ms 미만 선을 넘었다. 신규 학습 씨앗 검증은 아니다. ATCU는 외부 전진·생존 점수, GRU는 각도 점수를 유지했으므로 선택기 포함 시스템 비교로 한정한다. 자율적 목적 형성이나 모델 자체 우위는 미검증. 재시도 없음.
+
+## Hopper online continuation contrast — Astra, stopped
+
+fb2e212 torque protocol, seeds 328100601–606, 2048 each warm/random, normal, half torque, restored. hopper_experience.json contains seed and block measurements. Both models learn next observation MSE. From warm onwards accumulate separate sums/counts of actual next observations by terminated flag (time limit alone counts as continuing), and pooled componentwise sum of squares. Rank 16 uniform actions by predicted observation dotted with (continuing mean minus terminal mean) divided componentwise by pooled squares (floor 1e-12, empty mean zero). No reward, branch labels or explicit forward/health formula enters selection or training. Termination is an external experience signal and preference for continuity is imposed. Only evaluator branches measure 120 pair agreement with one-step forward plus survival. CPU excludes physics and evaluation, maximum phase/seed p95.
+
+|model|pair %|common MSE normal/shift/back|return|mean forward / survival|max h|p95 ms|
+|---|---|---|---|---|---|---|
+|ATCU 583|70.47|.145067/.065604/.218774|1850/2239/2222|108.81 / 1997.28|3.743|1.012|
+|GRU 424|69.21|.299700/.118131/.377172|1480/1930/1796|-268.12 / 2006.44|2.541|1.095|
+
+Failed to preserve both 75.91% and +1344.25 from archived aligned ATCU. Survival rose slightly but continuation alone did not recover forward preference. Scores are on-policy, not matched states. No retry.
