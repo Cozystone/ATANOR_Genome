@@ -104,6 +104,7 @@ def acquire(eye, texture, offset, stable, choice, seed, row=None):
 
 class Budget(Timed):
     def __init__(self, seed, code, n, spring, selected=False, optional=False):
+        self.reserve = None
         self.optional = optional
         super().__init__(seed, code, n, spring)
         with t.random.fork_rng(devices=[]):
@@ -125,6 +126,8 @@ class Budget(Timed):
             if self.optional
             else requests(scores.argmax(-1), seed)
         )
+        if getattr(self, "reserve", None) is not None:
+            policies = self.reserve.decide(i, seed, r, w, scores)
         tex = t.stack([f, texture])
         pos = t.tensor(np.stack([g, offset]))
         motor = h.view(6, self.n, 17)

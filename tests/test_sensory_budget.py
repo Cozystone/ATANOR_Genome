@@ -84,3 +84,17 @@ def test_optional_compacts_before_acquisition(monkeypatch):
     b.sense(0, None, None, t.zeros(24, 17), b.goal[0], t.zeros(4, 16))
     assert [len(row) for row in rows] == [4, 2, 2, 2]
     assert rows[1] == [0, 2]
+
+
+def test_one_pair_per_interval_and_no_future_input():
+    from experiments.reservation import Reserve
+
+    model = Reserve(t.tensor([0.0, 0.0, 0.5]))
+    scores = t.tensor([[0.1, 0.4], [0.5, 0.4], [0.2, 0.8], [0.2, 0.3]])
+    r = w = t.zeros(4, 1)
+    a = model.decide(0, 91, r, w, scores)
+    b = model.decide(1, 92, r, w, scores.flip(0))
+    assert a[1].tolist() == [2, 0, 1, 2]
+    for lane in [1, 2, 4]:
+        assert ((a[lane] == 2) ^ (b[lane] == 2)).all()
+    assert model.remaining is None

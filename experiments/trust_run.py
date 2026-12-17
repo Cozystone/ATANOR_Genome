@@ -269,6 +269,13 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             from .sensory_budget import Budget
 
             mixed = Budget(seed, code, n, spring, "--selected" in sys.argv, optional)
+            if "--reserve" in sys.argv:
+                assert optional
+                from .reservation import Reserve
+
+                mixed.reserve = Reserve(
+                    t.load(f"runs/reservation_{seed}.pt", weights_only=True)
+                )
         elif timed:
             from .visual_timing import Timed
 
@@ -539,6 +546,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(reserve=True) if "--reserve" in sys.argv else {}),
                 **(dict(optional=True) if optional else {}),
                 **(dict(selected=True) if "--selected" in sys.argv else {}),
                 **(dict(timing=mixed.diagnostics) if timed else {}),
