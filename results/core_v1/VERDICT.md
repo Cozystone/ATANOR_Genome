@@ -340,3 +340,14 @@ c7087a2 protocol, seeds 328100601–606, 2048 each random warmup / normal / half
 |GRU 424|67.02|.273660|1607.36/2208.85/1755.55|-125.57/1985.61|2.574|1.227|
 
 ATCU below archived 70.47% and +108.81. Consecutive errors concern different inputs, so easier transitions can mimic learning progress. Preference for error decreases was imposed, not autonomously discovered. No retry.
+
+## Hopper action influence vs zero torque — Astra, failed and stopped
+
+76cc351 protocol. Hopper-v5 seeds 328100601–606, random warmup/normal/half torque/recovery 2048 each. Score 16 actions by sum over channels of squared predicted difference from zero action divided by cumulative squared pre-update error on executed transitions (floor 1e-12). Same ordering as division by running MSE. No reward or counterfactual data in learning or selection. Simulator branches after selection test all 120 pairs against forward plus survival and separately against actual squared effect with the same channel weights. Ties half. Selected branch observation and gain error below 1e-9. CPU maximum seed-phase p95 excludes simulation and evaluation. Seed and block data in hopper_influence.json.
+
+|model|gain pair %|effect pair %|common MSE|return normal/shift/back|mean forward/survival|max h|p95 ms|
+|---|---|---|---|---|---|---|---|
+|ATCU 583|29.49|73.70|.098820|994.64/1300.33/968.24|-703.26/1794.17|3.821|1.412|
+|GRU 424|51.05|80.04|.145618|2007.08/2070.82/2248.97|104.87/2007.44|2.161|1.294|
+
+ATCU selected effect directional cosine .963, mean signed velocity -.343 vs absolute .345. Strong backward drift despite predictable intervention effects. Magnitude alone supplies no preferred sign or evidence of learning progress. Prior negative return alone did not establish immobility. Failed both c7087a2 comparisons and 1.1 ms limit. No retry.
