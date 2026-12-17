@@ -378,3 +378,12 @@ Physical matching rejected. Frozen temporal_body with coast. 720700..763. After 
 ### Astra | self-forecast feedback
 
 d56dad5 cue intervention failed context selectivity. Change one neural pathway. At update supply the candidate's own pre-action sensory forecast alongside the actual sensory encoding through zero-initialized learned connections. No rule computes reliability, trigger or direction. Detach forecast. Same initial parameters, commands and budget. Test coast on 720400 bank against temporal_coast. Require improved survival, fewer stable checks, higher volatile than stable and irrelevant check rates, and prior mask criteria. Re-test any positive signal with paired cue intervention. Original full gates remain.
+
+### Astra | self-forecast rejected for adoption
+
+720400 volatile 28/64 and 35/64 vs 31 and 32. Stable checks per round
+.399/.420 exceed volatile .348/.352. Mask 15 and 15 survivors. At 720700
+volatile survival 27 and 31 vs 21 and 26, but dark cue increases checks
+even in irrelevant (+27.0/+16.3 pp) vs volatile (+24.8/+10.2 pp).
+Run python -m experiments.cue_effect 1 --feedback and repeat for 2.
+Keep temporal_body as reference. See results/temporal_coast/README.md.

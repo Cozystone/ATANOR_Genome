@@ -66,6 +66,10 @@ def life(
                     else t.tensor(body[0]) - s[i],
                     t.tensor(light),
                 )
+                if hasattr(m, "observe"):
+                    obs = m.observe(
+                        h[0, 0], z[i], s[i], m.innovation(changes), t.tensor(light)
+                    )
                 if audit:
                     audit.after(w, m, sense, body, h, z[i], a[i], s[i], light)
                 _, h = m.cell(obs.reshape(1, 1, -1), h)

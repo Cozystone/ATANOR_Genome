@@ -1,20 +1,24 @@
 import sys, json
 from pathlib import Path
 import torch as t
-from .parallel_bodily import Temporal, life, pool, REGIMES
+from .parallel_bodily import SelfForecast, Temporal, life, pool, REGIMES
 
 
-def run(seed, variable, live, experienced=False, comparison=None):
-    m = Temporal(seed)
+def run(seed, variable, live, experienced=False, comparison=None, feedback=False):
+    m = SelfForecast(seed) if feedback else Temporal(seed)
     name = "experienced_body" if experienced else "temporal_body"
     if comparison:
         name = comparison
+    if feedback:
+        name = "self_forecast"
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     root = Path("results", "temporal_coast" if variable else "temporal_audit")
     if experienced:
         root = Path("results/experienced_coast")
     if comparison:
         root = Path("results", name + "_transfer")
+    if feedback:
+        root = Path("results/self_forecast_coast")
     root.mkdir(exist_ok=True)
     results = {}
     for mode in ("two", "mask", "near", "clear"):
@@ -58,4 +62,9 @@ def run(seed, variable, live, experienced=False, comparison=None):
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), "--coast" in sys.argv, "--live" in sys.argv)
+    run(
+        int(sys.argv[1]),
+        "--coast" in sys.argv,
+        "--live" in sys.argv,
+        feedback="--feedback" in sys.argv,
+    )

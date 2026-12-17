@@ -31,9 +31,27 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
-def train(seed, temporal=False, experienced=False, physical=False):
+class SelfForecast(Temporal):
+    def __init__(self, seed):
+        super().__init__(seed)
+        self.feedback = nn.Parameter(t.zeros(16, 32))
+
+    def observe(self, h, z, s, d, light):
+        first = self.project[0](t.cat([z, self.encode(d), t.stack([s, light], -1)], -1))
+        with t.no_grad():
+            predicted = self.head(t.cat([h, z, s[..., None]], -1))[..., 2:]
+        return self.project[1:](first + predicted @ self.feedback)
+
+
+def train(seed, temporal=False, experienced=False, physical=False, self_feedback=False):
     t.manual_seed(524000 + seed)
-    m = (Temporal(seed) if temporal else Horizon(seed)).cuda()
+    m = (
+        SelfForecast(seed)
+        if self_feedback
+        else Temporal(seed)
+        if temporal
+        else Horizon(seed)
+    ).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
     opt = t.optim.Adam([*m.parameters(), *val.parameters()])
     p = paths().cuda()
@@ -67,9 +85,17 @@ def train(seed, temporal=False, experienced=False, physical=False):
             t.testing.assert_close(outs.gather(2, a[..., None]).squeeze(2), end)
             t.testing.assert_close(lights.gather(2, a[..., None]).squeeze(2), light)
         z = m.sense(x, a)
-        states, _ = m.cell(
-            m.trace(z, a, s, d.gather(2, a[..., None]).squeeze(2), light)
-        )
+        actual = d.gather(2, a[..., None]).squeeze(2)
+        if self_feedback:
+            prev = s.new_zeros(1, n, 16)
+            seq = []
+            for j in range(l):
+                inp = m.observe(prev[0], z[:, j], s[:, j], actual[:, j], light[:, j])
+                _, prev = m.cell(inp[:, None], prev)
+                seq.append(prev[0])
+            states = t.stack(seq, 1)
+        else:
+            states, _ = m.cell(m.trace(z, a, s, actual, light))
         h = nn.functional.pad(states[:, :-1], (0, 0, 1, 0))
         zs = (
             (x @ m.focus.flatten(0, 1).T)
@@ -83,6 +109,8 @@ def train(seed, temporal=False, experienced=False, physical=False):
         v = val(t.cat([h, s[..., None]], -1)).squeeze(-1)
         with t.no_grad():
             tr = m.trace(zs, t.arange(33, device="cuda").expand_as(outs), st, d, lights)
+            if self_feedback:
+                tr = m.observe(hx, zs, st, d, lights)
             _, after = m.cell(tr.reshape(-1, 1, 6), hx.reshape(1, -1, 16).contiguous())
             delta = whole(outs) - whole(st)
             future = val(
@@ -105,6 +133,8 @@ def train(seed, temporal=False, experienced=False, physical=False):
         name = "experienced_body"
     if physical:
         name = "physical_body"
+    if self_feedback:
+        name = "self_forecast"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

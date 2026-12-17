@@ -4,7 +4,7 @@ from pathlib import Path
 import json, sys
 import torch as t
 import numpy as np
-from .parallel_bodily import Temporal, life, REGIMES
+from .parallel_bodily import SelfForecast, Temporal, life, REGIMES
 from .consequence import torque
 
 
@@ -31,6 +31,8 @@ class Cue:
         hits = []
         for value in (1.0, 0.0):
             obs = m.trace(z, a, s, self.innovation, t.tensor(value))
+            if isinstance(m, SelfForecast):
+                obs = m.observe(h[0, 0], z, s, self.innovation, t.tensor(value))
             _, state = m.cell(obs.reshape(1, 1, -1), h)
             zs = m.sense(t.tensor(sense[:64]).reshape(2, 32), t.arange(33))
             scores = m.predict(
@@ -57,10 +59,11 @@ class Cue:
         assert self.pending is None
 
 
-def run(seed, live):
-    m = Temporal(seed)
-    m.load_state_dict(t.load(f"runs/temporal_body_{seed}.pt", weights_only=True))
-    root = Path("results/cue_effect")
+def run(seed, live, feedback=False):
+    m = SelfForecast(seed) if feedback else Temporal(seed)
+    name = "self_forecast" if feedback else "temporal_body"
+    m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
+    root = Path("results/self_forecast_cue" if feedback else "results/cue_effect")
     root.mkdir(exist_ok=True)
     data = {}
     for regime in REGIMES:
@@ -98,4 +101,4 @@ def run(seed, live):
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), "--live" in sys.argv)
+    run(int(sys.argv[1]), "--live" in sys.argv, "--feedback" in sys.argv)

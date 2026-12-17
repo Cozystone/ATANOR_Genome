@@ -22,3 +22,21 @@ def test_innovation_ignores_constant_drift():
             seq = [drift] * n
             seq[n // 2] += 0.03
             t.testing.assert_close(Temporal.innovation(None, seq), t.tensor(0.03))
+
+
+def test_forecast_path_starts_neutral_and_can_learn(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.parallel_bodily import SelfForecast
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    m = SelfForecast(1)
+    z, h = t.randn(3, 8), t.randn(3, 16)
+    s, d, light = t.rand(3, 3)
+    out = m.observe(h, z, s, d, light)
+    t.testing.assert_close(out, m.trace(z, None, s, d, light))
+    out.square().sum().backward()
+    assert m.feedback.grad.norm() > 0
+    assert all(p.grad is None for p in m.head.parameters())
