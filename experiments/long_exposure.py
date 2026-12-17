@@ -3,7 +3,7 @@
 import sys
 import torch as t
 from torch import nn
-from .modulate import batch, load, variant, recall, individual_risk
+from .modulate import batch, load, variant, recall, individual_risk, movement_errors
 
 
 def boundary(state, context, carry):
@@ -20,13 +20,18 @@ def train(seed, name):
         "crossed",
         "self_weight",
         "random_weight",
+        "both_moves",
+        "first_only",
     )
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
     model = variant(name)
     if name == "crossed":
         model.scramble.manual_seed(508000 + seed)
-    if hasattr(model, "feedback"):
+    if hasattr(model, "response_head"):
+        predictor = model.response_head
+        opt = t.optim.Adam(model.parameters())
+    elif hasattr(model, "feedback"):
         if model.shuffle_prior is not None:
             model.shuffle_prior.manual_seed(510000 + seed)
         predictor = model.motor_head
@@ -45,9 +50,13 @@ def train(seed, name):
             errors = []
             for j in range(start, start + 64):
                 h = recall(state, cue[:, j])
-                errors.append(
-                    individual_risk(predictor(h), model.weights(context), obs[:, j])
-                )
+                forecast = predictor(h)
+                weights = model.weights(context)
+                if hasattr(model, "response_head"):
+                    risk = movement_errors(forecast, obs[:, j]).mean(-1)
+                    errors.append((weights * risk).sum(1))
+                else:
+                    errors.append(individual_risk(forecast, weights, obs[:, j]))
                 state, context = model.update(
                     core.cell, state, cue[:, j], h, obs[:, j], context
                 )

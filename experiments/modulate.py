@@ -8,6 +8,14 @@ from .volatility import Controller, motions, signals
 from .ongoing import mechanics, remaining
 
 
+def movement_errors(coeff, obs):
+    u = obs[:, None, 0]
+    v = obs[:, None, 4]
+    early = coeff[..., 0] * u - obs[:, 1:4].sum(1, True)
+    late = coeff[..., 1] * u + coeff[..., 2] * v - obs[:, None, 5]
+    return t.stack([early, late], -1).square()
+
+
 class Modulator(nn.Module):
     def __init__(self, competitive=False, interaction=False, tied=False):
         super().__init__()
@@ -34,6 +42,12 @@ class Modulator(nn.Module):
         prop = step(
             core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
         ).reshape_as(state)
+        if hasattr(self, "response_head"):
+            with t.no_grad():
+                discrepancies = movement_errors(self.response_head(h), obs)
+                if self.early_only:
+                    discrepancies[..., 1] = 0
+            h = h + discrepancies @ self.response_gain
         if hasattr(self, "feedback"):
             with t.no_grad():
                 prior = self.weights(context).unsqueeze(-1)
@@ -276,6 +290,12 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
+    if name in ("both_moves", "first_only"):
+        m = Modulator(tied=True)
+        m.response_head = nn.Linear(16, 3)
+        m.response_gain = nn.Parameter(t.zeros(2, 16))
+        m.early_only = name == "first_only"
+        return m
     if name in ("self_weight", "random_weight"):
         m = Modulator(tied=True)
         m.feedback = nn.Parameter(t.zeros(3, 16))

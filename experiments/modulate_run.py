@@ -86,6 +86,7 @@ def run(seed, b, name="modulate", audit=None):
     hits = []
     weights = []
     writes = []
+    idle = []
     for i in range(192):
         if i in (64, 128):
             probes.append(probe())
@@ -141,6 +142,17 @@ def run(seed, b, name="modulate", audit=None):
                 u[: 2 * n],
             )
         obs = signals(u, early, c, response)
+        if hasattr(model, "response_head"):
+            from .modulate import movement_errors
+
+            diff = movement_errors(model.response_head(h[: 2 * n]), obs[: 2 * n])[
+                ..., 1
+            ]
+            gap = (diff[:, 0] - diff[:, 1]).abs()
+            mask = u[: 2 * n, 0] == 0
+            idle.append(
+                [int(mask.sum()), float(gap[mask].sum()), int((mask & (gap > 0)).sum())]
+            )
         for sl, full in [(slice(0, 2 * n), False), (slice(2 * n, None), True)]:
             state[sl], ctx[sl] = model.update(
                 core.cell, state[sl], e[sl], h[sl], obs[sl], ctx[sl], full
@@ -164,7 +176,10 @@ def run(seed, b, name="modulate", audit=None):
         if i < 191:
             arm.advance(np.zeros(N), 14)
     assert np.allclose(arm.state[:, 0], 268.1)
-    return dict(bank=bank, hits=hits, weights=weights, probes=probes, writes=writes)
+    result = dict(bank=bank, hits=hits, weights=weights, probes=probes, writes=writes)
+    if idle:
+        result["idle"] = idle
+    return result
 
 
 def score(data):
@@ -231,6 +246,9 @@ if __name__ == "__main__":
         "self_weight",
         "random_weight",
     ):
+        if "--" + key in sys.argv:
+            name = key
+    for key in ("both_moves", "first_only"):
         if "--" + key in sys.argv:
             name = key
     folder = Path("results") / name

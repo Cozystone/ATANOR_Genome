@@ -341,3 +341,25 @@ def test_preference_changes_are_per_life():
     w = t.zeros(192, 2)
     w[64:128, 0] = 1
     assert metrics(w) == [0.5, 0.5, 0.5, 0.5]
+
+
+def test_causal_command_forecast():
+    from experiments.modulate import movement_errors, variant
+
+    obs = t.zeros(8, 6)
+    coeff = t.randn(8, 2, 3)
+    assert not movement_errors(coeff, obs).any()
+    obs[:, 4] = 1
+    error = movement_errors(coeff, obs)
+    assert not error[..., 0].any()
+    t.testing.assert_close(error[..., 1], coeff[..., 2].square())
+    core = t.nn.GRU(6, 16, batch_first=True)
+    s = t.randn(8, 2, 16, 16)
+    e = t.randn(8, 2, 16)
+    h = recall(s, e)
+    for name in ("both_moves", "first_only"):
+        m = variant(name)
+        _, ctx = m.update(core, s, e, h, obs, t.zeros_like(h))
+        ctx.sum().backward()
+        assert (m.response_gain.grad[1].norm() > 0).item() == (name == "both_moves")
+        assert m.response_head.weight.grad is None
