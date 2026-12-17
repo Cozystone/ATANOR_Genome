@@ -35,7 +35,7 @@ class Horizon(nn.Module):
         return y if self.near else y.flip(-1)
 
 
-def sample(p, c, n=128, l=32):
+def sample(p, c, n=128, l=32, forks=False):
     def rand(*shape):
         return t.rand(n, l, *shape, device=p.device)
 
@@ -54,7 +54,8 @@ def sample(p, c, n=128, l=32):
     still = near & (motion[:, :, None, :, 1].abs() < SLOW)
     taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
     regime = t.randint(3, (n, 1), device=p.device)
-    dark = (rand() < 0.5) & taken[:, :, :2].any(-1)
+    shade = rand() < 0.5
+    dark = shade & taken[:, :, :2].any(-1)
     flip = dark & (rand() < 0.5) & (regime != 0)
     sign = (
         2
@@ -78,6 +79,20 @@ def sample(p, c, n=128, l=32):
     )
     s = rand()
     end = (s - 32 * DRAIN + (taken * gain).sum(-1)).clamp(0, 1)
+    if forks:
+        path = p[None, None, :, None]
+        hit = (
+            2 * ((pos[:, :, None, :, None] - path[..., 0]) * 0.5).sin().abs()
+            <= TIP + p.new_tensor([0.105, 0.105, 0.06])[:, None]
+        )
+        contact = (
+            (hit & (path[..., 1].abs() < SLOW)).unfold(-1, DWELL, 1).all(-1).any(-1)
+        )
+        outcomes = (
+            s[..., None] - 32 * DRAIN + (contact * gain[:, :, None]).sum(-1)
+        ).clamp(0, 1)
+        lights = ~(shade[..., None] & contact[..., :2].any(-1))
+        return x, a, s, end, (~dark).float(), outcomes, lights.float()
     return x, a, s, end, (~dark).float()
 
 

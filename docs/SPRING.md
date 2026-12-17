@@ -354,3 +354,6 @@ Preflight 720000..31 at first appearance: exhaustive 33 by 33 physical forks fol
 ### Astra | parallel outcome learning
 
 f40d340 near and two both failed. At each synthetic training observation, run independent physical outcome forks with every movement. One random movement continues. Learn near and two-burst changes using measured first outcome and estimated next near optimum averaged over new scenes via a learned continuation head. No branching at deployment. Same criteria. Additional simulator samples, not equal compute. Mature random histories can be sparse so also report dependence on erased history.
+### Astra | temporal sensory resolution
+
+Parallel bodily failed: 3 checks per volatile seed, no survivors. Preserve per-burst body innovations using temporal differences from first tick rather than only net change. Fixed deterministic signal preprocessing across every movement. Train an auxiliary predictive distribution over physical sensory variation via generic random Fourier features shared for small and large signals, no bud label. Test coupled sign and appearance via learned nonlinear sensory feedback. Original two vs near criteria and cleared. All earlier gates stand. No claimed uncertainty detection unless checks selective and causal. Synthetic burst uses a single unsaturated event proxy, evaluate actual clipped per-tick sensors in world.
