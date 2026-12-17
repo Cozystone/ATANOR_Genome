@@ -37,7 +37,7 @@ if __name__ == "__main__":
     check()
 
 
-def trial(seed, gear, novel=False, mode=None):
+def trial(seed, gear, novel=False, mode=None, audit=None):
     import torch as t
     import json, sys
     from pathlib import Path
@@ -131,6 +131,8 @@ def trial(seed, gear, novel=False, mode=None):
                 readout = decide(belief, pos, zero).numpy().ravel()
                 old = h[t.arange(6 * n), t.arange(6 * n) // n % 2]
                 original = decide(old, pos, zero).numpy().ravel()
+                if audit is not None:
+                    audit(i, h, w, signs, decide, pos, zero)
                 conflict = np.tile(signs[0] != signs[1], 6)
                 metrics = [
                     readout == sign,
@@ -163,7 +165,11 @@ def trial(seed, gear, novel=False, mode=None):
         folder = Path("results") / mode
     folder.mkdir(exist_ok=True)
     arr = np.array(report).reshape(3, 4, 3, 2, 6).sum(1)
-    (folder / f"{seed}_{gear}.json").write_text(json.dumps(arr.tolist()))
+    path = folder / f"{seed}_{gear}.json"
+    if audit is not None:
+        np.testing.assert_array_equal(arr, json.loads(path.read_text()))
+        return
+    path.write_text(json.dumps(arr.tolist()))
     print(seed, gear, (arr[:, 0, :, :3] / 1024).round(3), flush=True)
 
 
