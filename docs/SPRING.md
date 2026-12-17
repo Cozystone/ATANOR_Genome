@@ -123,3 +123,6 @@ Test whether normalizing the learned visual cross signal by past sensor geometry
 
 ### Prefix physics — Astra
 Use f32ae02 estimator unchanged throughout all 576 steps including unannounced changes. Reverse the last three training blocks with identical random draws per stage after same stage zero. Repeat motor consistency physics panel and gates, raw forward/reverse controls and prefix forward/reverse. Demand joint gain >= .03 in all four cells and old noninferiority within .03 in six, plus prior retention and calibration gates for promotion. Expect lifetime accumulation to lag after sensor changes. Candidate has extra parameters and different pretraining, a functional comparison only.
+
+### Learned retention in prefix geometry — Astra
+Single change from a12791f, learn a shared decay logit initialized at zero by the same 12-step reconstruction loss with identical stage RNG, four models. No change labels, resets or travel supervision. This tests a learned time scale, not event-conditioned plasticity. Require all prior prefix physics gates unchanged against raw and historical panels. Compare directly to cumulative prefix. Log per-lane sums for gain and relative travel RMSE over the two scored windows. Expect improved recovery but possible loss in weak sensor directions.
