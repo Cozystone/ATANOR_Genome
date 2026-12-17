@@ -207,3 +207,27 @@ def test_prospective_loop():
     m.muted = True
     restored, r = forward()
     assert t.equal(plain, restored) and t.equal(context, r)
+
+
+def test_only_persistence_uses_prior_logit():
+    from experiments.modulate import variant
+
+    cell = t.nn.GRU(6, 16, batch_first=True)
+    state = t.randn(8, 2, 16, 16)
+    cue = t.randn(8, 2, 16)
+    h = recall(state, cue)
+    obs = t.randn(8, 6)
+    c = t.zeros(8, 2, 17)
+    m = variant("persistent")
+    other = variant("immediate")
+    other.load_state_dict(m.state_dict())
+    _, a = m.update(cell, state, cue, h, obs, c)
+    _, b = other.update(cell, state, cue, h, obs, c)
+    assert t.equal(a, b)
+    c[:, 0, -1] = 1
+    _, x = m.update(cell, state, cue, h, obs, c)
+    _, y = other.update(cell, state, cue, h, obs, c)
+    assert t.equal(b, y)
+    assert (m.weights(x)[:, 0] > m.weights(a)[:, 0]).all()
+    m.weights(x)[:, 0].sum().backward()
+    assert m.innovation.grad.abs() > 0

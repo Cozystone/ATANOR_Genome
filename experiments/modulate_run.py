@@ -38,7 +38,7 @@ def run(seed, b, name="modulate", audit=None):
     q = grid()[b].expand(n, -1).cuda()
     arm = Rotor(b, N)
     state = t.zeros(N, 2, 16, 16)
-    ctx = t.zeros(N, 2, 16)
+    ctx = t.zeros(N, 2, 17 if hasattr(model, "innovation") else 16)
     patterns = rotation(t.randn(2, n, 4, 4))
     roles = rng.random((n, 2, 4)).argsort(2) < 2
     fixed = rng.choice([-1.0, 1.0], (n, 2, 4))
@@ -211,6 +211,9 @@ if __name__ == "__main__":
         if "--" + key in sys.argv:
             name = key
     for key in ("prospective", "exchanged", "muted"):
+        if "--" + key in sys.argv:
+            name = key
+    for key in ("persistent", "immediate"):
         if "--" + key in sys.argv:
             name = key
     folder = Path("results") / name

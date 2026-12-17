@@ -19,6 +19,8 @@ class Modulator(nn.Module):
         self.out = nn.Linear(16, 2)
 
     def weights(self, context):
+        if hasattr(self, "innovation"):
+            return context[..., 16].softmax(1)
         return self.out(context)[..., 0].softmax(1)
 
     def writes(self, context):
@@ -52,9 +54,22 @@ class Modulator(nn.Module):
                 data[..., :1] * data[..., 1:4].sum(-1, True)
                 + data[..., 4:5] * data[..., 5:]
             )
+        if hasattr(self, "innovation"):
+            last = context[..., 16]
+            context = context[..., :16]
         context = self.cell(
             t.cat([h, data], 2).flatten(0, 1), context.flatten(0, 1)
         ).reshape_as(context)
+        if hasattr(self, "innovation"):
+            with t.no_grad():
+                error = (
+                    self.sense(h).squeeze(-1) * obs[:, :1] - obs[:, 1:4].sum(-1, True)
+                ).square()
+            out = self.out(context)
+            logit = out[..., 0] + self.innovation * error
+            if self.persist:
+                logit = logit + last * out[..., 1].sigmoid()
+            context = t.cat((context, logit.unsqueeze(-1)), 2)
         w = self.writes(context)
         if self.stop_write:
             w = w.detach()
@@ -116,7 +131,10 @@ def train(
     stop_write=False,
     risk=False,
     monitor=None,
+    evidence=None,
 ):
+    if evidence:
+        risk = True
     if monitor:
         assert monitor in ("prospective", "exchanged") and not (
             local or interaction or stop_write
@@ -160,11 +178,16 @@ def train(
         name = monitor
         attach(model, predictor, name, 502000 + seed)
         opt.add_param_group({"params": [model.gain]})
+    if evidence:
+        assert name == "risk_shared_competitive"
+        name = evidence
+        attach_evidence(model, predictor, name)
+        opt.add_param_group({"params": [model.innovation]})
     n, l = 64, 64
     for i in range(1000):
         cue, obs = batch(n, l, maps, shifts)
         state = t.zeros(n, 2, 16, 16)
-        context = t.zeros(n, 2, 16)
+        context = t.zeros(n, 2, 17 if evidence else 16)
         seq = []
         for j in range(l):
             h = recall(state, cue[:, j])
@@ -209,7 +232,17 @@ def attach(model, predictor, name, seed):
     model.muted = False
 
 
+def attach_evidence(model, predictor, name):
+    model.sense = predictor
+    model.persist = name == "persistent"
+    model.innovation = nn.Parameter(t.zeros(()))
+
+
 def variant(name):
+    if name in ("persistent", "immediate"):
+        model = Modulator(tied=True)
+        attach_evidence(model, nn.Linear(16, 1), name)
+        return model
     if name in ("prospective", "exchanged"):
         m = Modulator(tied=True)
         attach(m, nn.Linear(16, 1), name, 503000)
