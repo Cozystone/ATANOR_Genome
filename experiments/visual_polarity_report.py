@@ -1,14 +1,27 @@
 """Audit paired visual recalibration in all scheduled lives."""
 
 import json
+import sys
 from pathlib import Path
 import numpy as np
 
 
-def panel(body, bank=39800):
+def panel(body, bank=39800, evidence=False):
+    gain = bank == 39900
+    folder = "visual_gain" if gain else "visual_polarity"
+    if evidence:
+        folder = "visual_evidence"
+        prev = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/visual_gain/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
     rows = [
         json.loads(s)
-        for s in Path(f"results/visual_polarity/{body}.jsonl").read_text().splitlines()
+        for s in Path(f"results/{folder}/{body}.jsonl").read_text().splitlines()
     ]
     assert [(r["seed"], r["body"]) for r in rows] == [(1, 0), (1, 1), (2, 0), (2, 1)]
     assert all(
@@ -22,14 +35,24 @@ def panel(body, bank=39800):
     assert x.shape == (4, 192, 3, 13) and a.shape == (4, 576, 3)
     assert (x[:, :, :2, 0].sum(2) == 128).all()
     assert (x[..., 1:7] <= x[..., 7:]).all() and (x[..., 7:] <= x[..., :1]).all()
-    np.testing.assert_array_equal(x[..., [3, 9]], x[..., [4, 10]])
+    if not gain:
+        np.testing.assert_array_equal(x[..., [3, 9]], x[..., [4, 10]])
     np.testing.assert_array_equal(x[:, 1:, 2, 0], x[:, :-1, 0, 0])
-    assert (a[:, :, 1] == 0.5).all()
+    if gain:
+        error = np.array([r["gain_error"] for r in rows])
+        assert error.shape == a.shape and np.isfinite(error).all()
+        np.testing.assert_allclose(error[:, 0], 1.3, atol=1e-6)
+        assert (a[:, 0] == 0.5).all()
+    else:
+        assert (a[:, :, 1] == 0.5).all()
     print(
         body,
         "pre-move signs around switches",
         a[:, [0, 191, 192, 204, 383, 384, 396], 0].mean(0).round(3),
     )
+    if evidence:
+        cols = [0, 1, 3, 4, 6, 7, 9, 10, 12]
+        np.testing.assert_array_equal(prev[..., cols], x[..., cols])
     passed = True
     for l in (96, 160):
         y = x[:, l : l + 32].sum(1)
@@ -38,9 +61,19 @@ def panel(body, bank=39800):
         ok = (
             h[0] - h[2] >= 0.10
             and h[1] >= h[0] - 0.05
-            and h[1] >= max(h[2:5]) + 0.05
+            and h[1] >= max(h[2], h[4]) + 0.05
             and v[1] >= v[5] - 0.03
         )
+        if gain:
+            mae = error[:, 3 * l : 3 * (l + 32)].mean((0, 1))
+            transfer = mae[0] < mae[1] and h[1] >= h[3] + 0.03
+            print("mae", mae.round(4), "transfer", transfer, "behavior", ok)
+            ok &= transfer
+            if evidence:
+                ref = prev[:, l : l + 32, 0].sum(1)
+                diff = rates[:, 0, 1] - ref[:, 2] / ref[:, 0]
+                print("gain over scalar", diff.round(4))
+                ok &= diff.mean() >= 0.03
         print(
             l,
             h[:5].round(4),
@@ -53,4 +86,16 @@ def panel(body, bank=39800):
 
 
 if __name__ == "__main__":
-    print("pass", all([panel(b) for b in ("rigid", "spring", "slide")]))
+    print(
+        "pass",
+        all(
+            [
+                panel(
+                    b,
+                    39900 if "--gain" in sys.argv else 39800,
+                    "--evidence" in sys.argv,
+                )
+                for b in ("rigid", "spring", "slide")
+            ]
+        ),
+    )

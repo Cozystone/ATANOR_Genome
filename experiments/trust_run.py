@@ -290,7 +290,14 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     assert not online
                     from .visual_polarity import VisualPolarity
 
-                    mixed = VisualPolarity(seed, code, n, spring)
+                    mixed = VisualPolarity(
+                        seed,
+                        code,
+                        n,
+                        spring,
+                        gain="--gain" in sys.argv,
+                        evidence="--evidence" in sys.argv,
+                    )
                 elif online and "--meta-motion" in sys.argv:
                     from .meta_motion import MetaMotion
 
@@ -585,6 +592,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 **(
                     dict(polarity=mixed.audit)
                     if "--visual-polarity" in sys.argv
+                    else {}
+                ),
+                **(
+                    dict(gain_error=mixed.errors)
+                    if "--visual-polarity" in sys.argv and "--gain" in sys.argv
                     else {}
                 ),
                 **(dict(plastic=mixed.audit) if online else {}),
