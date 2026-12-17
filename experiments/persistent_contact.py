@@ -33,7 +33,7 @@ def traces():
     return t.tensor(paths, dtype=t.float32)
 
 
-def train(seed):
+def train(seed, arm="persistent"):
     t.manual_seed(seed)
     m = load(seed, "history2").train().cuda()
     n, l = 96, 24
@@ -57,7 +57,8 @@ def train(seed):
         sign = (rand(n, 1) > 0.5).float() * 2 - 1
         shade = rand(l, n, 1) < 0.5
         coin = rand(l, n, 1) < 0.5
-        deliver = rand(l, n, 1) < rand(1, n, 1)
+        draw, reliability = rand(l, n, 1), rand(1, n, 1)
+        deliver = draw < (reliability if arm == "persistent" else 0.5)
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
         h = p.new_zeros(1, n, WIDTH)
@@ -149,8 +150,8 @@ def train(seed):
         graph.replay()
         if (i + 1) % 2000 == 0:
             print(seed, i + 1, loss.item(), flush=True)
-    t.save(m.state_dict(), f"runs/persistent_contact_{seed}.pt")
+    t.save(m.state_dict(), f"runs/{arm}_contact_{seed}.pt")
 
 
 if __name__ == "__main__":
-    train(int(sys.argv[1]))
+    train(int(sys.argv[1]), *sys.argv[2:])

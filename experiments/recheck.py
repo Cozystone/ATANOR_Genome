@@ -110,19 +110,19 @@ if __name__ == "__main__":
     arm = sys.argv[1] if len(sys.argv) > 1 else "diagnostic"
     for seed in (1, 2):
         m = load(seed, "history2")
-        if arm == "persistent":
+        if arm in ("persistent", "independent"):
             m.load_state_dict(
                 t.load(
-                    f"runs/persistent_contact_{seed}.pt",
+                    f"runs/{arm}_contact_{seed}.pt",
                     map_location="cpu",
                     weights_only=True,
                 )
             )
-        if arm in ("rest", "frozen", "persistent"):
+        if arm in ("rest", "frozen", "persistent", "independent"):
             m.pulses = alphabet()
         for start in (
             [723900, 724000]
-            if arm in ("frozen", "persistent")
+            if arm in ("frozen", "persistent", "independent")
             else [723600] if arm == "diagnostic" else [723700, 723800]
         ):
             rows = run(m, start, depth=2 if arm == "diagnostic" else 3)

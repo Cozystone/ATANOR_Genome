@@ -845,3 +845,10 @@ lifetime delivery prior gives expected delivery 1/3 vs unconditional
 same fits, no thresholds changed. Repeat development sets, then fresh
 starts only on success. No direct association between observation loss
 and required action.
+
+Independent passes the single-loss gates in development. Freeze now.
+Confirm both seeds on 724100..163 and 724200..263. Add third omission
+to discriminate responding to delivered evidence from counting attempts.
+Report on-time and time extension separately; include all 64 starts,
+prior branch censoring, and fresh original disappearing-bud gates as
+a regression screen. No new fitting or selecting on confirmation.
