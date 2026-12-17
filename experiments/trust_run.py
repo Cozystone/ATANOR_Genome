@@ -176,6 +176,18 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             )
         else:
             feedback = ContactFeedback(6 * n, control.heads[0][-1].in_features)
+    relooks = []
+    if "--relook" in sys.argv:
+        from .relook import Relook
+
+        assert {"--conditioned", "--varied", "--frame", "--continue-motor"} <= set(
+            sys.argv
+        )
+        assert not (
+            feedback or handover or blend or within or ticks or control.all_steps
+        )
+        assert not {"--lag", "--asymmetric", "--fork-actions"} & set(sys.argv)
+        relook = Relook(b, spring, linear)
     forks = []
     branching = "--fork-actions" in sys.argv
     if branching:
@@ -255,6 +267,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     t.testing.assert_close(control.context, donor[0])
                 control.context = donor[i - 64]
         trace = [] if ticks or within else None
+        trial = None
         probes = []
         controls = []
         delayed = lag and 64 <= i < 128
@@ -303,6 +316,22 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 z = arm.advance(raw, duration, trace)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+            if "--relook" in sys.argv and j == 0 and (96 <= i < 128 or 160 <= i < 192):
+                sl = slice(n, 2 * n)
+                trial = relook.run(
+                    control,
+                    f,
+                    g,
+                    code * 1000 + i,
+                    start[sl],
+                    arm.state[sl],
+                    hist,
+                    c[sl],
+                    signs[sl],
+                )
+        if trial is not None:
+            original = arm.state[sl, 1:3].sum(1) if spring else arm.state[sl, 1]
+            relooks.append(relook.score(trial, original))
         if executed:
             choices.append(control.weight.argmax(1).view(6, n).sum(1).tolist())
         if blend or conditioned:
@@ -417,6 +446,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(relooks=relooks) if relooks else {}),
                 **(dict(centered=centered) if split else {}),
                 **(dict(blind_contact=blind) if learned else {}),
                 **(dict(calibration=calibration) if calibration else {}),
