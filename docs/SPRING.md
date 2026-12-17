@@ -245,3 +245,6 @@ Starting from continued, supply a candidate-specific product of pre-update recal
 
 ### Self-weighted surprise / Astra
 Matched continued development. Expose the gate to prior read allocation and squared candidate first-motion residual, plus their product through zero-initialized trainable vectors. Residual and allocation copies detached. Compare matched control with allocations exchanged randomly per life/step (510000+seed, test 511000), preserving error identity. The head is retained from training. No switch label or action prescription. Require first eight return +.03 over both continued and shuffled, no late B/return regression >.01, all 00045c9 criteria each cell. Also report early B. Close on failure.
+
+### Within-life persistence audit / Astra
+Exploratory after observing almost unchanged mean shares in seed 1. Fresh analytical movements (motor_copy protocol, bank 512000+seed, 512 starts, 192 reaches). Count per life whether preferred projection at step 63 differs at 127, both switches tracked (also step 191), and zero sign crossings in steps 40:192. Report mean absolute allocation change 63 to 127. Compare self_weight with its own prior input replaced by .5 on both projections throughout, and continued. Call lock-in only if fewer than .10 switch and clamping lifts switching by .20 in both seeds. No adoption from audit.
