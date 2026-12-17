@@ -4,13 +4,17 @@ import torch as t
 from .parallel_bodily import Temporal, life, pool, REGIMES
 
 
-def run(seed, variable, live, experienced=False):
+def run(seed, variable, live, experienced=False, comparison=None):
     m = Temporal(seed)
     name = "experienced_body" if experienced else "temporal_body"
+    if comparison:
+        name = comparison
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     root = Path("results", "temporal_coast" if variable else "temporal_audit")
     if experienced:
         root = Path("results/experienced_coast")
+    if comparison:
+        root = Path("results", name + "_transfer")
     root.mkdir(exist_ok=True)
     results = {}
     for mode in ("two", "mask", "near", "clear"):
@@ -21,7 +25,7 @@ def run(seed, variable, live, experienced=False):
                 [
                     life(
                         m,
-                        720400 + i,
+                        (720600 if comparison else 720400) + i,
                         r,
                         clear=mode == "clear",
                         mask=mode == "mask",

@@ -31,7 +31,7 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
-def train(seed, temporal=False, experienced=False):
+def train(seed, temporal=False, experienced=False, physical=False):
     t.manual_seed(524000 + seed)
     m = (Temporal(seed) if temporal else Horizon(seed)).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
@@ -60,7 +60,7 @@ def train(seed, temporal=False, experienced=False):
 
     for i in range(4000):
         x, a, s, end, light, outs, lights, *signals = sample(
-            p, c, n, l, True, temporal, sampler
+            p, c, n, l, True, temporal, sampler, physical
         )
         d = signals[0] if temporal else outs - s[..., None]
         if i == 0:
@@ -103,6 +103,8 @@ def train(seed, temporal=False, experienced=False):
     name = "temporal_body" if temporal else "parallel_bodily"
     if experienced:
         name = "experienced_body"
+    if physical:
+        name = "physical_body"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
