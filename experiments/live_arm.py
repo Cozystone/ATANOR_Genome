@@ -9,7 +9,9 @@ from .polarity import pick
 
 
 @t.no_grad()
-def episode(n, head, stream, state, model, data, target, show=lambda *args: None):
+def episode(
+    n, head, stream, state, model, data, target, show=lambda *args: None, choose=None
+):
     mj.mj_resetData(model, data)
     model.geom("fruit").pos[:2] = np.cos(target), np.sin(target)
     model.geom("tip").rgba[:] = [0.3, 0.88, 0.95, 1]
@@ -21,7 +23,7 @@ def episode(n, head, stream, state, model, data, target, show=lambda *args: None
         t.cat((h[:, None].expand(-1, len(P), -1), options[:, :, None]), 2)
     ).squeeze(-1)
     scores = prior + stream(h, options, state, prior)
-    first = P[scores.argmax().item()]
+    first = P[scores.argmax().item()] if choose is None else choose(h)
     blank = P[prior.argmax().item()]
     show("GLIMPSE", first, blank)
     events = []
