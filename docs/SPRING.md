@@ -254,3 +254,6 @@ Remove self_weight. Return to continued. Estimate both three-tick displacements 
 
 ### Matched gear audit / Astra
 Freeze both_moves. The original target magnitudes span .400-.780 and .695-1 respectively, so use their intersection and bank 513000+seed across both gears. Same images including probe, patterns, hidden laws and orders. Within each gear pair unmodified and counterfactual sensory scale lanes. Multiply only motion increments and response passed to recurrent update by the other/current gear ratio. Keep commands, terminal controller, physical movement and scoring untouched. Labelled evaluator intervention, never a candidate. Report early return, late B/return, old probe. Pursue sensory normalization if changing recurrent amplitude closes half the natural early return gap on gear 1 without losing >.01 late returns in each seed/order. If same-target absolute gap <.03 call amplitude attribution inconclusive. No adoption.
+
+### Reachability after gear reversal / Astra
+Observed gear 1 ahead on common absolute targets, reversing original ordering. Check from rest whether perfect second-command choice after each possible first movement can hit >.95 of each side of shared targets. Exact uniform interval coverage using measured MuJoCo response and hit radius. This is a diagnostic, no agent changes or adoption.
