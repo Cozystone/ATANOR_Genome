@@ -652,3 +652,17 @@ movement selection. No prescribed projection, update direction for the
 online plant estimator still ordinary SGD. Same mixed priors, 3000
 updates. 920000+i, 4096 pairs. Require paired gain over random for each
 prior, stale worse in both and forecast exchange cost for private prior.
+### Astra | stage 3 social prediction with self correction
+One development experiment. World preflight already published by Claude.
+Use 720000..720031 per network, seeds 1,2. No held bank until gates pass.
+Same controller every 30 ticks, rolling sensory projection, no world phase,
+outcome labels or scripted waiting. Train on synthetic sensor sequences and
+counterfactual bodily changes. Base predictor sees recent frames only.
+Recurrent predictor estimates signed residual over base from history,
+including past bodily feedback. Compare with matched end-to-end predictor
+and ablated correction; intervene on private prediction in identical world.
+Use social_world README choice and fork gates including absence, failed
+examples and independent other. Survival logged only per founder override.
+Require both seeds. No self-loop claim on social transfer alone. Require
+better prospective predictions and later actions with own vs exchanged
+correction and refreshed vs stale signal in matched pairs. No culture claim.
