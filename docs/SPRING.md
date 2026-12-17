@@ -289,3 +289,7 @@ Evaluation only, own_pair. Fork independently at 64 and 128. Clone natural lane 
 ### Astra | first transfer to withheld combinations
 
 World checked 256 lives: 4x4 attributes, 12 seen equally, one unseen partner per level via random matching, sign balanced per factor. All stable, causal factor alternates A-B-A or B-A-B. Ideal sign 1, constant and last-only .5 over all four disjoint pairs. No timing or label inputs. Frozen own_pair in fresh banks 518000+2*seed+gear. After 64/128/192 self-driven reaches fork four novel pairs from identical history. No probe feeds back. Compare intact, cleared and other-life neural history on identical bodies, test neutral initial pulse sign read on positive target and natural physical contact. Also force original factor read after B on old-law sign. Expect transfer. Require mixed read >=.80, natural hit >=.80 and >=.03 over both controls each phase, original factor read after B >=.90 across each seed, gear and order. Report disagreement subset. This is compositional use of familiar factors, not evidence of discovering feature axes or social learning.
+
+### Astra | sensory mixing boundary
+
+After initial combinations passed, repeat identical banks and gates with wiring(novel=True) only. Expect degradation if success depends on the trained sensory subspaces. No adjustment or updating projections.
