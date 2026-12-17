@@ -326,3 +326,7 @@ Pre-run. Original motor bursts solve access but not meaning. Test a new transfer
 ### Astra | body-only control
 
 92cc5fb failed volatile (0/32 each). Stable 16/32 both even cleared. The synthetic light cue described the transition INTO the current episode while the recurrent cell consumes feedback AFTER it. Correct the temporal alignment for all new arms. Paired comparison same seed/commands and budget, one with tactile co-prediction and one using only observed whole change. Hypothesis: predicting transient contact along the entire path competes with selecting evidence at its end. Same gates. No final seeds.
+
+### Astra | policy-collected exposure
+
+Body_only stable 30/32 both, volatile 3/32 and 1/32 vs 0/32 erased. Aligned tactile 0/32 volatile. Continue body_only for one original 4000 update block. Frozen pre-block predictor proposes motor actions from current scene and store with neutral context, since sampling scenes in parallel. Current learner gets only outcomes of executed commands. Matched control reassigns proposed command to another life in the same batch. No hidden law, sign or object IDs for proposal. Same streams. Compare true volatile survival and after-bad success including deaths on next round. Require survival gains over both controls per seed and stable within one life of body_only. Report on previously unused 720100..163 too. Full contact_world gates remain unchanged.

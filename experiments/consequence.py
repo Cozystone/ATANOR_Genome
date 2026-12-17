@@ -86,7 +86,7 @@ def sample(p, centres):
     return retina, a, store, after - store, light, near.any(-1).any(-1).float()
 
 
-def train(seed):
+def train(seed, name="consequence"):
     t.manual_seed(521000 + seed)
     m = Consequence(seed).cuda()
     p = paths().cuda()
@@ -94,20 +94,22 @@ def train(seed):
     opt = t.optim.Adam(m.parameters())
     for i in range(4000):
         x, a, s, d, light, touch = sample(p, centres)
+        if name != "consequence":
+            light = nn.functional.pad(light[:, 1:], (0, 1), value=1.0)
         z = m.sense(x, a)
         out, _ = m.cell(m.trace(z, a, s, d, light))
         h = nn.functional.pad(out[:, :-1], (0, 0, 1, 0))
         y = m.predict(h, z, s)
         body = (y[..., 0] - (whole(s + d) - whole(s))).square().mean()
         tactile = nn.functional.binary_cross_entropy_with_logits(y[..., 1], touch)
-        loss = body + tactile
+        loss = body if name == "body_only" else body + tactile
         opt.zero_grad()
         loss.backward()
         opt.step()
         if i % 500 == 0:
             print(seed, i, body.item(), tactile.item(), flush=True)
-    t.save(m.cpu().state_dict(), f"runs/consequence_{seed}.pt")
+    t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
 if __name__ == "__main__":
-    train(int(sys.argv[1]))
+    train(int(sys.argv[1]), *sys.argv[2:])
