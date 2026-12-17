@@ -3,12 +3,10 @@ from pathlib import Path
 import numpy as np
 
 
-def panel(body):
+def panel(body, folder="contact_timing"):
     data = [
         json.loads(line)
-        for line in Path(f"results/contact_timing/{body}.jsonl")
-        .read_text()
-        .splitlines()
+        for line in Path(f"results/{folder}/{body}.jsonl").read_text().splitlines()
     ]
     assert [(r["seed"], r["body"]) for r in data] == [(1, 0), (1, 1), (2, 0), (2, 1)]
     assert all(
@@ -18,6 +16,19 @@ def panel(body):
         for r in data
     )
     x = np.array([r["mixed_reaches"] for r in data])
+    if folder == "joint_motion":
+        old = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/contact_timing/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
+        np.testing.assert_array_equal(
+            x[..., [0, 1, 3, 4, 6, 7, 9, 10, 12]],
+            old[..., [0, 1, 2, 4, 6, 7, 8, 10, 12]],
+        )
     d = np.array([r["timing"] for r in data])
     assert x.shape == (4, 192, 3, 13)
     assert (x[:, :, :2, 0].sum(2) == 128).all()
@@ -53,4 +64,7 @@ def panel(body):
 
 
 if __name__ == "__main__":
-    print("pass", all([panel(b) for b in ("rigid", "spring", "slide")]))
+    import sys
+
+    folder = "joint_motion" if "--joint" in sys.argv else "contact_timing"
+    print("pass", all([panel(b, folder) for b in ("rigid", "spring", "slide")]))

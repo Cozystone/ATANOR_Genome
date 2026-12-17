@@ -83,7 +83,7 @@ def losses(gates, remap, brain, batch):
     )
 
 
-def train(seed, check=False):
+def train(seed, check=False, joint=False):
     t.manual_seed(395000 + seed)
     rng = np.random.default_rng(395000 + seed)
     brain = Conditioned(seed, "direct", "causal_")
@@ -100,37 +100,49 @@ def train(seed, check=False):
     basis = t.tensor(np.array(list(family())), device="cuda", dtype=t.float32).reshape(
         -1, 3, 14
     )[:, :, [2, 5, 13]]
-    if check:
-        for j, model in enumerate(models):
-            model.load_state_dict(
-                t.load(f"runs/contact_timing_{j}_{seed}.pt", weights_only=True)
-            )
-        t.manual_seed(396000 + seed)
-        rng = np.random.default_rng(396000 + seed)
+    if joint:
+        models = nn.ModuleList([models[0]])
+        remap.requires_grad_(True)
+        files = [
+            (models[0], f"runs/joint_gate_{seed}.pt"),
+            (remap, f"runs/joint_motion_{seed}.pt"),
+        ]
     else:
-        opt = t.optim.Adam(models.parameters())
+        files = [
+            (m, f"runs/contact_timing_{j}_{seed}.pt") for j, m in enumerate(models)
+        ]
+    if check:
+        for module, path in files:
+            module.load_state_dict(t.load(path, weights_only=True))
+    else:
+        opt = t.optim.Adam(
+            [param for module, _ in files for param in module.parameters()]
+        )
         for i in range(1000):
             batch = scene(rng, basis, brain)
             loss = sum(losses(m, remap, brain, batch)[j] for j, m in enumerate(models))
             opt.zero_grad()
             loss.backward()
             opt.step()
-            if i % 250 == 0:
-                print(seed, i, loss.item(), flush=True)
+    if check or joint:
+        t.manual_seed(396000 + seed)
+        rng = np.random.default_rng(396000 + seed)
     with t.no_grad():
         metrics = []
         for _ in range(64):
             batch = scene(rng, basis, brain)
             metrics.append(
                 t.stack(
-                    [t.stack(losses(m, remap, brain, batch)) for m in (old, *models)]
+                    [
+                        t.stack(losses(m, remap, brain, batch))
+                        for m in (models if joint else (old, *models))
+                    ]
                 )
             )
         print(seed, "held", t.stack(metrics).mean(0).tolist(), flush=True)
-    if check:
-        return
-    for j, m in enumerate(models):
-        t.save(m.cpu().state_dict(), f"runs/contact_timing_{j}_{seed}.pt")
+    if not check:
+        for module, path in files:
+            t.save(module.cpu().state_dict(), path)
 
 
 class ContactTiming(Timed):
@@ -164,7 +176,11 @@ class ContactTiming(Timed):
                 continue
             r, w = model(x, y, extra)
             motor[lane] = t.lerp(x[0], self.codebook[lane], r)
-            source = x[1].roll(2, 0) if lane == 4 else x[1]
+            source = (
+                x[1].roll(2, 0)
+                if lane == 4 and not getattr(self, "cross", False)
+                else x[1]
+            )
             self.codebook[lane] = t.lerp(self.codebook[lane], source, w)
             if lane < 3:
                 audit.append(
@@ -187,6 +203,26 @@ class ContactTiming(Timed):
         self.codebook[:5] = self.single(self.codebook[:5], -z.reshape(6, self.n, 1)[:5])
 
 
+class JointTiming(ContactTiming):
+    def __init__(self, seed, code, n, spring):
+        super().__init__(seed, code, n, spring)
+        self.twins.reverse()
+        self.twins[0].load_state_dict(
+            t.load(f"runs/joint_gate_{seed}.pt", weights_only=True)
+        )
+        self.motion = deepcopy(self.single)
+        self.motion.load_state_dict(
+            t.load(f"runs/joint_motion_{seed}.pt", weights_only=True)
+        )
+
+    def move(self, z):
+        # Preserve original batch shape and arithmetic for the control lanes.
+        changed = [2, 4] if getattr(self, "cross", False) else [1, 4]
+        moved = self.motion(self.codebook[changed], -z.reshape(6, self.n, 1)[changed])
+        super().move(z)
+        self.codebook[changed] = moved
+
+
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed, "--check" in sys.argv)
+        train(seed, "--check" in sys.argv, "--joint" in sys.argv)

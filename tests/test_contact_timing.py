@@ -16,3 +16,17 @@ def test_future_read_depends_on_past_after_frozen_motion():
     assert not x.grad[1, 1:].any()
     assert not x.grad[0, 2].any()
     assert weight.grad is None
+
+
+def test_joint_motion_changes_only_registered_lanes():
+    from experiments.contact_timing import JointTiming
+
+    model = JointTiming.__new__(JointTiming)
+    model.n = 2
+    model.codebook = t.ones(6, 2, 17)
+    model.single = lambda x, z: x + z
+    model.motion = lambda x, z: x + 2 * z
+    model.move(t.ones(12))
+    t.testing.assert_close(
+        model.codebook[:, :, 0], t.tensor([0.0, -1, 0, 0, -1, 1])[:, None].expand(6, 2)
+    )
