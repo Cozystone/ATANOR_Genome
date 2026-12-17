@@ -78,3 +78,17 @@ def test_selection_forks_change_only_read():
         for i in range(6):
             assert right[i] == h[i, order[i // 3]]
             assert wrong[i] == h[i, 1 - order[i // 3]]
+
+
+def test_shared_allocation():
+    from experiments.modulate import variant
+
+    for base in ("competitive", "interaction"):
+        original = variant(base)
+        shared = variant("shared_" + base)
+        shared.load_state_dict(original.state_dict())
+        c = t.randn(4, 2, 16)
+        assert t.equal(shared.writes(c), original.weights(c))
+        shared.writes(c)[:, 0].sum().backward()
+        assert shared.out.weight.grad[0].norm() > 0
+        assert not shared.out.weight.grad[1].any()

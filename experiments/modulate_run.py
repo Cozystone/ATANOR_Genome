@@ -4,7 +4,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 import torch as t
-from .modulate import Modulator, load, cues, recall
+from .modulate import variant, Modulator, load, cues, recall
 from .surface_map import rotation, wiring, paired_render
 from .surface_state import read
 from .volatility import vision, signals
@@ -20,11 +20,7 @@ class HalfWrite(Modulator):
 def run(seed, b, name="modulate", audit=None):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
-    model = (
-        HalfWrite()
-        if name == "half"
-        else Modulator(name == "competitive", name == "interaction")
-    )
+    model = HalfWrite() if name == "half" else variant(name)
     if name == "half":
         name = "competitive"
     model.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
@@ -102,6 +98,8 @@ def run(seed, b, name="modulate", audit=None):
         sign = np.tile(signs[order].ravel(), 5)
         h = recall(state, e)
         w = model.weights(ctx)
+        if model.tied and i:
+            assert t.equal(w[: 2 * n], previous_write)
         w.view(5, 2 * n, 2)[1:4] = t.tensor([[0.5, 0.5], [1.0, 0], [0, 1]])[:, None]
         weights.append(
             t.stack(
@@ -143,6 +141,8 @@ def run(seed, b, name="modulate", audit=None):
                 core.cell, state[sl], e[sl], h[sl], obs[sl], ctx[sl], full
             )
         z = model.writes(ctx[: 2 * n]).reshape(2, n, 2)
+        if model.tied:
+            previous_write = z.reshape(2 * n, 2)
         writes.append([z[o, :, f].mean().item() for o, f in enumerate(order)])
         if "--live" in sys.argv:
             LIVE.write_text(
@@ -193,6 +193,9 @@ if __name__ == "__main__":
         name = "interaction"
     if "--half" in sys.argv:
         name = "half"
+    if "--shared" in sys.argv:
+        assert name in ("competitive", "interaction")
+        name = "shared_" + name
     folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):

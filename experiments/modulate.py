@@ -9,10 +9,11 @@ from .ongoing import mechanics, remaining
 
 
 class Modulator(nn.Module):
-    def __init__(self, competitive=False, interaction=False):
+    def __init__(self, competitive=False, interaction=False, tied=False):
         super().__init__()
+        self.tied = tied
         self.interaction = interaction
-        self.competitive = competitive or interaction
+        self.competitive = competitive or interaction or tied
         self.cell = nn.GRUCell(22, 16)
         self.out = nn.Linear(16, 2)
 
@@ -20,6 +21,8 @@ class Modulator(nn.Module):
         return self.out(context)[..., 0].softmax(1)
 
     def writes(self, context):
+        if self.tied:
+            return self.weights(context)
         logits = self.out(context)[..., 1]
         return logits.softmax(1) if self.competitive else logits.sigmoid()
 
@@ -82,8 +85,8 @@ def batch(n, l, maps, shifts=None):
     return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
 
 
-def train(seed, recurring=False, competitive=False, interaction=False):
-    competitive = competitive or interaction
+def train(seed, recurring=False, competitive=False, interaction=False, tied=False):
+    competitive = competitive or interaction or tied
     recurring = recurring or competitive
     shifts = t.Generator().manual_seed(495000 + seed) if recurring else None
     name = (
@@ -95,9 +98,11 @@ def train(seed, recurring=False, competitive=False, interaction=False):
         if recurring
         else "modulate"
     )
+    if tied:
+        name = "shared_" + name
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
-    model = Modulator(competitive, interaction)
+    model = Modulator(competitive, interaction, tied)
     predictor = nn.Linear(16, 1)
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     n, l = 64, 64
@@ -123,3 +128,8 @@ def train(seed, recurring=False, competitive=False, interaction=False):
         if i % 250 == 249:
             print(seed, i + 1, loss.item(), flush=True)
     t.save(model.state_dict(), f"runs/{name}_{seed}.pt")
+
+
+def variant(name):
+    base = name.removeprefix("shared_")
+    return Modulator(base == "competitive", base == "interaction", base != name)

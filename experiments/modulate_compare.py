@@ -19,6 +19,12 @@ def compare(folder, reference="modulate"):
                 np.testing.assert_array_equal(
                     np.array(base[k])[:, 1:4], np.array(new[k])[:, 1:4]
                 )
+            if folder.startswith("shared_"):
+                expected = np.array(new["writes"])[:-1]
+                expected[[63, 127]] = 1 - expected[[63, 127]]
+                np.testing.assert_allclose(
+                    expected, np.array(new["weights"])[1:, 0], atol=2e-7
+                )
             ok, m = score(new)
             rows.append(np.column_stack((ok, m.T, (m - score(base)[1]).T)))
     a = np.concatenate(rows)
@@ -35,10 +41,10 @@ if __name__ == "__main__":
 
 def writes(seed, name):
     import torch as t
-    from .modulate import load, Modulator, batch, recall
+    from .modulate import load, variant, batch, recall
 
     core, maps = load(seed)
-    m = Modulator(name == "competitive", name == "interaction")
+    m = variant(name)
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     t.manual_seed(496000 + seed)
     n = 512
