@@ -41,4 +41,12 @@ class Shrinkage(Development):
 
 
 def factory(tag):
-    return {'a':Development,'b':Development,'c':Shrinkage}[tag]
+    return {'a':Development,'b':Development,'c':Shrinkage,'d':Relative}[tag]
+
+
+class Relative(Shrinkage):
+    def forward(self,w,information):
+        f=self.features(w,information)
+        g,c=self.neuron(f).chunk(2,-1)
+        size=f[...,:1].clamp_min(t.finfo(w.dtype).eps).sqrt()
+        return nn.functional.softplus(g)*(1-c.sigmoid()/size).relu()
