@@ -889,3 +889,11 @@ previous state, candidate state and input, initially exact identity.
 No observation class, mask bit, thresholds or action rules. Learn from
 same sensory histories using next physical predictions. Development
 724300; fresh groups 724700 and 724800. Same gates, no pooled override.
+
+Gain passes all conflict and omission groups. Original contact 2/4,
+seed 1 volatile dark response reduced. Single-transition post hoc
+ablation drops conflict checking from 176 to 19 / 244. Test retention
+by adding unchanged-teacher forecast consistency on simultaneous clean
+twins of the same fresh motor streams. No buffer, thresholds or rules.
+Same priors, fits and gates, fresh starts 724900..963 and 725000..063,
+no more variants after this comparison. Report matched predecessor.

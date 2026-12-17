@@ -14,6 +14,10 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
+    if arm == "gain":
+        from .forecast_gain import Modulated
+
+        m.cell = Modulated(m.cell)
     m.pulses = alphabet()
     m.load_state_dict(
         t.load(f"runs/{arm}_contact_{seed}.pt", map_location="cpu", weights_only=True)
@@ -44,7 +48,7 @@ def shadow(m, h, z, delta, light):
 
 
 @t.no_grad()
-def episode(m, i):
+def episode(m, i, intervene=False):
     w = ContactWorld()
     w.reset(i)
     h = t.zeros(1, 1, WIDTH)
@@ -84,9 +88,20 @@ def episode(m, i):
                 return row
             assert not w._h.dark
             success = update(fruit["tick"], MEAL)
+            if intervene:
+                hook = m.cell.gain.register_forward_hook(
+                    lambda mod, args, out: t.zeros_like(out)
+                )
+                try:
+                    baseline = update()
+                finally:
+                    hook.remove()
+                row["scale"] = float(h.norm() / baseline.norm().clamp_min(1e-12))
+                row["identity"] = read(m, w.fork(), baseline)
             row["conflict"] = read(m, w.fork(), h)
             row["expected_harm"] = read(m, w.fork(), correct)
             row["agreement"] = read(m, w.fork(), success)
+            row["other_law"] = read(m, w.fork(flip=True), h)
             row["reversed"] = read(m, w.fork(), h, True)
             return row
     return row
@@ -116,10 +131,10 @@ def summary(rows):
 if __name__ == "__main__":
     t.set_num_threads(1)
     ROOT.mkdir(exist_ok=True)
-    for arm in sys.argv[1:]:
+    for arm in sys.argv[1:2]:
         for seed in (1, 2):
             m = model(seed, arm)
-            for start in (724300, 724500, 724600):
+            for start in [int(j) for j in sys.argv[2:]] or [724300, 724500, 724600]:
                 rows = [episode(m, i) for i in range(start, start + 64)]
                 print(arm, seed, start, summary(rows), flush=True)
                 (ROOT / f"{arm}_{seed}_{start}.json").write_text(json.dumps(rows))

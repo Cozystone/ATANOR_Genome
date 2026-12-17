@@ -36,7 +36,7 @@ def traces():
 def train(seed, arm="persistent"):
     t.manual_seed(seed)
     m = load(seed, "history2").train().cuda()
-    continuing = arm in ("polarity", "matched")
+    continuing = arm in ("polarity", "matched", "gain")
     if continuing:
         m.load_state_dict(
             t.load(
@@ -46,7 +46,12 @@ def train(seed, arm="persistent"):
             )
         )
         m.requires_grad_(False)
-        m.cell.requires_grad_(True)
+        if arm == "gain":
+            from .forecast_gain import Modulated
+
+            m.cell = Modulated(m.cell)
+        else:
+            m.cell.requires_grad_(True)
     n, l = 96, 24
     p = traces().cuda()
     duration = t.tensor(list(map(len, alphabet())), device="cuda")
@@ -71,7 +76,7 @@ def train(seed, arm="persistent"):
         draw, reliability = rand(l, n, 1), rand(1, n, 1)
         deliver = draw < (reliability if arm == "persistent" else 0.5)
         if continuing:
-            corrupt = rand(l, n, 1) < (1 / 8 if arm == "polarity" else 0)
+            corrupt = rand(l, n, 1) < (1 / 8 if arm in ("polarity", "gain") else 0)
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
         h = p.new_zeros(1, n, WIDTH)

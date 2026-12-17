@@ -45,5 +45,5 @@ def run(arm, seed, start):
 
 if __name__ == "__main__":
     t.set_num_threads(1)
-    for start in (724500, 724600):
+    for start in [int(j) for j in sys.argv[3:]] or [724500, 724600]:
         run(sys.argv[1], int(sys.argv[2]), start)
