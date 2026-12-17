@@ -25,3 +25,8 @@ behavior. Require old skills and acquisition together.
 05. Continuous life across bodies and social transfer with resource audit.
 No advancement claim without the preceding evidence. Failed stages can
 be explored diagnostically. No additional numbered detours.
+For the single lag retry use three consecutive command samples.
+At horizon nine use three groups of three. Each trial begins with two
+fresh visible frames, followed by nine steps without visual correction.
+Reveal only the endpoint after prediction. The endpoint and the next
+frame form the next visible pair. No intervening frame used.
