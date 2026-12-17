@@ -21,6 +21,21 @@ from .picture_run import (
 from .scale_eye import Fusion
 
 
+def recenter(goal, old, was_spring, new, is_spring):
+    def tip(state, flex):
+        return (state[:, 1:3].sum(1) if flex else state[:, 1]).reshape(goal.shape)
+
+    return goal - tip(old, was_spring) + tip(new, is_spring)
+
+
+def replace_travel(hist, prediction, n):
+    if prediction.shape != (4 * n, 1) or hist.shape[0] != 6 * n:
+        raise ValueError("unexpected lanes")
+    out = hist.clone()
+    out[: 4 * n, -1:] = prediction
+    return out
+
+
 @t.no_grad()
 def run(seed, b, bank, n=128, *, capture=None, donor=None):
     within = "--within" in sys.argv
@@ -99,6 +114,24 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         control = Blend(seed, adapted, 6 * n, "--unpaired" in sys.argv, executed)
     else:
         control = adapted
+    estimated = "--estimated-history" in sys.argv
+    if estimated:
+        required = {
+            "--retained",
+            "--order-test",
+            "--shift-panel",
+            "--visual-mixture",
+            "--conditioned",
+        }
+        if (
+            not required.issubset(sys.argv)
+            or ticks
+            or within
+            or "--handover" in sys.argv
+        ):
+            raise ValueError(
+                "estimated history requires the retained panel without trace inputs"
+            )
     code = bank + 2 * seed + b
     t.manual_seed(590000 + code)
     unit = "--unit" in sys.argv
@@ -121,6 +154,18 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     gate.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     hidden = None
     last = t.zeros(6 * n, 3)
+    cycle = (
+        sys.argv[sys.argv.index("--body-cycle") + 1]
+        if "--body-cycle" in sys.argv
+        else None
+    )
+    if cycle:
+        from .spring import Spring, Reachable, contact
+
+        assert estimated and cycle in ("rigid", "spring", "slide")
+        assert "--ceiling" in sys.argv and not set(sys.argv).intersection(
+            {"--joint-mixture", "--spring", "--linear"}
+        )
     handover = "--handover" in sys.argv
     if handover:
         from .spring import Spring, Reachable, contact
@@ -356,9 +401,22 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             mixed = Timed(seed, code, n, spring, "--four" in sys.argv)
         else:
             mixed = Mixed(seed, code, n, spring)
+    if cycle:
+        mixed.fixed_wiring = True
     for i, (_, f, s, g, item) in enumerate(
-        stream(code, n, 48, stable=handover, with_index=True)
+        stream(code, n, 48, stable=handover or bool(cycle), with_index=True)
     ):
+        if cycle and i in (64, 128):
+            old = arm.state
+            spring = i == 64 and cycle != "rigid"
+            linear = spring and cycle == "slide"
+            arm = Spring(b, 6 * n, linear) if spring else Rotor(b, 6 * n)
+            reset = arm.state.copy()
+            reset[:, 0] = old[:, 0]
+            arm.state = reset
+            mixed.goal = recenter(mixed.goal, old, mixed.spring, reset, spring)
+            mixed.spring = spring
+            ceiling = Reachable(b, linear) if spring else Ceiling(b, False)
         if handover and i in (64, 128):
             spring = i == 64 and plant != "rigid"
             linear = spring and plant == "slide"
@@ -399,7 +457,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             forecast[sl] = y[sl, 0]
         c = (
             np.tile([-0.65, 2.5], 3 * n)
-            if not handover and 64 <= i < 128
+            if not cycle and not handover and 64 <= i < 128
             else np.zeros(6 * n)
         )
         offsets = (
@@ -486,9 +544,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 mixed.predict(control, h, hist)
             if coupled:
                 joints = t.tensor(arm.state[:, 1:3] - joint_start, dtype=t.float32)
-                mixed.move(hist[:, -1:], joints)
+                prediction = mixed.move(hist[:, -1:], joints)
             elif mixed:
-                mixed.move(hist[:, -1:])
+                prediction = mixed.move(hist[:, -1:])
+            if estimated:
+                hist = replace_travel(hist, prediction, n)
             if streaming:
                 hidden_audit.move(hist[n : 2 * n, -1:])
             if "--relook" in sys.argv and j == 0 and (96 <= i < 128 or 160 <= i < 192):
@@ -631,6 +691,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 seed=seed,
                 body=b,
                 bank=bank,
+                **(dict(cycle=cycle) if cycle else {}),
+                **(dict(estimated_history=True) if estimated else {}),
                 time=arm.state[0, 0],
                 rows=rows,
                 **(

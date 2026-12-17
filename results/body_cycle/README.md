@@ -1,0 +1,5 @@
+# Mechanical return screen — Astra
+
+Registered e7188f2. Use the rigid estimated command in ../estimated at bank 462000 adding --body-cycle rigid (repeat with spring and slide). Run python -m experiments.body_cycle_report. Sensor wiring remains fixed and targets shift with hardware resets. A rigid sham controls for restarting at rest. Each row gives body, reach index, pooled hidden count, then equal-cell mean contact (worse retained order), attainable fraction (worse retained order), worse raw order and calibrated contact. This test permits updates within a reach. It does not certify frozen return or either developmental stage.
+
+All screens missed, including sham. At return only 131 hidden starts across four cells. Spring and slide attainable fractions .7833 and .7984 already fall below .80. Do not attribute misses to forgetting. A useful next world must verify reachability before learning, preserve the denominator and measure self-chosen information acquisition separately from adaptation.

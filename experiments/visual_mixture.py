@@ -178,7 +178,11 @@ class Mixture(ContactTiming):
     def move(self, z, joints=None):
         j = len(self.audit)
         d = z.view(6, self.n, 1)
-        angle = self.angle + (t.pi / 2 if 192 <= j < 384 else 0)
+        angle = self.angle + (
+            t.pi / 2
+            if 192 <= j < 384 and not getattr(self, "fixed_wiring", False)
+            else 0
+        )
         if joints is None:
             sensor = mix(d, sample(*self.src, (self.n, 1), self.rng), angle)
         else:
@@ -245,3 +249,6 @@ class Mixture(ContactTiming):
                     )
                 ]
             )
+        # estimate was computed before either the image pair or the new state.
+        if self.snapshots is not None:
+            return estimate[:4].reshape(-1, 1)
