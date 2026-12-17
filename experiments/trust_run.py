@@ -2,7 +2,8 @@ import json, sys
 from .trust import Trust, Bound, Shared, evidence, motion
 import numpy as np
 import torch as t
-from .rotor import Rotor, bend, P, F, hit
+from .rotor import Rotor, P, F, hit
+from .asymmetric import Ceiling, drive
 from .terminal import Terminal
 from .picture_run import (
     choose,
@@ -56,6 +57,9 @@ def run(seed, b, bank, n=128):
     arm = Rotor(b, 6 * n)
     mem, mom = Feedback(6 * n), Moments(6 * n)
     rows = []
+    asymmetric = "--asymmetric" in sys.argv
+    ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
+    feasible = []
     for i, (_, f, s, g, item) in enumerate(stream(code, n, 48, with_index=True)):
         signs = np.tile(s, 6)
         if 64 <= i < 128:
@@ -91,7 +95,7 @@ def run(seed, b, bank, n=128):
         controls = []
         for j, (menu, duration) in enumerate(zip([P, P, F], [3, 3, 8])):
             u = choose(adapted, h, j, hist if j else mom.modal(forecast), menu)
-            raw = bend(u[:, 0].numpy().astype(float), c) * signs
+            raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
             controls.append(raw)
             z = arm.advance(raw, duration)
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
@@ -119,13 +123,30 @@ def run(seed, b, bank, n=128):
                 )
             )
         far = abs(g) > 0.55
+        if ceiling:
+            can = ceiling.possible(np.tile(g, 6), start[:, 2], c, signs).reshape(6, n)
+            assert (can | ~ok).all()
+            feasible.append(can[:, far].sum(1).tolist())
         counts = []
         for mask in [far, far & (item < 2), far & (item >= 2)]:
             counts.append([int(mask.sum()), *ok[:, mask].sum(1).tolist()])
         rows.append(counts)
     assert np.allclose(arm.state[:, 0], 134.4)
     print(
-        json.dumps(dict(seed=seed, body=b, bank=bank, time=arm.state[0, 0], rows=rows)),
+        json.dumps(
+            dict(
+                seed=seed,
+                body=b,
+                bank=bank,
+                time=arm.state[0, 0],
+                rows=rows,
+                **(
+                    dict(asymmetric=asymmetric, feasible=feasible, model=name)
+                    if ceiling
+                    else {}
+                ),
+            )
+        ),
         flush=True,
     )
 
