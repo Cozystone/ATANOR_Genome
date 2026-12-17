@@ -28,6 +28,19 @@ class Terminal(Touch):
         return super().scores(h, j, history)
 
 
+def delayed_grid():
+    from .reach_world import world, mj, rollout
+
+    commands = np.repeat(np.eye(3), [3, 3, 7], axis=1)
+    commands = np.pad(commands, ((0, 0), (1, 0)))
+    for b in (0, 1):
+        m = world(b)
+        states, _ = rollout.rollout(
+            m, mj.MjData(m), np.zeros((3, 3)), commands[..., None]
+        )
+        yield states[:, :, 1]
+
+
 def train(seed):
     t.manual_seed(430500 + seed)
     prefix = "causal_" if "--causal" in sys.argv else ""
@@ -48,6 +61,11 @@ def train(seed):
         t.manual_seed(830050 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
+    mixed = "--mixed" in sys.argv
+    if mixed:
+        assert curved
+        qlag = t.tensor(np.array(list(delayed_grid())), device="cuda", dtype=q.dtype)
+        rng = t.Generator(device="cuda").manual_seed(712000 + seed)
     n = 512
     a = t.tensor(F, device="cuda", dtype=t.float32)
     p = t.tensor(P, device="cuda", dtype=t.float32).expand(n, -1)
@@ -62,9 +80,13 @@ def train(seed):
         f = nn.functional.normalize(t.randn(n, 16, device="cuda"))
         g = t.rand(n, device="cuda") * 2 - 1
         h = model.eye(nn.functional.avg_pool2d(frames(f, g, False), 8))
-        sample = q[t.randint(2, (n,), device="cuda")] * (
-            t.randint(2, (n, 1, 1), device="cuda") * 2 - 1
-        )
+        body = t.randint(2, (n,), device="cuda")
+        basis = q[body]
+        if mixed and i % 16 == 0:
+            basis = t.where(
+                t.rand(n, 1, 1, device="cuda", generator=rng) < 0.5, qlag[body], basis
+            )
+        sample = basis * (t.randint(2, (n, 1, 1), device="cuda") * 2 - 1)
         if not causal or i % 16 == 0:
             drive = sample
             if curved:
@@ -125,7 +147,7 @@ def train(seed):
     if causal:
         name = "causal_" + name
     if curved:
-        name = "curved"
+        name = "mixed" if mixed else "curved"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

@@ -111,7 +111,7 @@ def view():
             v.sync()
             time.sleep(0.2)
             for a in np.repeat(
-                commands, [1, 2, 3, 8] if len(commands) == 4 else [3, 3, 8]
+                commands, 1 if len(commands)==14 else [1, 2, 3, 8] if len(commands) == 4 else [3, 3, 8]
             ):
                 if not v.is_running():
                     return

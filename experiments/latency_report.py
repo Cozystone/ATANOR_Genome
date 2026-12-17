@@ -1,0 +1,61 @@
+import json
+from pathlib import Path
+import numpy as np
+
+
+def load(name):
+    rows = [
+        json.loads(l)
+        for l in Path(f"results/trust/{name}.jsonl").read_text().splitlines()
+    ]
+    assert [(r["bank"], r["seed"], r["body"]) for r in rows] == [
+        (24000, s, b) for s in (1, 2) for b in (0, 1)
+    ]
+    return np.array([r["rows"] for r in rows])[:, :, 0], rows
+
+
+if __name__ == "__main__":
+    x, r = load("delay")
+    y, _ = load("instant")
+    np.testing.assert_array_equal(x[:, :64], y[:, :64])
+    np.testing.assert_array_equal(x[:, :, 0], y[:, :, 0])
+    s = np.array([a["suffix"] for a in r])
+    np.testing.assert_array_equal(s[:, :, :, 3], x[:, 64:128, 1:])
+    assert (np.diff(s, axis=-1) <= 0).all()
+    for start, end in [(64, 72), (96, 128)]:
+        z = x[:, start:end].sum(1)
+        w = y[:, start:end].sum(1)
+        ratios = s[:, start - 64 : end - 64, 1].sum(1) / z[:, :1]
+        print(
+            start,
+            "feasible by stage",
+            ratios.mean(0).round(4),
+            "instant",
+            round((w[:, 2] / w[:, 0]).mean(), 4),
+        )
+    a = ratios[:, 3].mean()
+    print("execution", a >= 0.75 and a >= (w[:, 2] / w[:, 0]).mean() - 0.05)
+
+    mixed, records = load("mixed_delay")
+    normal, _ = load("mixed_instant")
+    np.testing.assert_array_equal(mixed[:, :64], normal[:, :64])
+    np.testing.assert_array_equal(x[:, :, 0], mixed[:, :, 0])
+    ms = np.array([a["suffix"] for a in records])
+    np.testing.assert_array_equal(ms[:, :, :, 3], mixed[:, 64:128, 1:])
+
+    def rate(data, start, end):
+        sums = data[:, start:end].sum(1)
+        return (sums[:, 2] / sums[:, 0]).mean()
+
+    retained = []
+    for l, r in [(32, 64), (64, 72), (96, 128), (128, 136), (160, 192)]:
+        values = [rate(data, l, r) for data in (x, mixed, y, normal)]
+        print(l, "lag frozen/mixed, instant frozen/mixed", np.round(values, 4))
+        retained.append(values[3] >= values[2] - 0.03)
+    z = mixed[:, 96:128].sum(1)
+    print("mixed late stages", (ms[:, 32:, 1].sum(1) / z[:, :1]).mean(0).round(4))
+    print(
+        "mixed gate",
+        all(retained)
+        and rate(mixed, 96, 128) >= max(0.75, a + 0.10, rate(normal, 96, 128) - 0.05),
+    )

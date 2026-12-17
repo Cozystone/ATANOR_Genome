@@ -3,6 +3,7 @@ from .trust import Trust, Bound, Shared, evidence, motion
 import numpy as np
 import torch as t
 from .rotor import Rotor, P, F, hit
+from .latency import Delayed
 from .asymmetric import Ceiling, drive
 from .terminal import Terminal
 from .picture_run import (
@@ -28,7 +29,7 @@ def run(seed, b, bank, n=128):
     reader = Reader()
     for m, name in [
         (base, "causal_extend"),
-        (adapted, "curved"),
+        (adapted, "mixed" if "--mixed" in sys.argv else "curved"),
         (eye, "free_eye"),
         (reader, "free_reader"),
     ]:
@@ -60,6 +61,12 @@ def run(seed, b, bank, n=128):
     asymmetric = "--asymmetric" in sys.argv
     ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
     feasible = []
+    lag = "--lag" in sys.argv
+    if lag:
+        assert not asymmetric and ceiling is None
+        oracle = Delayed(b)
+        last_raw = np.zeros(6 * n)
+        suffix = []
     for i, (_, f, s, g, item) in enumerate(stream(code, n, 48, with_index=True)):
         signs = np.tile(s, 6)
         if 64 <= i < 128:
@@ -93,11 +100,19 @@ def run(seed, b, bank, n=128):
         c = np.tile([-0.65, 2.5], 3 * n) if 64 <= i < 128 else np.zeros(6 * n)
         hist = h[:, :0]
         controls = []
+        delayed = lag and 64 <= i < 128
+        if delayed:
+            prior = last_raw
         for j, (menu, duration) in enumerate(zip([P, P, F], [3, 3, 8])):
             u = choose(adapted, h, j, hist if j else mom.modal(forecast), menu)
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
-            controls.append(raw)
-            z = arm.advance(raw, duration)
+            if delayed:
+                controls.extend([last_raw] + [raw] * (duration - 1))
+                z = arm.advance(last_raw, 1) + arm.advance(raw, duration - 1)
+            else:
+                controls.append(raw)
+                z = arm.advance(raw, duration)
+            last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
         if bound:
@@ -123,6 +138,12 @@ def run(seed, b, bank, n=128):
                 )
             )
         far = abs(g) > 0.55
+        if delayed:
+            scores = oracle.scores(
+                np.tile(g, 6), start[:, 2], prior, c, signs, hist[:, ::2].numpy()
+            ).reshape(6, n, 4)
+            assert np.array_equal(scores[:, :, 3], ok)
+            suffix.append(scores[:, far].sum(1).tolist())
         if ceiling:
             can = ceiling.possible(np.tile(g, 6), start[:, 2], c, signs).reshape(6, n)
             assert (can | ~ok).all()
@@ -140,6 +161,7 @@ def run(seed, b, bank, n=128):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(suffix=suffix, model=name) if lag else {}),
                 **(
                     dict(asymmetric=asymmetric, feasible=feasible, model=name)
                     if ceiling
