@@ -10,7 +10,15 @@ from .contact_world.evaluator import tally, pool
 
 @t.no_grad()
 def life(
-    m, seed, regime, clear=False, live=False, audit=None, variable=False, mask=False
+    m,
+    seed,
+    regime,
+    clear=False,
+    live=False,
+    audit=None,
+    variable=False,
+    mask=False,
+    sensory=None,
 ):
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
@@ -34,6 +42,7 @@ def life(
             i = m.predict(h[0].expand(33, -1), z, s)[:, 0].argmax().item()
             if audit:
                 audit.before(w)
+            offset = len(w._log) if sensory else 0
             changes = []
             light = 1.0
             for j in range(16 + abs(i - 16) if variable else 32):
@@ -45,6 +54,8 @@ def life(
                 if view and view.is_running():
                     view.sync()
                     time.sleep(0.012)
+            if sensory:
+                sensory(w, offset, changes, h, i)
             if not done and not clear:
                 obs = m.trace(
                     z[i],

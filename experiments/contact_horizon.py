@@ -35,7 +35,7 @@ class Horizon(nn.Module):
         return y if self.near else y.flip(-1)
 
 
-def sample(p, c, n=128, l=32, forks=False, temporal=False):
+def sample(p, c, n=128, l=32, forks=False, temporal=False, sampler=None):
     def rand(*shape):
         return t.rand(n, l, *shape, device=p.device)
 
@@ -46,6 +46,13 @@ def sample(p, c, n=128, l=32, forks=False, temporal=False):
     peaks = (-0.5 * (delta / p.new_tensor([0.16, 0.16, 0.09])[:, None]).square()).exp()
     x = t.stack([peaks[:, :, 0] + 0.6 * peaks[:, :, 2], peaks[:, :, 1]], 2)
     a = (rand() * 33).long()
+    regime = t.randint(3, (n, 1), device=p.device)
+    shade = rand() < 0.5
+    coin = rand() < 0.5
+    initial = t.randint(2, (n, 1), device=p.device)
+    s = rand()
+    if sampler is not None:
+        a = sampler(x, s)
     motion = p[a]
     near = (
         2 * ((pos[..., None] - motion[:, :, None, :, 0]) * 0.5).sin().abs()
@@ -53,22 +60,9 @@ def sample(p, c, n=128, l=32, forks=False, temporal=False):
     )
     still = near & (motion[:, :, None, :, 1].abs() < SLOW)
     taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
-    regime = t.randint(3, (n, 1), device=p.device)
-    shade = rand() < 0.5
     dark = shade & taken[:, :, :2].any(-1)
-    flip = dark & (rand() < 0.5) & (regime != 0)
-    sign = (
-        2
-        * (
-            (
-                flip.long().cumsum(1)
-                - flip.long()
-                + t.randint(2, (n, 1), device=p.device)
-            )
-            % 2
-        )
-        - 1
-    )
+    flip = dark & coin & (regime != 0)
+    sign = 2 * ((flip.long().cumsum(1) - flip.long() + initial) % 2) - 1
     gain = t.stack(
         [
             t.where((sign > 0) | (regime == 2), 0.3, -0.2),
@@ -77,7 +71,6 @@ def sample(p, c, n=128, l=32, forks=False, temporal=False):
         ],
         -1,
     )
-    s = rand()
     end = (s - 32 * DRAIN + (taken * gain).sum(-1)).clamp(0, 1)
     if forks:
         path = p[None, None, :, None]

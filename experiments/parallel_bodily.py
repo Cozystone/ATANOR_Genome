@@ -31,7 +31,7 @@ class Temporal(Horizon):
         return t.tensor(sum(changes) - len(changes) * changes[0])
 
 
-def train(seed, temporal=False):
+def train(seed, temporal=False, experienced=False):
     t.manual_seed(524000 + seed)
     m = (Temporal(seed) if temporal else Horizon(seed)).cuda()
     val = nn.Sequential(nn.Linear(17, 64), nn.SiLU(), nn.Linear(64, 1)).cuda()
@@ -39,8 +39,29 @@ def train(seed, temporal=False):
     p = paths().cuda()
     c = t.tensor(CENTRES, dtype=t.float32, device="cuda")
     n, l = 32, 32
+    sampler = None
+    if experienced:
+        import copy
+
+        ref = copy.deepcopy(m)
+        ref.load_state_dict(t.load(f"runs/temporal_body_{seed}.pt", weights_only=True))
+
+        @t.no_grad()
+        def sampler(x, s):
+            zs = (
+                (x @ ref.focus.flatten(0, 1).T)
+                .reshape(n, l, 2, 33, 4)
+                .transpose(2, 3)
+                .flatten(3)
+            )
+            return ref.predict(
+                s.new_zeros(n, l, 33, 16), zs, s[..., None].expand(-1, -1, 33)
+            )[..., 0].argmax(2)
+
     for i in range(4000):
-        x, a, s, end, light, outs, lights, *signals = sample(p, c, n, l, True, temporal)
+        x, a, s, end, light, outs, lights, *signals = sample(
+            p, c, n, l, True, temporal, sampler
+        )
         d = signals[0] if temporal else outs - s[..., None]
         if i == 0:
             t.testing.assert_close(outs.gather(2, a[..., None]).squeeze(2), end)
@@ -80,6 +101,8 @@ def train(seed, temporal=False):
         if i % 500 == 0:
             print(seed, i, loss.item(), flush=True)
     name = "temporal_body" if temporal else "parallel_bodily"
+    if experienced:
+        name = "experienced_body"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
