@@ -15,3 +15,6 @@ Keep seq_conditioned; replace completed 6-vector with 3 commands and 14 per-tick
 
 ## Within-reach feedback · Astra
 Keep seq_conditioned and the same three choices, simulator, training and budgets. Feed just the completed increments (3 before pulse two, 6 before three) to zero-initialized bias-free linear maps added to the respective first hidden preactivations. No future samples, absolute angles or new actions. Control trains and tests on each pulse's total spread evenly over its three samples. Completed-reach GRU still uses six inputs in both. Original sequential gates on 24000, confirm 25000 only on joint pass. Require +.02 on weaker late timing over pooled for a timing-specific claim. Report TRUST and conditional feasibility. Also pool only at inference to test reliance on timing. Expect risk of exploiting zero initial velocity in training.
+
+## Match continuous initial dynamics
+Train within and pooled variants with physical velocity and last delivered command input to simulator carried between reaches within each 16-reach development block. Initial velocity zero only at block starts. No change to controller inputs. Test basis against direct MuJoCo. Same gates as within-reach including +.02 over matched pool on weaker timing for attribution. Confirm joint pass on 25000 against new old-model baselines, no selection by peak.
