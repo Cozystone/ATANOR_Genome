@@ -14,7 +14,7 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
-    if arm == "gain":
+    if arm in ("gain", "preserved"):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
@@ -25,7 +25,7 @@ def model(seed, arm):
     return m
 
 
-def read(m, w, h, invert=False):
+def read(m, w, h, invert=False, record=None):
     k = w._h.k
     check = False
     while not w._h.over and w._h.k == k:
@@ -34,6 +34,15 @@ def read(m, w, h, invert=False):
         for e in events:
             if e["type"] == "bud":
                 check = True
+                if record is not None and not w._h.over:
+                    opposite = update(e["tick"], -e["change"])
+                    z = m.vision(t.tensor(w._out()[0][:64]).view(2, 32))
+                    factual = m.predict(h[0, 0], z)
+                    alt = m.predict(opposite[0, 0], z)
+                    a = int(factual[:, 1].argmax())
+                    record["near_after"] = factual[a, 0].item()
+                    record["near_inverted"] = alt[a, 0].item()
+                    record["move_changed"] = a != int(alt[:, 1].argmax())
                 if invert:
                     h = update(e["tick"], -e["change"])
             if e["type"] == "fruit":
@@ -98,7 +107,7 @@ def episode(m, i, intervene=False):
                     hook.remove()
                 row["scale"] = float(h.norm() / baseline.norm().clamp_min(1e-12))
                 row["identity"] = read(m, w.fork(), baseline)
-            row["conflict"] = read(m, w.fork(), h)
+            row["conflict"] = read(m, w.fork(), h, record=row if intervene else None)
             row["expected_harm"] = read(m, w.fork(), correct)
             row["agreement"] = read(m, w.fork(), success)
             row["other_law"] = read(m, w.fork(flip=True), h)

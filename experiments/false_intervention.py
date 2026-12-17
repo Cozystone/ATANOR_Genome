@@ -1,12 +1,12 @@
 """Post hoc matched intervention on one transition. No retraining."""
 
-import json
+import json, sys
 import torch as t
 from .false_taste import ROOT, model, episode
 
 if __name__ == "__main__":
     t.set_num_threads(1)
-    for arm in ["gain"]:
+    for arm in [sys.argv[1] if len(sys.argv) > 1 else "gain"]:
         for seed in (1, 2):
             m = model(seed, arm)
             ref = model(seed, "independent")
@@ -15,7 +15,7 @@ if __name__ == "__main__":
                     assert t.equal(
                         val, ref.state_dict()[key.replace("cell.base.", "cell.")]
                     )
-            for start in (724700, 724800):
+            for start in [int(i) for i in sys.argv[2:]] or [724700, 724800]:
                 base = json.loads((ROOT / f"{arm}_{seed}_{start}.json").read_text())
                 rows = [episode(m, i, True) for i in range(start, start + 64)]
                 assert all(

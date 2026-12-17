@@ -36,7 +36,7 @@ def traces():
 def train(seed, arm="persistent"):
     t.manual_seed(seed)
     m = load(seed, "history2").train().cuda()
-    continuing = arm in ("polarity", "matched", "gain")
+    continuing = arm in ("polarity", "matched", "gain", "preserved")
     if continuing:
         m.load_state_dict(
             t.load(
@@ -46,7 +46,7 @@ def train(seed, arm="persistent"):
             )
         )
         m.requires_grad_(False)
-        if arm == "gain":
+        if arm in ("gain", "preserved"):
             from .forecast_gain import Modulated
 
             m.cell = Modulated(m.cell)
@@ -76,7 +76,9 @@ def train(seed, arm="persistent"):
         draw, reliability = rand(l, n, 1), rand(1, n, 1)
         deliver = draw < (reliability if arm == "persistent" else 0.5)
         if continuing:
-            corrupt = rand(l, n, 1) < (1 / 8 if arm in ("polarity", "gain") else 0)
+            corrupt = rand(l, n, 1) < (
+                1 / 8 if arm in ("polarity", "gain", "preserved") else 0
+            )
         explore = (rand(l, n, 1) * 33).long()
         random = rand(l, n, 1) < 0.5
         h = p.new_zeros(1, n, WIDTH)
@@ -118,13 +120,14 @@ def train(seed, arm="persistent"):
             end = terminal.gather(1, a)
             sampled = hit[:, :, 2].gather(1, a)
             observed = t.where(sampled & ~deliver[i], 0.0, actual)
+            clean = observed
             if continuing:
                 inverted = t.where(end, MEAL - HARM - observed, -observed)
                 observed = t.where(corrupt[i], inverted, observed)
             light = (~dark.gather(1, a)).float()
             tr = m.trace(z.gather(1, a[..., None].expand(-1, -1, 8)), observed, light)
             _, h = m.cell(tr, h)
-            rows.append((x, a, d, observed, light, end))
+            rows.append((x, a, d, observed, light, end, clean))
             sign = t.where((light == 0) & coin[i] & (reg != 0), -sign, sign)
             rel = pos - p[a, -1, 0]
             locked = (
@@ -137,14 +140,28 @@ def train(seed, arm="persistent"):
 
     def step():
         opt.zero_grad(set_to_none=True)
-        x, a, d, observed, light, end = history()
+        x, a, d, observed, light, end, clean = history()
         z = m.vision(x)
         tr = m.trace(
             z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
             observed.squeeze(-1),
             light.squeeze(-1),
         )
+        if arm == "preserved":
+            twin = m.trace(
+                z.gather(2, a[..., None].expand(-1, -1, 1, 8)).squeeze(2),
+                clean.squeeze(-1),
+                light.squeeze(-1),
+            )
+            tr = t.cat([tr, twin], 0)
         states, _ = m.cell(tr)
+        if arm == "preserved":
+            states, student = states.chunk(2, 0)
+            with t.no_grad():
+                teacher = m.predict(nn_pad(m.cell.base(twin)[0]), z)
+            consistency = (
+                (m.predict(nn_pad(student), z) - teacher).square().mean((0, 1, 2)).sum()
+            )
         y = m.predict(nn_pad(states), z)
         near = d - duration * DRAIN
         selected = y[..., 1].gather(-1, a)
@@ -154,6 +171,8 @@ def train(seed, arm="persistent"):
         loss = (selected[:, :-1] - target).square().mean() + (
             y[..., 0] - near
         ).square().mean()
+        if arm == "preserved":
+            loss = loss + consistency
         loss.backward()
         opt.step()
         return loss

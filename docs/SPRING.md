@@ -897,3 +897,14 @@ by adding unchanged-teacher forecast consistency on simultaneous clean
 twins of the same fresh motor streams. No buffer, thresholds or rules.
 Same priors, fits and gates, fresh starts 724900..963 and 725000..063,
 no more variants after this comparison. Report matched predecessor.
+
+Preserved comparison closed. All conflict and omission groups pass,
+original contact 2/4. Seed 1 volatile dark good 278/455 and 274/447,
+prior 283/391 and 318/424. No retrospective selection or changes to gates.
+
+Separate stability experiment: retain internal trajectories directly
+on simultaneous clean twins instead of matching only outputs. Frozen
+base, same architecture, same budget; MSE over hidden coordinates.
+No change bit or task identifier. Compare fixed previous independent
+on starts 725100..163 and 725200..263, same gates. Also repeat previous
+published contact and omission groups for reference. Preserve all misses.
