@@ -313,7 +313,14 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
-    if name in ("both_moves", "first_only", "renewal", "periodic"):
+    if name in (
+        "both_moves",
+        "first_only",
+        "renewal",
+        "periodic",
+        "own_pair",
+        "yoked_pair",
+    ):
         m = Modulator(tied=True)
         m.response_head = nn.Linear(16, 3)
         m.response_gain = nn.Parameter(t.zeros(2, 16))

@@ -265,7 +265,14 @@ if __name__ == "__main__":
     ):
         if "--" + key in sys.argv:
             name = key
-    for key in ("both_moves", "first_only", "renewal", "periodic"):
+    for key in (
+        "both_moves",
+        "first_only",
+        "renewal",
+        "periodic",
+        "own_pair",
+        "yoked_pair",
+    ):
         if "--" + key in sys.argv:
             name = key
     folder = Path("results") / name
