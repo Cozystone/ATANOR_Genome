@@ -14,11 +14,11 @@ ROOT = Path("results/conflict")
 
 def model(seed, arm):
     m = load(seed, "history2")
-    if arm in ("gain", "preserved", "state", "clock", "cost"):
+    if arm in ("gain", "preserved", "state", "clock", "cost", "realized"):
         from .forecast_gain import Modulated
 
         m.cell = Modulated(m.cell)
-    if arm == "cost":
+    if arm in ("cost", "realized"):
         from .long_forecast import LongForecast
 
         m.head = LongForecast(m.head)

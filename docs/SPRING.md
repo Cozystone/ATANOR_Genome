@@ -954,3 +954,15 @@ bootstrap by observed return to scene end. Frozen clock trajectories
 with one random motor per stream, remainder greedy, truncate only
 at fruit, world deadline or stream boundary. Exclude right-censored
 nonfinished scenes. Align original disappearing bud. Same gates.
+
+Realized selected movement training collapsed checking (0/29, 5/34
+development) despite normal first meals. Both failed approaches
+regressed only executed commands and could change ranks of the rest.
+Test all-command return calibration. Same teacher and student as
+cost, with every motion's actual simulated outcome and successor state
+in parallel. Use the retained value readout for remaining change in a
+continuing scene. Pair the forecast loss with preservation of prior
+forecasts on this full set. No teacher movement labels or IDs. Proxy
+delivery at deployment (clean transitions as targets, prior context
+includes corrupted and missing signals). Same gates, no new starts
+read unless development succeeds. Old and fresh groups unchanged.

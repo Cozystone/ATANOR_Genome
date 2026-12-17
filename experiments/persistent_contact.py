@@ -34,11 +34,12 @@ def traces():
 
 
 def train(seed, arm="persistent"):
-    calibrate = arm == "cost"
+    realized = arm == "realized"
+    calibrate = realized or arm == "cost"
     if calibrate:
         arm = "clock"
     t.manual_seed(seed)
-    from .contact_world.world import GAP
+    from .contact_world.world import GAP, DEADLINE
 
     m = load(seed, "history2").train().cuda()
     continuing = arm in ("polarity", "matched", "gain", "preserved", "state", "clock")
@@ -104,11 +105,20 @@ def train(seed, arm="persistent"):
         pos = layouts[0]
         gap = duration.new_full((n, 1), GAP)
         unlit = reg < 0
+        if realized:
+            random = (
+                rand(l, n, 1).argmax(0) == t.arange(l, device=p.device)[:, None, None]
+            )
+            age = t.zeros_like(gap)
+            absent = unlit
         rows = []
         for i in range(l):
             dist = (pos[:, :, None] - c + t.pi) % (2 * t.pi) - t.pi
             b = (-0.5 * (dist / width[:, None]).square()).exp()
             x = t.stack([b[:, 0] + 0.6 * b[:, 2], b[:, 1]], 1)
+            if realized:
+                b[:, :, 2] *= ~absent
+                x = t.stack([b[:, 0] + 0.6 * b[:, 2], b[:, 1]], 1)
             inside = (
                 2 * ((pos[:, None, :, None] - p[:, None, :, 0]) / 2).sin().abs()
                 <= radii[:, None]
@@ -124,6 +134,9 @@ def train(seed, arm="persistent"):
                 hit.zero_()
             else:
                 hit[:, :, 2] &= ~locked
+            if realized:
+                hit[:, :, 2] &= ~absent
+                hit &= duration[None, :, None] - DWELL + 1 + age[:, :, None] <= DEADLINE
             z = m.vision(x)
             actor = (
                 m.head.base(t.cat([h[0, :, None].expand(-1, 33, -1), z], -1))
@@ -165,6 +178,13 @@ def train(seed, arm="persistent"):
                     .all(-1)
                 )
                 arrival = dwell.float().argmax(-1).gather(1, a) + DWELL
+                if realized:
+                    timeout = ~blank & ~end & (age + elapsed >= DEADLINE)
+                    arrival = t.where(timeout, DEADLINE - age, arrival)
+                    end = end | timeout
+                    light = t.where(timeout, (~shade[i]).float(), light)
+                    absent = (absent | sampled) & ~end
+                    age = t.where(end | blank, 0, age + elapsed)
                 gap = t.where(end, GAP - (elapsed - arrival), gap - elapsed)
                 unlit = t.where(end, shade[i], unlit)
             tr = m.trace(z.gather(1, a[..., None].expand(-1, -1, 8)), observed, light)
@@ -233,6 +253,17 @@ def train(seed, arm="persistent"):
         ).square().mean()
         if not calibrate and arm in ("preserved", "state", "clock"):
             loss = loss + consistency
+        if realized:
+            returns = near.gather(-1, a)
+            acc = t.zeros_like(returns[:, 0])
+            future = []
+            for j in reversed(range(l)):
+                acc = returns[:, j] + (~end[:, j]) * acc
+                future.append(acc)
+            valid = end.flip(1).int().cumsum(1).flip(1) > 0
+            loss = (
+                (selected - t.stack(future[::-1], 1)).square() * valid
+            ).sum() / valid.sum().clamp_min(1)
         loss.backward()
         opt.step()
         return loss
@@ -251,7 +282,7 @@ def train(seed, arm="persistent"):
         if (i + 1) % 2000 == 0:
             print(seed, i + 1, loss.item(), flush=True)
     if calibrate:
-        arm = "cost"
+        arm = "realized" if realized else "cost"
     t.save(m.state_dict(), f"runs/{arm}_contact_{seed}.pt")
 
 
