@@ -390,3 +390,16 @@ Preflight 32 combinations: assignment from one observed change 100%, oracle sele
 |GRU|59.42|17.41|40.34|31.74|50/50|2.416|.373|0/12|
 
 Before satiation, predicted larger increment identifies the positive-feature object's store only 49.95/51.28%. Post-satiation increment MSE .03413/.03239. True increments through same selector give 100% first choice. Upstream result prediction failed. No independent proof of learned valuation or motor execution. Forced passive exposure and choice proxy only. No retry or phase 3.
+
+## Two-need local delta binding — Astra, passed in this assay
+
+Run python experiments/core_devaluation_delta.py. devaluation_delta.json uses the 98d8c74 world, same seeds, streams, contact order distribution, frozen fork protocol and fixed whole selector. Each model has 205 original parameters plus three equally initialized slow feature logits learned by the same Adam prediction loss. Six transient coefficients F start at zero each life, never reset h. For signed object features x, read predicted increments = original output + F (softmax(logits) * x). Update F after actual contact by outer product of observed minus predicted increments with x, detached, no gradients through writes. Weighted feature self-product is one. No post-satiation writes or optimization. Mean stable feature weight .86162 ATCU and .87831 GRU. Thus this tests localized writing with learned feature weighting together, not unweighted delta alone.
+
+Required each object's pre-satiation channel accuracy >=90%, first >=85%, correct before AND after >=80%, changed view >=80%, correct on both sensory forks >=75%, each control within 45–55%. Paired 512 histories with opposite assignments per seed. Controls are balanced by construction. CPU maximum seed p95 for one two-candidate decision only.
+
+|model|both objects correct %|first|switch|view|inverted|erased/unseen|zero F only|max carried norm|p95 ms|pass|
+|---|---|---|---|---|---|---|---|---|---|---|
+|ATCU|100|100|96.31|100|100|50/50|49.16|3.000001|.50030|12/12|
+|GRU|100|100|99.37|100|100|50/50|49.76|2.13534|.42677|12/12|
+
+Permit phase 3 falsification tests. Shared mechanism succeeded, no ATCU advantage. Post-satiation raw increment MSE ATCU .03413 to .03975, GRU .03239 to .02966. Correct ordering does not establish calibrated predictions. Two opposite object codes, stable tactile identity, forced exposure, known life boundary and fixed equal-weight utility limit inference. No evidence yet for self-generated goals, reversal learning or retention across lives.
