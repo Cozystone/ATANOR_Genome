@@ -492,3 +492,9 @@ to deployment. Same 4000 updates, gates and two start banks.
 Persistent 49/37 and 47/34. Return to sequential. Average whole after
 one and two moves (same initial whole), train with that target and act
 from it. No change to contact costs, no bonus. Same gates and banks.
+
+### Astra | compare alternatives
+Independent architecture arm vs original sequential. Let actions share
+a learned pooled representation of the current set of candidates before
+their final nonlinear layers (permutation equivariant, zero initial link).
+No world or contact index, no new target. Same gates and banks.
