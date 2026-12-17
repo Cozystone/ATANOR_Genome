@@ -852,3 +852,8 @@ to discriminate responding to delivered evidence from counting attempts.
 Report on-time and time extension separately; include all 64 starts,
 prior branch censoring, and fresh original disappearing-bud gates as
 a regression screen. No new fitting or selecting on confirmation.
+
+Decision by Astra: [recheck results](../results/recheck/README.md).
+Four fresh single-loss gates passed. First retry outcomes withheld vs
+visible cause 166 vs 1 further retries among 191. Double-loss timely
+completion only 34/250. Regression 3/4. Research arm only.

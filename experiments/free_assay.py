@@ -38,11 +38,14 @@ def life(m, start, regime, mode="own", live=False, arm="base", branch=None):
                 tied = t.where(scores == scores.max())[0]
                 a = int(tied[(tied - 16).abs().argmin()])
             duration = 16 + abs(a - 16) if "var" in arm else PERIOD
+            pulses = getattr(m, "pulses", None)
+            if pulses:
+                duration = len(pulses[a])
             light = 1.0
             changes = []
             offset = len(w._log)
             for j in range(duration):
-                s, b, done = w.step(torque(a, j))
+                s, b, done = w.step(pulses[a][j] if pulses else torque(a, j))
                 changes.append(float(b[1]))
                 light = min(light, float(s[64]))
                 if view and view.is_running():
