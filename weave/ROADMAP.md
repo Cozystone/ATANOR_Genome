@@ -67,3 +67,8 @@ optimizer cadence for both detached and full nine-tick gradients. Compare
 with original per-tick learning and report all A/B held-out errors, no
 architecture selection. Same fast writes, loss and parents. This tests
 credit horizon, not an entire lifetime or the isolated ATCU cell.
+Full passed 5/6 but diagonal exploded. Require direct comparison with
+stable scalar trace normalization (same cumulative total activity)
+and repeat the plain/full/scalar comparison with reverse recording
+order. Report how many beat both controls on BOTH final errors, also
+require B improvement vs pre-B. No replacement of original gate.

@@ -44,7 +44,7 @@ def trial(seed,mode,sets):
     return rows
 
 
-def port(seed,sets):
+def port(seed,sets,horizon=0):
     from atcu.stream import Stream
     from copy import deepcopy
     t.manual_seed(seed)
@@ -56,10 +56,30 @@ def port(seed,sets):
         body.reset_body()
         body.observe(x[0])
         errors = []
+        losses = []
         for i in range(1,len(x)):
             pred = body.forecast(u[i])
             errors.append((pred-x[i]).square().mean().item())
-            if train:
+            if train and horizon:
+                key,output = body.pending
+                residual = x[i]-output
+                losses.append(residual.square().mean())
+                body.h = key if horizon==9 else key.detach()
+                body.pending = None
+                body.velocity,body.last = x[i]-body.last,x[i]
+                with t.no_grad():
+                    z = key.double()
+                    d = body.inverse@z
+                    gain = d/(1+z@d)
+                    body.inverse.sub_(t.outer(gain,d))
+                    body.fast.add_(t.outer(gain,residual.double()))
+                if len(losses)==9 or i==len(x)-1:
+                    body.optimizer.zero_grad(set_to_none=True)
+                    t.stack(losses).mean().backward()
+                    body.optimizer.step()
+                    losses.clear()
+                    body.h = body.h.detach()
+            elif train:
                 body.observe(x[i])
             else:
                 body.h = body.pending[0].detach()
@@ -80,5 +100,5 @@ if __name__=='__main__':
     seed = int(sys.argv[1])
     sets = list(map(data,sys.argv[2:4]))
     for mode in sys.argv[4:]:
-        result = port(seed,sets) if mode=='port' else trial(seed,mode,sets)
+        result = port(seed,sets,int(mode[4:] or 0)) if mode.startswith('port') else trial(seed,mode,sets)
         Path(f'runs/keep_{mode}_{seed}.json').write_text(json.dumps(result,allow_nan=False)+'\n')
