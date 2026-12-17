@@ -363,3 +363,39 @@ def test_causal_command_forecast():
         ctx.sum().backward()
         assert (m.response_gain.grad[1].norm() > 0).item() == (name == "both_moves")
         assert m.response_head.weight.grad is None
+
+
+def test_shared_targets_within_both_ranges():
+    from experiments.gear_audit import shared_scene, grid
+
+    q = grid()
+    images = []
+    for row in q:
+        t.manual_seed(812)
+        img, g, _, _ = shared_scene(lambda x: x, row.expand(32, -1))
+        assert (g.abs() >= row[2] * 0.26 - 0.19).all()
+        assert (g.abs() <= row[2] * 0.26 + 0.19).all()
+        images.append(img)
+    t.testing.assert_close(*images)
+
+
+def test_hard_ranges_equalize_recoverability():
+    from experiments.gear_audit import coverage, hard_range, overlap
+    import numpy as np
+
+    for body in range(2):
+        np.testing.assert_allclose(
+            coverage(hard_range(body), body), [[1, 0], [1, 1], [0, 1]], atol=1e-9
+        )
+    assert coverage(overlap(), 0)[0, 1] == 0
+    assert coverage(overlap(), 1)[0, 1] > 0.99
+
+
+def test_ceiling_distinguishes_distributions():
+    from experiments.reach_ceiling import bound, grid, hard_range
+
+    for b in (0, 1):
+        c = float(grid()[b, 2]) * 0.26
+        rest, upper = bound(hard_range(b), b)
+        assert abs(rest - 0.75) < 1e-8 and 0.75 < upper < 0.751
+        assert bound((c - 0.19, min(c + 0.19, 1)), b)[0] > 0.8

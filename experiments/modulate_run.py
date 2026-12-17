@@ -17,8 +17,10 @@ class HalfWrite(Modulator):
 
 
 @t.no_grad()
-def run(seed, b, name="modulate", audit=None):
+def run(seed, b, name="modulate", audit=None, matched=False):
     bank = 494000 + 2 * seed + b
+    if matched:
+        bank = 513000 + seed
     core, maps = load(seed)
     muted = name == "muted"
     if muted:
@@ -36,6 +38,10 @@ def run(seed, b, name="modulate", audit=None):
     N = n * 10
     idx = np.arange(n)
     q = grid()[b].expand(n, -1).cuda()
+    if matched:
+        from .gear_audit import shared_scene
+
+        q = grid()[b if matched == "hard" else 0].expand(n, -1).cuda()
     arm = Rotor(b, N)
     state = t.zeros(N, 2, 16, 16)
     ctx = t.zeros(N, 2, 17 if hasattr(model, "innovation") else 16)
@@ -106,7 +112,8 @@ def run(seed, b, name="modulate", audit=None):
         w = model.weights(ctx)
         if model.tied and i:
             assert t.equal(w[: 2 * n], previous_write)
-        w.view(5, 2 * n, 2)[1:4] = t.tensor([[0.5, 0.5], [1.0, 0], [0, 1]])[:, None]
+        if not matched:
+            w.view(5, 2 * n, 2)[1:4] = t.tensor([[0.5, 0.5], [1.0, 0], [0, 1]])[:, None]
         weights.append(
             t.stack(
                 [w.view(5, 2, n, 2)[:, o, :, f].mean(1) for o, f in enumerate(order)], 1
@@ -119,7 +126,11 @@ def run(seed, b, name="modulate", audit=None):
         trace = []
         arm.advance(a, 3, trace)
         early = t.tensor(trace[0], dtype=t.float32)
-        image, g, _, _ = scene(eye, q, True)
+        image, g, _, _ = (
+            shared_scene(eye, q, b if matched == "hard" else None)
+            if matched
+            else scene(eye, q, True)
+        )
         target = start[:, 1] + np.tile(g.cpu().numpy().ravel(), 10)
         c = remaining(u) * command(
             core.final(t.cat([belief, image.cpu().repeat(10, 1), u, early / 0.13], 1))
@@ -153,7 +164,13 @@ def run(seed, b, name="modulate", audit=None):
             idle.append(
                 [int(mask.sum()), float(gap[mask].sum()), int((mask & (gap > 0)).sum())]
             )
-        for sl, full in [(slice(0, 2 * n), False), (slice(2 * n, None), True)]:
+        if matched:
+            obs[2 * n : 4 * n, 1:4] *= [1.5, 2 / 3][b]
+            obs[2 * n : 4 * n, 5] *= [1.5, 2 / 3][b]
+        for sl, full in [
+            (slice(0, (4 if matched else 2) * n), False),
+            (slice((4 if matched else 2) * n, None), True),
+        ]:
             state[sl], ctx[sl] = model.update(
                 core.cell, state[sl], e[sl], h[sl], obs[sl], ctx[sl], full
             )
