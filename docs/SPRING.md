@@ -1088,3 +1088,67 @@ continued versus no fast state and random. Freeze slow at entry across
 arms but permit continuous updates thereafter. Report exposure,
 good/harm, deaths. No model selection or survival gate.
 Outcome and limitations in results/stream/README.md. No autonomous promotion.
+### Astra / action from forecast sensory consequences
+Freeze the six continued files as parents. Test prospective conditional
+density: estimate which preceding sensory states predict positive changes
+in whole by comparing diagonal Gaussian moments (weighted by positive
+change vs all). Draw movement from relative likelihood across the 16
+predicted next states, no movement labels or simulator access. This
+imposes an appetitive inductive bias, not learned curiosity. Carry statistics
+between lives. Develop on 9700000+, first 64 lives, evaluate 32 new
+lives without resets of weights. Compare random, shuffled prediction
+assignment and frozen updates. Hold 9800000+ until selection. First
+gate for each seed: more beneficial meals than random and shuffled,
+higher total ticks than both and better good fraction than half.
+Separately assay whether revised judgment depends on new evidence.
+No claim on merely increasing contacts.
+Development density 68 good, 67 harm. Before adding anything, test
+growth at 256 lives. Hold last 32. Hypothesis: under-sampled positive
+density. Save checkpoint before test to branch identical history. No
+held-out evidence yet. Assess actual sensory error against copy too.
+Prospective density longer pilot (256) still 48/38 last 32. Freeze
+these six parents. Integrate uncertainty into the density ratio by
+convolving both densities with the measured squared one-step sensory
+residual per channel. Compare same parents, identical masks, at 9720000.
+Do not select based on held layouts. Also check closed-loop versus
+shuffling torques and versus no ongoing updates.
+Frozen showed one high-contact outlier but near chance sign. Test
+disabling fast prediction correction only on motor forecast. Compare
+marginalized greedy vs sampled decision. No tuning temperatures.
+Test one within-life neural update. Estimate likelihood of pre-improvement
+sensation as before but model joint rather than independent sensory
+statistics. Use cumulative covariance precision and outer product rule.
+Use slow forecast for motor ranking, compare permuted. Entire population
+uses same computation. No labels. Independent of contextual law.
+Joint covariance did not solve discrimination. Test context-conditioned
+density: a within-life Hebbian trace of sensation centered by running
+mean times change of whole, no contact event or externally triggered
+resets within a life. Fit conditional mean of sensory precursors by
+recursive regression on this trace across lives. Fixed capacity.
+Compare erasing only the trace and reversing its sign at test. Learn
+from executed transitions only. Require more corrections than harm
+after evidence, not merely higher contact. No label for food or law.
+Test direct two-transition forecast. Keep a one-step training eligibility
+(one feature vector, no experience replay), use next observed increment
+to fit residual continuation by recursive least squares. Sum predicted
+one-step and subsequent drift, feed the learned conditional density.
+No search over action sequences. Same 256 initial lives, no new labels.
+Stop if next outcomes on paired forks fail to improve. Reserve one
+comparison, including prior one-step controls.
+Further failed (3 good in 192). Test distribution alignment at one
+step instead. Learn the success antecedent in predicted sensation
+space, not actual input space, to prevent exploitation of model
+errors. Same priors, no candidate labels. Conditional context read
+from observations only. Evaluate same-history probes.
+Freeze Context (64/78 in 192 development, higher beneficial count
+than aligned and further, no demonstrated sign discrimination).
+Test 9800000, 128 starts per seed, 6 seeds. Same checkpoint own,
+shuffled action assignment, random, frozen. Same-history interventions
+at first own contact including terminal cases, all 768 denominator.
+No tuning, no replacement on miss. Paired count next good must exceed
+both erasure and inversion on every seed to claim use of evidence.
+
+### Astra / closed for handoff
+No promotion. Contact gate 4/6 and trace gate 2/6. Held outcomes
+and reproduction in results/prospect/README.md. Architecture first.
+See docs/CLAUDE_HANDOFF_1218.md. No further ability runs scheduled.
