@@ -50,7 +50,7 @@ def recall(state, cue):
     return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
 
 
-def batch(n, l, maps):
+def batch(n, l, maps, shifts=None):
     i = t.arange(n)[:, None]
     a, b = rotation(t.randn(2, n, 4, 4)).unbind()
     j, k = t.randint(4, (2, n, l))
@@ -58,6 +58,10 @@ def batch(n, l, maps):
     which = (
         t.randint(2, (n, 1)) + (t.arange(l) >= t.randint(l // 4, 3 * l // 4, (n, 1)))
     ) % 2
+    if shifts is not None:
+        which = which.gather(
+            1, (t.arange(l) + t.randint(l, (n, 1), generator=shifts)) % l
+        )
     item = t.where(which == 0, j, k)
     volatile = (t.rand(n, 2, 4).argsort(-1) < 2)[i, which, item]
     fixed = t.randint(2, (n, 2, 4))[i, which, item]
@@ -67,7 +71,9 @@ def batch(n, l, maps):
     return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
 
 
-def train(seed):
+def train(seed, recurring=False):
+    shifts = t.Generator().manual_seed(495000 + seed) if recurring else None
+    name = "recurring" if recurring else "modulate"
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
     model = Modulator()
@@ -75,7 +81,7 @@ def train(seed):
     opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     n, l = 64, 64
     for i in range(1000):
-        cue, obs = batch(n, l, maps)
+        cue, obs = batch(n, l, maps, shifts)
         state = t.zeros(n, 2, 16, 16)
         context = t.zeros(n, 2, 16)
         seq = []
@@ -95,4 +101,4 @@ def train(seed):
         opt.step()
         if i % 250 == 249:
             print(seed, i + 1, loss.item(), flush=True)
-    t.save(model.state_dict(), f"runs/modulate_{seed}.pt")
+    t.save(model.state_dict(), f"runs/{name}_{seed}.pt")

@@ -12,11 +12,11 @@ from .self_motion import grid, scene, remaining, command, Rotor, hit, LIVE, fram
 
 
 @t.no_grad()
-def run(seed, b):
+def run(seed, b, name="modulate"):
     bank = 494000 + 2 * seed + b
     core, maps = load(seed)
     model = Modulator()
-    model.load_state_dict(t.load(f"runs/modulate_{seed}.pt", weights_only=True))
+    model.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     eye = vision(seed)
     t.manual_seed(bank)
     rng = np.random.default_rng(bank)
@@ -155,11 +155,12 @@ def score(data):
 
 
 if __name__ == "__main__":
-    folder = Path("results/modulate")
+    name = "recurring" if "--recurring" in sys.argv else "modulate"
+    folder = Path("results") / name
     folder.mkdir(exist_ok=True)
     for seed in (1, 2):
         for b in (0, 1):
-            data = run(seed, b)
+            data = run(seed, b, name)
             (folder / f"{seed}_{b}.json").write_text(json.dumps(data))
             ok, m = score(data)
             print(seed, b, ok, m.T.round(3), flush=True)

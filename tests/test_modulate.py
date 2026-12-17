@@ -20,3 +20,18 @@ def test_swap_and_gradient():
     t.testing.assert_close(full[:, 0], step(core, s[:, 0], e[:, 0], obs))
     (recall(new, e) * m.weights(ctx).unsqueeze(-1)).sum().backward()
     assert (m.out.weight.grad.norm(dim=1) > 0).all()
+
+
+def test_recurring_matches_stream():
+    from experiments.modulate import batch
+
+    maps = t.stack([t.eye(16)] * 2)
+    t.manual_seed(5)
+    x, a = batch(64, 64, maps)
+    rng = t.get_rng_state()
+    t.manual_seed(5)
+    y, b = batch(64, 64, maps, t.Generator().manual_seed(91))
+    assert t.equal(rng, t.get_rng_state())
+    assert t.equal(x, y)
+    assert t.equal(a[:, :, [0, 4]], b[:, :, [0, 4]])
+    assert not t.equal(a, b)
