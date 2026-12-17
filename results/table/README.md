@@ -1,0 +1,5 @@
+# Astra | multi-object physical transfer
+
+Registration 1c0ec71. Frozen own_pair, no fitting. Reject for memory or exploration claims. All late contacts saturated including cleared and random selection. Early eight B / return by seed: intact .766/.758 and .766/.750, cleared 1/1 both seeds, random .789/.766 and .805/.703. This geometry allows immediate motor feedback to fully solve contact. Stop using success alone here for cognitive claims.
+
+Three freely moving boxes, constrained slider per box. Neural history persists but trial geometry resets. Surface features are synthetic, not camera images. The selected object's effect sets motor polarity. Max predicted contact chooses the effector, not a learned spatial navigation policy. Object ordering can break ties. Counts use one cm displacement in the target direction. JSON dimensions time, condition (intact, cleared, random object), life, columns (success, object, first command). Seeds 1,2 each 16 lives. Run python -m experiments.table_world then python -m experiments.table_trial SEED --live with own_pair dependencies and CUDA.
