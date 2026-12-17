@@ -72,7 +72,9 @@ def run(seed, live, name="temporal_body"):
                 a.actions[a.index : a.index + 1] != b.actions[b.index : b.index + 1],
             ]
         )
-    folder = Path("results/taste_pair" if name=="temporal_body" else f"results/{name}_pair")
+    folder = Path(
+        "results/taste_pair" if name == "temporal_body" else f"results/{name}_pair"
+    )
     folder.mkdir(exist_ok=True)
     (folder / f"{seed}.json").write_text(json.dumps(rows))
     print(

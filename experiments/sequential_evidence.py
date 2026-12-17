@@ -1,11 +1,12 @@
 """Synthetic simulator between decisions. Only retina, body and light enter the model."""
 
 import torch as t
-from .contact_world.world import TIP, SLOW, DWELL, MEAL, HARM, TASTE
+from .contact_world.world import TIP, SLOW, DWELL, MEAL, HARM, TASTE, DRAIN, START
 
 
 class Evidence:
-    def __init__(self, m):
+    def __init__(self, m, continuous=False):
+        self.continuous = continuous
         self.m = m
         self.graph = None
         self.steps = 0
@@ -37,6 +38,8 @@ class Evidence:
         for buf, v in zip(self.inputs, args):
             buf.copy_(v)
         self.graph.replay()
+        if self.continuous:
+            s.copy_(self.inputs[1])
         return self.commands.clone()
 
     def roll(self, x, s, contact, shade, coin, regime, initial):
@@ -52,6 +55,8 @@ class Evidence:
         sign = 2 * initial[:, 0] - 1
         r = regime[:, 0]
         out = []
+        if self.continuous:
+            s[:, 0] = START
         for j in range(l):
             store = s[:, j]
             score = m.predict(
@@ -65,6 +70,10 @@ class Evidence:
                 + take[:, 1] * t.where((sign < 0) | (r == 2), MEAL, -HARM)
                 + take[:, 2] * (TASTE * sign)
             )
+            if self.continuous and j + 1 < l:
+                s[:, j + 1] = t.where(
+                    store > 0, (store - 32 * DRAIN + delta).clamp(0, 1), 0.0
+                )
             dark = shade[:, j] & take[:, :2].any(-1)
             sign = t.where(dark & coin[:, j] & (r != 0), -sign, sign)
             chosen = z[:, j].gather(1, a[:, None, None].expand(-1, 1, 8))[:, 0]

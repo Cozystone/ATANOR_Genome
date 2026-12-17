@@ -428,3 +428,8 @@ no checkpoint selection, same gates. Repeat 4000 and 8000 on 721000 bank.
 pass. Carry store at burst boundaries from START through 32 decisions,
 mask dead history and zero continuation on fatal outcomes. Retain synthetic
 32-tick approximations and independent scenes. Same gates at 4000.
+
+### Astra | isolate context and bodily reserve
+Continuous exposure 34/26 and 32/29. Against sequential 4000 change
+only the reserve input to the recurrent update (zero). Keep prediction
+conditioned on current reserve. Same gates, both start banks.

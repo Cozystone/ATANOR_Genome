@@ -68,3 +68,22 @@ def test_evidence_replays_own_commands_without_future_leak(monkeypatch):
                 z0, a[:, j], s[:, j], d[t.arange(12), j, a[:, j]], light[:, j]
             )
             _, h = m.cell(obs[:, None], h)
+
+
+def test_continuous_store_absorbs_death(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.sequential_evidence import Evidence
+    from experiments.contact_world.world import START
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    t.manual_seed(567)
+    m = Temporal(1)
+    x, a, s, end, *_ = sample(
+        paths(), t.tensor(CENTRES).float(), 12, 32, True, True, actor=Evidence(m, True)
+    )
+    assert (s[:, 0] == START).all()
+    assert (s == 0).any()
+    t.testing.assert_close(s[:, 1:], t.where(s[:, :-1] > 0, end[:, :-1], 0.0))

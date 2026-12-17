@@ -64,6 +64,7 @@ def train(
     refine=False,
     sequential=False,
     extended=False,
+    continuous=False,
 ):
     t.manual_seed(524000 + seed)
     m = (
@@ -100,7 +101,7 @@ def train(
     if sequential:
         from .sequential_evidence import Evidence
 
-        actor = Evidence(m)
+        actor = Evidence(m, continuous)
     else:
         actor = None
     for i in range(8000 if extended else 4000):
@@ -198,6 +199,18 @@ def train(
         )
         if temporal:
             loss = loss + (y[..., 2:] - m.encode(d)).square().mean()
+        if continuous:
+            active = (s > 0).float()
+            per_step = (
+                (y[..., 0] - delta).square()
+                + (y[..., 1] - delta - future * (outs > 0)).square()
+            ).mean(-1)
+            per_step = (
+                per_step
+                + (v - target).square()
+                + (y[..., 2:] - m.encode(d)).square().mean((-1, -2))
+            )
+            loss = (active * per_step).sum() / active.sum()
         opt.zero_grad()
         loss.backward()
         opt.step()
@@ -218,6 +231,8 @@ def train(
         name = "refined"
     if sequential:
         name = "sequential_long" if extended else "sequential"
+    if continuous:
+        name = "continuous"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
