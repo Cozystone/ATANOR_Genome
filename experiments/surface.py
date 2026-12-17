@@ -7,7 +7,7 @@ from .motifs_test import Feedback, Moments
 from .temporal import Motor, restore_all, LIVE, grid, scene, reach
 
 
-def stream(b, n):
+def stream(b, n, rounds=33):
     r = np.random.default_rng(710031 + b)
 
     def unit(x):
@@ -17,7 +17,7 @@ def stream(b, n):
     v = r.normal(size=a.shape)
     other = 0.8 * a + 0.6 * unit(v - (v * a).sum(-1, keepdims=True) * a)
     signs = r.choice([-1.0, 1.0], size=(n, 4))
-    for i in range(33):
+    for i in range(rounds):
         second = 16 <= i < 32
         for j in r.random((n, 4)).argsort(1).T:
             idx = np.arange(n), j
