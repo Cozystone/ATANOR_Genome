@@ -66,3 +66,6 @@ Repeat bank 39500 as paired development data (not independent confirmation). Sam
 
 ### Frozen crossover
 Bank 39500, original controls in 0,3,5. Lane 1 joint gates + original motion, 2 gates-only gates + joint motion, 4 full joint. Attribute degradation to motion in this experiment only if swapping it in loses >=.08 and reverting it restores hidden rate within .03 of gates-only in each window. Require exact replication of joint lane. No training.
+
+### Composed travel — Astra
+Bank 39500 development, same joint training, add one consistency loss. From both current sensory strips apply three measured travels successively, match the frozen initial remapper applied once to total travel (mean squared feature error plus contact BCE, no tuning). Teacher only during training. Compare held composition error against unprotected joint and original. Keep prior adoption criteria vs original and gates-only, forced, wrong and visible. Report recovery separately if hidden reaches within .03 of gates-only or better in every window and visible loss <=.03. No adoption for recovery alone. Scalar additive motion is a test condition.
