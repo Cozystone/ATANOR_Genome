@@ -161,3 +161,24 @@ if __name__ == "__main__":
         )
         specific.append(loss.mean() > 0.05)
     print("specificity", all(specific))
+
+    conditioned_report("reflect", "reflectzero")
+    for name in ("conditioned_delay", "reflect_delay", "reflectzero_delay"):
+        x, records = load(name)
+        stages = np.array([row["suffix"] for row in records])
+        np.testing.assert_array_equal(stages[:, :, :, 3], x[:, 64:128, 1:])
+        assert (np.diff(stages, axis=-1) <= 0).all()
+        for l, r in [(64, 72), (96, 128)]:
+            totals = x[:, l:r, 0].sum(1)
+            counts = stages[:, l - 64 : r - 64, 1].sum(1)
+            rates = counts / totals[:, None]
+            print(name, l, "attainable by stage", rates.mean(0).round(4))
+
+    conditioned_report("allsteps", "allzero")
+    for name in ("allsteps_delay", "allzero_delay"):
+        x, records = load(name)
+        stages = np.array([row["suffix"] for row in records])
+        np.testing.assert_array_equal(stages[:, :, :, 3], x[:, 64:128, 1:])
+        for l, r in [(64, 72), (96, 128)]:
+            rates = stages[:, l - 64 : r - 64, 1].sum(1) / x[:, l:r, 0].sum(1)[:, None]
+            print(name, l, rates.mean(0).round(4))

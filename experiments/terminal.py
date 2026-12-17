@@ -29,12 +29,17 @@ class Terminal(Touch):
 
 
 class Conditioned(Terminal):
-    def enable(self):
+    def enable(self, all_steps=False):
         self.cell = nn.GRUCell(6, 16)
         self.modulation = nn.Linear(16, 128)
         nn.init.zeros_(self.modulation.weight)
         nn.init.zeros_(self.modulation.bias)
         self.context = None
+        self.all_steps = all_steps
+        if all_steps:
+            self.initial = nn.Linear(16, 64)
+            nn.init.zeros_(self.initial.weight)
+            nn.init.zeros_(self.initial.bias)
 
     def observe(self, history):
         self.context = self.cell(
@@ -42,10 +47,12 @@ class Conditioned(Terminal):
         )
 
     def scores(self, h, j, history):
-        if j == 0 or self.context is None:
+        if (j == 0 and not self.all_steps) or self.context is None:
             return super().scores(h, j, history)
         head = self.heads[j]
         gain = self.modulation(self.context[: len(h)]).chunk(2, 1)[j - 1]
+        if j == 0:
+            gain = self.initial(self.context[: len(h)])
         if h.ndim == 3:
             gain = gain[:, None]
         pre = head[0](t.cat([h, history], -1))
@@ -63,6 +70,13 @@ def delayed_grid():
             m, mj.MjData(m), np.zeros((3, 3)), commands[..., None]
         )
         yield states[:, :, 1]
+
+
+def reflect_commands(events, rng):
+    sign = 2 * t.randint(2, (len(events), 1), device=events.device, generator=rng) - 1
+    out = events.clone()
+    out[:, ::2] *= sign
+    return out
 
 
 def train(seed):
@@ -87,8 +101,12 @@ def train(seed):
     if conditioned:
         assert "--mixed" in sys.argv and curved
         with t.random.fork_rng(devices=[]):
-            model.enable()
+            model.enable("--all-steps" in sys.argv)
         model.cuda()
+    reflect = "--reflect" in sys.argv
+    if reflect:
+        assert conditioned
+        polarity = t.Generator(device="cuda").manual_seed(638000 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     slow = "--delayed-only" in sys.argv
@@ -171,11 +189,15 @@ def train(seed):
                 + bce(model.contact(t.cat([h, pos], 1)), event)
                 + (model.motion(ctx) - pos).square().mean()
             )
+        if conditioned and model.all_steps and model.context is not None:
+            first = t.stack([forecast, u], 1)
+            loss = loss + bce(model.scores(h, 0, first)[:, None], event)
         opt.zero_grad()
         loss.backward()
         opt.step()
         if conditioned:
-            model.observe(t.cat([ctx, pos - (z + dz)[:, None]], 1))
+            events = t.cat([ctx, pos - (z + dz)[:, None]], 1)
+            model.observe(reflect_commands(events, polarity) if reflect else events)
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
     name = "extend" if extend else "terminal"
@@ -184,7 +206,9 @@ def train(seed):
     if curved:
         name = "slow" if slow else "mixed" if mixed else "curved"
     if conditioned:
-        name = "conditioned"
+        name = (
+            "allsteps" if model.all_steps else "reflect" if reflect else "conditioned"
+        )
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

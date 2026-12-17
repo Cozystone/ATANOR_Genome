@@ -27,7 +27,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     conditioned = "--conditioned" in sys.argv
     adapted = (Conditioned if conditioned else Terminal)(seed, "extend", "causal_")
     if conditioned:
-        adapted.enable()
+        adapted.enable("--all-steps" in sys.argv)
     eye = Fusion()
     reader = Reader()
     for m, name in [
@@ -35,7 +35,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         (
             adapted,
             (
-                "conditioned"
+                (
+                    "allsteps"
+                    if "--all-steps" in sys.argv
+                    else "reflect" if "--reflect" in sys.argv else "conditioned"
+                )
                 if conditioned
                 else (
                     "slow"
