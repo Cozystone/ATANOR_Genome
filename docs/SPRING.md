@@ -510,3 +510,11 @@ Sequential control plus shared representation predicting sensory outcomes
 of a uniformly sampled later scene given current state and the later sensory
 field and candidate movement. No intervening outcomes, no clock or regime
 labels. Auxiliary head discarded at evaluation. Reuse starts/gates.
+Implementation clarification before run: uniform lag via cycling 1..31, all valid pairs each update. Later reserve also supplied to auxiliary predictor.
+
+### Astra | value coverage
+Underlying sequential value regressor sees only factual prior states
+but evaluates all 33 post states. Also train it at a uniformly sampled
+post state per row, including its actual resulting store, evaluated on
+a fresh marginal layout from a different sequence. Reuse detached
+immediate forecasts, no intervention at test time. All gates unchanged.
