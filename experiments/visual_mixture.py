@@ -107,7 +107,11 @@ class Mixture(ContactTiming):
         self.audit = []
         self.joint_stats = []
 
-    def compare_shifts(self, seed, order_test=False, consolidate=False, horizon=False):
+    def compare_shifts(
+        self, seed, order_test=False, consolidate=False, horizon=False, motor=False
+    ):
+        if motor and (not order_test or consolidate or horizon):
+            raise ValueError("incompatible motor options")
         if horizon and (not order_test or consolidate):
             raise ValueError("incompatible horizon options")
         from copy import deepcopy
@@ -118,7 +122,11 @@ class Mixture(ContactTiming):
                 f"runs/order_{name}_{tag}_{seed}.pt"
                 for tag in (
                     "raw",
-                    "three" if horizon else "learned" if consolidate else "avg",
+                    (
+                        "motor"
+                        if motor
+                        else "three" if horizon else "learned" if consolidate else "avg"
+                    ),
                 )
                 for name in ("forward", "reverse")
             ]

@@ -26,7 +26,7 @@ def reconstruct(remap, endpoint, pred):
     return endpoint
 
 
-def train(seed, order_test=False, consolidate=False, horizon=False):
+def train(seed, order_test=False, consolidate=False, horizon=False, motor=False):
     if horizon and (not order_test or consolidate):
         raise ValueError("horizon requires order-test without consolidation")
     eye = Strip()
@@ -40,6 +40,21 @@ def train(seed, order_test=False, consolidate=False, horizon=False):
     rule.load_state_dict(t.load(checkpoint(seed, True, True), weights_only=True))
     opt = t.optim.Adam(rule.parameters())
     src = sources("cuda")
+    if motor:
+        assert order_test and not consolidate and not horizon
+        from .motor_consistency import contexts, scores, divergence
+        from .picture_touch import Touch
+
+        head = Touch().heads[0]
+        head.load_state_dict(
+            {
+                k[len("heads.0.") :]: v
+                for k, v in state.items()
+                if k.startswith("heads.0.")
+            }
+        )
+        head.cuda().requires_grad_(False)
+        ctx = contexts(src)
 
     def batch(stage):
         d, v = sample(*src, (2, 12, 32, 1))
@@ -65,7 +80,13 @@ def train(seed, order_test=False, consolidate=False, horizon=False):
                 .square()
                 .mean()
             )
-        return (remap(after, t.stack(pred)) - before).square().mean()
+        reconstructed = remap(after, t.stack(pred))
+        loss = (reconstructed - before).square().mean()
+        if motor:
+            loss = loss + divergence(
+                scores(head, ctx, reconstructed), scores(head, ctx, before)
+            )
+        return loss
 
     t.manual_seed(404000 + seed)
     if order_test:
@@ -95,14 +116,17 @@ def train(seed, order_test=False, consolidate=False, horizon=False):
                     if consolidate:
                         learner.step(rule)
                     count += 1
-                    if not horizon:
+                    if not (horizon or motor):
                         for a, b in zip(avg.parameters(), rule.parameters()):
                             a.lerp_(b.detach(), 1 / count)
-                if name == "forward" and not horizon:
+                if name == "forward" and not (horizon or motor):
                     ref = t.load(f"runs/shift_{stage}_{seed}.pt", weights_only=True)
                     for k, v in rule.state_dict().items():
                         t.testing.assert_close(v, ref[k], rtol=0, atol=0)
                 print(seed, name, stage, flush=True)
+            if motor:
+                t.save(rule.state_dict(), f"runs/order_{name}_motor_{seed}.pt")
+                continue
             if horizon:
                 t.save(rule.state_dict(), f"runs/order_{name}_three_{seed}.pt")
                 continue
@@ -148,4 +172,5 @@ if __name__ == "__main__":
         "--order-test" in sys.argv,
         "--consolidate" in sys.argv,
         "--three" in sys.argv,
+        "--motor-consistency" in sys.argv,
     )

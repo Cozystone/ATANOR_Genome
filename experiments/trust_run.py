@@ -308,6 +308,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                             order_test="--order-test" in sys.argv,
                             consolidate="--consolidate" in sys.argv,
                             horizon="--three" in sys.argv,
+                            motor="--motor-consistency" in sys.argv,
                         )
                 elif "--visual-polarity" in sys.argv:
                     assert not online

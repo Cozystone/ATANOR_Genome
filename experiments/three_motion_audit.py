@@ -17,7 +17,7 @@ from .shift_mix import (
 
 
 @t.no_grad()
-def audit(seed):
+def audit(seed, motor=False):
     eye = Strip()
     state = t.load(f"runs/seq_varied_{seed}.pt", weights_only=True)
     eye.load_state_dict({k[4:]: v for k, v in state.items() if k.startswith("eye.")})
@@ -26,18 +26,34 @@ def audit(seed):
     eye.cuda()
     remap.cuda()
     src = sources("cuda")
+    if motor:
+        from .motor_consistency import contexts, scores as logits, divergence
+        from .picture_touch import Touch
+
+        head = Touch().heads[0]
+        head.load_state_dict(
+            {
+                k[len("heads.0.") :]: v
+                for k, v in state.items()
+                if k.startswith("heads.0.")
+            }
+        )
+        head.cuda()
+        ctx = contexts(src)
     models = {}
     for order in ("forward", "reverse"):
-        for tag in ("raw", "three"):
+        for tag in ("raw", "motor" if motor else "three"):
             rule = Products(2).cuda()
             rule.load_state_dict(
                 t.load(f"runs/order_{order}_{tag}_{seed}.pt", weights_only=True)
             )
             models[order + "_" + tag] = rule
-    t.manual_seed(406000 + seed)
+    t.manual_seed((407000 if motor else 406000) + seed)
     scores = {key: [] for key in models}
+    if motor:
+        scores.update(exact=[], stationary=[], unchanged=[])
     for stage in range(4):
-        rows = {key: [] for key in models}
+        rows = {key: [] for key in scores}
         for _ in range(32):
             d, v = sample(*src, (2, 12, 32, 1))
             v = transform(d, v, stage)
@@ -50,7 +66,20 @@ def audit(seed):
                     travel.reshape(4, 3, 32, 1).sum(1).repeat_interleave(3, 0),
                     True,
                 )
+            if motor:
+                with t.random.fork_rng(devices=[0]):
+                    _, stationary = sights(eye, t.zeros_like(travel), True)
             before, after = sights(eye, travel, True)
+            if motor:
+                ref = logits(head, ctx, before)
+                for key, view in (
+                    ("exact", remap(after, travel)),
+                    ("stationary", stationary),
+                    ("unchanged", after),
+                ):
+                    pred = logits(head, ctx, view)
+                    mismatch = (ref.argmax(-1) != pred.argmax(-1)).float().mean()
+                    rows[key].append(t.stack([mismatch, divergence(pred, ref)]))
             assert t.equal(first, before)
             for key, model in models.items():
                 stats = t.zeros(32, model.width, device="cuda")
@@ -59,6 +88,12 @@ def audit(seed):
                     predictions.append((model.slope(stats) * z).sum(-1, keepdim=True))
                     stats = model(stats, x, y, z)
                 p = t.stack(predictions)
+                if motor:
+                    ref = logits(head, ctx, before)
+                    pred = logits(head, ctx, remap(after, p))
+                    mismatch = (ref.argmax(-1) != pred.argmax(-1)).float().mean()
+                    rows[key].append(t.stack([mismatch, divergence(pred, ref)]))
+                    continue
                 rows[key].append(
                     t.stack(
                         [
@@ -69,9 +104,9 @@ def audit(seed):
                         ]
                     )
                 )
-        for key in models:
+        for key in scores:
             scores[key].append(t.stack(rows[key]).mean(0).tolist())
-    path = Path("results/three_motion")
+    path = Path("results/motor_consistency" if motor else "results/three_motion")
     path.mkdir(exist_ok=True)
     (path / f"held_{seed}.json").write_text(json.dumps(scores, indent=2))
     for k, v in scores.items():
@@ -80,4 +115,6 @@ def audit(seed):
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        audit(seed)
+        import sys
+
+        audit(seed, "--motor-consistency" in sys.argv)

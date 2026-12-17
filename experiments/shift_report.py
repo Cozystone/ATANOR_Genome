@@ -26,11 +26,18 @@ def losses():
         yield worst <= 1.1
 
 
-def panel(task, body, order_test=False, consolidate=False, horizon=False):
+def panel(task, body, order_test=False, consolidate=False, horizon=False, motor=False):
+    if motor:
+        assert not horizon
+        horizon = True
     folder = "orders" if order_test else "shifts"
     if consolidate or horizon:
         assert order_test and not (consolidate and horizon)
-        folder = "three_motion" if horizon else "consolidation"
+        folder = (
+            "motor_consistency"
+            if motor
+            else "three_motion" if horizon else "consolidation"
+        )
         equal = np.array(
             [
                 json.loads(line)["mixed_reaches"]
@@ -146,6 +153,7 @@ if __name__ == "__main__":
 
     order_test = "--order-test" in sys.argv
     consolidate = "--consolidate" in sys.argv
+    motor = "--motor-consistency" in sys.argv
     horizon = "--three" in sys.argv
     if not order_test:
         print("prediction", all(list(losses())))
@@ -157,13 +165,17 @@ if __name__ == "__main__":
             [
                 s
                 for b in bodies
-                for s in panel(task, b, order_test, consolidate, horizon)
+                for s in panel(task, b, order_test, consolidate, horizon, motor)
             ]
         )
         print(
             task,
             (
-                ("vs one" if horizon else "advantage" if consolidate else "sensitive")
+                (
+                    "vs one"
+                    if horizon or motor
+                    else "advantage" if consolidate else "sensitive"
+                )
                 + ", retained, improved, calibrated"
                 if order_test
                 else "retained, improved, calibrated"
