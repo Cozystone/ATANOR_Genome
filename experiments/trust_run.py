@@ -294,7 +294,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     from .visual_mixture import Mixture
 
                     mixed = Mixture(
-                        seed, code, n, spring, varied="--varmix" in sys.argv
+                        seed,
+                        code,
+                        n,
+                        spring,
+                        varied="--varmix" in sys.argv,
+                        continued="--continue-mix" in sys.argv,
                     )
                 elif "--visual-polarity" in sys.argv:
                     assert not online

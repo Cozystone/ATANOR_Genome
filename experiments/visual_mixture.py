@@ -28,7 +28,12 @@ def sources(device):
     )
 
 
-def train(seed, varied=False):
+def checkpoint(seed, varied, continued):
+    name = "varmix" if varied else "mixture"
+    return f"runs/{'continued_' if continued else ''}{name}_{seed}.pt"
+
+
+def train(seed, varied=False, continued=False):
     rng = np.random.default_rng(401000 + seed)
     t.manual_seed(400000 + seed)
     eye = Strip()
@@ -39,6 +44,10 @@ def train(seed, varied=False):
     eye.cuda().requires_grad_(False)
     remap.cuda().requires_grad_(False)
     rule = Products(2).cuda()
+    if continued:
+        rule.load_state_dict(t.load(checkpoint(seed, False, False), weights_only=True))
+        t.manual_seed(402000 + seed)
+        rng = np.random.default_rng(403000 + seed)
     opt = t.optim.Adam(rule.parameters())
     src = sources("cuda")
     for i in range(1000):
@@ -62,26 +71,25 @@ def train(seed, varied=False):
         opt.step()
         if i % 250 == 0:
             print(seed, i, loss.item(), flush=True)
-    key = "varmix" if varied else "mixture"
-    t.save(rule.state_dict(), f"runs/{key}_{seed}.pt")
+    t.save(rule.state_dict(), checkpoint(seed, varied, continued))
 
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed, "--varmix" in sys.argv)
+        train(seed, "--varmix" in sys.argv, "--continue-mix" in sys.argv)
 
 
 class Mixture(ContactTiming):
     cross = True
 
-    def __init__(self, seed, code, n, spring, varied=False):
+    def __init__(self, seed, code, n, spring, varied=False, continued=False):
         super().__init__(seed, code, n, spring)
         self.uniform_gate = self.twins[0]
         with t.random.fork_rng(devices=[]):
             self.rule = Products(2)
         self.rule.load_state_dict(
             t.load(
-                f"runs/varmix_{seed}.pt" if varied else f"runs/mixture_{seed}.pt",
+                checkpoint(seed, varied, continued),
                 map_location="cpu",
                 weights_only=True,
             )

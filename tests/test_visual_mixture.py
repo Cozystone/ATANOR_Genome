@@ -25,3 +25,17 @@ def test_coupled_sensor_axis_for_audit_only():
     axis = mix(t.ones_like(u), t.ones_like(v), angle)
     sensor = mix(u, v, angle)
     t.testing.assert_close((sensor * axis).sum(1, keepdim=True), u + v)
+
+
+def test_continuation_checkpoints_do_not_replace_parents():
+    from experiments.visual_mixture import checkpoint
+
+    names = {
+        checkpoint(seed, varied, continued)
+        for seed in (1, 2)
+        for varied in (True, False)
+        for continued in (True, False)
+    }
+    assert len(names) == 8
+    assert "runs/mixture_1.pt" in names
+    assert "runs/varmix_2.pt" in names
