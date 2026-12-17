@@ -56,7 +56,7 @@ class Life:
         return self.u.step
 
     def condition(self,k,skin,state):
-        if not self.buf and (self.u.count+1)*9>=128 and isinstance(self.response,General):
+        if not self.buf and (self.u.count+1)*9>=128 and (isinstance(self.response,General) or self.b.layer.arm=='l'):
             self.frozen = deepcopy(self.response)
         self.u.condition(k,skin,state)
         self.k,self.skin = k.transpose(0,1),skin
