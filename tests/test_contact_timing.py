@@ -30,3 +30,18 @@ def test_joint_motion_changes_only_registered_lanes():
     t.testing.assert_close(
         model.codebook[:, :, 0], t.tensor([0.0, -1, 0, 0, -1, 1])[:, None].expand(6, 2)
     )
+
+
+def test_consistency_matches_signed_travel_without_teacher_gradients():
+    from experiments.contact_timing import consistency
+
+    x = t.zeros(2, 4, 5, 1)
+    d = t.tensor([1.0, -2.0, 3.0]).expand(4, 5, 3)
+    scale = t.tensor(1.0, requires_grad=True)
+    teacher = lambda x, z: x + scale * z
+    assert consistency(teacher, teacher, x, d).item() == 0
+    student = t.tensor(0.5, requires_grad=True)
+    loss = consistency(lambda x, z: x + student * z, teacher, x, d)
+    loss.backward()
+    assert loss.item() == 1 and student.grad.item() == -4
+    assert scale.grad is None

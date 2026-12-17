@@ -83,7 +83,19 @@ def losses(gates, remap, brain, batch):
     )
 
 
-def train(seed, check=False, joint=False):
+def consistency(model, teacher, x, d):
+    state = x
+    for step in d.split(1, -1):
+        state = model(state, -step.expand(*x.shape[:-1], 1))
+    with t.no_grad():
+        reference = teacher(x, -d.sum(-1, keepdim=True).expand(*x.shape[:-1], 1))
+    return (state - reference).square().mean()
+
+
+def train(seed, check=False, joint=False, composed=False):
+    if composed and not joint:
+        raise ValueError("composed requires joint")
+    prefix = "composed" if composed else "joint"
     t.manual_seed(395000 + seed)
     rng = np.random.default_rng(395000 + seed)
     brain = Conditioned(seed, "direct", "causal_")
@@ -93,6 +105,7 @@ def train(seed, check=False, joint=False):
     remap = Remap()
     remap.load_state_dict(t.load(f"runs/remap_{seed}.pt", weights_only=True))
     remap.cuda().requires_grad_(False)
+    teacher = deepcopy(remap)
     old = Gates()
     old.load_state_dict(t.load(f"runs/four_{seed}.pt", weights_only=True))
     old.cuda()
@@ -104,8 +117,8 @@ def train(seed, check=False, joint=False):
         models = nn.ModuleList([models[0]])
         remap.requires_grad_(True)
         files = [
-            (models[0], f"runs/joint_gate_{seed}.pt"),
-            (remap, f"runs/joint_motion_{seed}.pt"),
+            (models[0], f"runs/{prefix}_gate_{seed}.pt"),
+            (remap, f"runs/{prefix}_motion_{seed}.pt"),
         ]
     else:
         files = [
@@ -121,6 +134,8 @@ def train(seed, check=False, joint=False):
         for i in range(1000):
             batch = scene(rng, basis, brain)
             loss = sum(losses(m, remap, brain, batch)[j] for j, m in enumerate(models))
+            if composed:
+                loss = loss + consistency(remap, teacher, batch[0], batch[3])
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -129,8 +144,17 @@ def train(seed, check=False, joint=False):
         rng = np.random.default_rng(396000 + seed)
     with t.no_grad():
         metrics = []
+        errors = []
         for _ in range(64):
             batch = scene(rng, basis, brain)
+            errors.append(
+                t.stack(
+                    [
+                        consistency(m, teacher, batch[0], batch[3])
+                        for m in (teacher, remap)
+                    ]
+                )
+            )
             metrics.append(
                 t.stack(
                     [
@@ -139,6 +163,7 @@ def train(seed, check=False, joint=False):
                     ]
                 )
             )
+        print(seed, "composition", t.stack(errors).mean(0).tolist())
         print(seed, "held", t.stack(metrics).mean(0).tolist(), flush=True)
     if not check:
         for module, path in files:
@@ -204,15 +229,16 @@ class ContactTiming(Timed):
 
 
 class JointTiming(ContactTiming):
-    def __init__(self, seed, code, n, spring):
+    def __init__(self, seed, code, n, spring, composed=False):
         super().__init__(seed, code, n, spring)
+        prefix = "composed" if composed else "joint"
         self.twins.reverse()
         self.twins[0].load_state_dict(
-            t.load(f"runs/joint_gate_{seed}.pt", weights_only=True)
+            t.load(f"runs/{prefix}_gate_{seed}.pt", weights_only=True)
         )
         self.motion = deepcopy(self.single)
         self.motion.load_state_dict(
-            t.load(f"runs/joint_motion_{seed}.pt", weights_only=True)
+            t.load(f"runs/{prefix}_motion_{seed}.pt", weights_only=True)
         )
 
     def move(self, z):
@@ -225,4 +251,6 @@ class JointTiming(ContactTiming):
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed, "--check" in sys.argv, "--joint" in sys.argv)
+        train(
+            seed, "--check" in sys.argv, "--joint" in sys.argv, "--composed" in sys.argv
+        )

@@ -280,9 +280,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             assert timed and "--four" in sys.argv
             from .contact_timing import ContactTiming, JointTiming
 
-            mixed = (JointTiming if "--joint" in sys.argv else ContactTiming)(
-                seed, code, n, spring
-            )
+            composed = "--composed" in sys.argv
+            if "--joint" in sys.argv:
+                mixed = JointTiming(seed, code, n, spring, composed=composed)
+            else:
+                assert not composed
+                mixed = ContactTiming(seed, code, n, spring)
             if "--cross-motion" in sys.argv:
                 assert "--joint" in sys.argv
                 mixed.cross = True

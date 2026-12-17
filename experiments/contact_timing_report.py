@@ -16,7 +16,7 @@ def panel(body, folder="contact_timing"):
         for r in data
     )
     x = np.array([r["mixed_reaches"] for r in data])
-    if folder == "joint_motion":
+    if folder in ("joint_motion", "composed_motion"):
         old = np.array(
             [
                 json.loads(line)["mixed_reaches"]
@@ -57,7 +57,10 @@ def panel(body, folder="contact_timing"):
             v[[1, 5]].round(4),
             "paired vs prior",
             (rates[:, 0, 1] - rates[:, 0, 0]).round(4),
+            "adopt",
             ok,
+            "recover",
+            h[1] >= h[2] - 0.03 and v[1] >= v[5] - 0.03,
         )
         passed &= ok
     return passed
@@ -67,4 +70,6 @@ if __name__ == "__main__":
     import sys
 
     folder = "joint_motion" if "--joint" in sys.argv else "contact_timing"
+    if "--composed" in sys.argv:
+        folder = "composed_motion"
     print("pass", all([panel(b, folder) for b in ("rigid", "spring", "slide")]))
