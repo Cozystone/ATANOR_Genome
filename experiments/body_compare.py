@@ -49,12 +49,21 @@ def memory(net):
             for k,vs in groups.items()}
 
 
-def run(seed,paths):
+class Muted(Stream):
+    def forecast(self,command):
+        self.fast.zero_()
+        return super().forecast(command)
+
+
+def run(seed,paths,diagnostic=False):
     t.set_num_threads(1)
     t.manual_seed(seed)
     nets = dict(port=Stream(144,7))
     t.manual_seed(seed)
     nets['gru'] = GRU()
+    if diagnostic:
+        t.manual_seed(seed)
+        nets = dict(muted=Muted(144,7))
     data = []
     for path in paths:
         with np.load(path,allow_pickle=False) as f:
@@ -83,4 +92,7 @@ def run(seed,paths):
 if __name__=='__main__':
     seed = int(sys.argv[1])
     Path('runs').mkdir(exist_ok=True)
-    Path(f'runs/body_{seed}.json').write_text(json.dumps(run(seed,sys.argv[2:]),allow_nan=False)+'\n')
+    mute = sys.argv[2]=='--mute'
+    prefix = 'mute' if mute else 'body'
+    rows = run(seed,sys.argv[3:] if mute else sys.argv[2:],mute)
+    Path(f'runs/{prefix}_{seed}.json').write_text(json.dumps(rows,allow_nan=False)+'\n')

@@ -22,6 +22,10 @@ def report(root):
         for model in ('port','gru'):
             print(model,*(mean(r[model][k] for r in group) for k in ('mse','p95_ms')))
         print('port beats GRU',sum(r['port']['mse']<r['gru']['mse'] for r in group))
+    for i in range(2):
+        vals = [json.loads((root/f'mute_{s}.json').read_text())[i]['muted']['mse']
+                for s in range(17001,17007)]
+        print('muted',mean(vals),'wins over port',sum(v<r[i]['port']['mse'] for v,r in zip(vals,runs)))
     print('joint',sum(all(r['port']['mse']<min(r['copy'],r['gru']['mse']) for r in pair) for pair in runs))
 
 
