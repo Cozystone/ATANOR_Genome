@@ -126,3 +126,14 @@ Frozen seq_varied, bank 26000. Each plant present from the start. Two seeds x tw
 All three fail TRUST. SPRING and the variation-specific gate fail. Keep context as comparator. Fixed-response handoff bank 27000 does not measure this reversal. On positive-curvature late slide attempts pooled across cells, forecast polarity agreement was .8733, but agreement with displacement relative to command was .7293. Inertia can confound feedback. See ../passive_audit for an intervention.
 
 Run python -m experiments.trust_run 26000 --frame --continue-motor --conditioned --varied --audit-motion with one of --ceiling, --spring, --spring --linear. Score with python -m experiments.spring_report and python -m experiments.trust_report.
+
+## First command coverage · Astra
+Add --coverage to the seq_varied training command and to the three varied evaluation commands above. Save transfer_coverage_BODY.jsonl. Both seeds retained every shared tensor exactly. Only initial.weight and initial.bias are new (1088 parameters). During development the first command is sampled uniformly and the two later commands are greedy. Fit the first modulation using final overlap. No random override at evaluation. Extra 4000 updates. See docs/SPRING.md and python -m experiments.spring_report.
+
+| Plant | Early B | Late B | Late return | Late B delta | Mean absolute first command before / after |
+|---|---:|---:|---:|---:|---:|
+| Rigid | .3832 | .7902 | .9333 | +.0077 | .5182 / .5073 |
+| Sprung rotor | .3274 | .7012 | .8812 | +.0103 | .5087 / .5010 |
+| Slide | .3172 | .6682 | .8483 | +.0134 | .4935 / .4850 |
+
+Commands pooled across late B far full-conflict attempts. Rates equal-weight cells. Coverage and transfer gates fail. Small reductions in command magnitude and endpoint error do not establish uncertainty-sensitive action. Frozen weights do not guarantee behavioral retention. Rejected two malformed launches (single option passed as characters, caught by plant and feasibility checks), reran with explicit flags. Same bank, exploratory only.

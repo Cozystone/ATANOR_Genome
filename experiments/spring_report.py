@@ -31,7 +31,7 @@ def read(model, body):
 
 if __name__ == "__main__":
     reference = None
-    for model in ("old", "context", "within", "varied"):
+    for model in ("old", "context", "within", "varied", "coverage"):
         panel = []
         for body in ("rigid", "spring", "slide"):
             metrics, count = read(model, body)
@@ -39,6 +39,16 @@ if __name__ == "__main__":
                 reference = count
             np.testing.assert_array_equal(reference, count)
             panel.append(metrics)
+        if model == "varied":
+            varied_panel = np.array(panel)
+        if model == "coverage":
+            delta = np.array(panel)[:, :3] - varied_panel[:, :3]
+            print(
+                "coverage delta",
+                delta.round(4),
+                "gate",
+                (delta >= -0.03).all() and (delta[1:, 1] >= 0.05).all(),
+            )
         rigid, *new = panel
         print(
             "transfer",

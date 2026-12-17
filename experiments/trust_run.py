@@ -29,7 +29,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     conditioned = "--conditioned" in sys.argv
     adapted = (Conditioned if conditioned else Terminal)(seed, "extend", "causal_")
     if conditioned:
-        adapted.enable("--all-steps" in sys.argv, ticks, within)
+        adapted.enable(
+            "--all-steps" in sys.argv or "--coverage" in sys.argv, ticks, within
+        )
     eye = Fusion()
     reader = Reader()
     for m, name in [
@@ -56,7 +58,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         if m is adapted and "--continue-motor" in sys.argv:
             name = "seq_" + ("protected" if "--protect" in sys.argv else name)
             if "--varied" in sys.argv:
-                name = "seq_varied"
+                name = "seq_coverage" if "--coverage" in sys.argv else "seq_varied"
             if within:
                 name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
             if "--carry" in sys.argv:

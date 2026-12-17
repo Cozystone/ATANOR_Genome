@@ -192,6 +192,16 @@ def train(seed):
     if reflect:
         assert conditioned
         polarity = t.Generator(device="cuda").manual_seed(638000 + seed)
+    coverage = "--coverage" in sys.argv
+    if coverage:
+        assert sequential and conditioned and "--varied" in sys.argv
+        model.load_state_dict(t.load(f"runs/seq_varied_{seed}.pt", weights_only=True))
+        model.requires_grad_(False)
+        model.all_steps = True
+        model.initial = nn.Linear(16, 64, device="cuda")
+        nn.init.zeros_(model.initial.weight)
+        nn.init.zeros_(model.initial.bias)
+        t.manual_seed(946000 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     slow = "--delayed-only" in sys.argv
@@ -220,7 +230,7 @@ def train(seed):
                 or ticks
                 or reflect
                 or slow
-                or model.all_steps
+                or (model.all_steps and not coverage)
             )
         )
         plants = t.tensor(np.array(list(family())), device="cuda", dtype=q.dtype)
@@ -262,7 +272,11 @@ def train(seed):
             if causal:
                 estimate = Response(n, "cuda")
         forecast = estimate.predict() if causal else drive[:, 0, 2]
-        u = choose(0, forecast[:, None])
+        u = (
+            p[0, t.randint(len(P), (n,), device="cuda")]
+            if coverage
+            else choose(0, forecast[:, None])
+        )
 
         def motor(a):
             return (
@@ -285,7 +299,7 @@ def train(seed):
                 "--pool" in sys.argv,
             )
         v = choose(1, t.stack([u, z], 1))
-        if extend:
+        if extend and not coverage:
             v[: n // 2] = p[0, t.randint(len(P), (n // 2,), device="cuda")]
         if causal:
             estimate.observe(u, z)
@@ -305,18 +319,14 @@ def train(seed):
             )
         w = a[t.randint(len(a), (n,), device="cuda")]
         if extend:
-            hist = t.stack([u, z, v, dz], 1)[: n // 2]
+            count = n if coverage else n // 2
+            hist = t.stack([u, z, v, dz], 1)[:count]
             ctx3 = t.cat(
-                [
-                    hist[:, None].expand(-1, len(F), -1),
-                    a.expand(n // 2, -1)[:, :, None],
-                ],
+                [hist[:, None].expand(-1, len(F), -1), a.expand(count, -1)[:, :, None]],
                 2,
             )
-            w[: n // 2] = a[
-                model.scores(h[: n // 2, None].expand(-1, len(F), -1), 2, ctx3).argmax(
-                    1
-                )
+            w[:count] = a[
+                model.scores(h[:count, None].expand(-1, len(F), -1), 2, ctx3).argmax(1)
             ]
         pos = (t.stack([motor(u), motor(v), motor(w)], 1) * drive[:, :, -1]).sum(
             1, keepdim=True
@@ -363,7 +373,7 @@ def train(seed):
             loss = loss + bce(model.scores(h, 0, first)[:, None], event)
         opt.zero_grad()
         # Before the first observation no trainable path is active if protected.
-        if not (protected and i == 0):
+        if not ((protected or coverage) and i == 0):
             loss.backward()
             opt.step()
         if conditioned:
@@ -401,7 +411,14 @@ def train(seed):
     if carry:
         name = "seq_carrypool" if "--pool" in sys.argv else "seq_carry"
     if varied:
-        name = "seq_varied"
+        name = "seq_coverage" if coverage else "seq_varied"
+    if coverage:
+        original = t.load(
+            f"runs/seq_varied_{seed}.pt", weights_only=True, map_location="cpu"
+        )
+        current = model.cpu().state_dict()
+        assert current.keys() - original.keys() == {"initial.bias", "initial.weight"}
+        assert all(t.equal(value, current[key]) for key, value in original.items())
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
