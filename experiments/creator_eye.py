@@ -74,3 +74,24 @@ if __name__ == "__main__":
     cls = retina(sys.argv[1])
     for seed in range(1, 7):
         run(cls, seed)
+
+
+class CreatorCamera:
+    """One persistent retina per batch of RGB cameras. No reward feedback."""
+
+    def __init__(self, repo, batch, height, width, device="cpu"):
+        self.shape = (batch, height, width, 3)
+        self.sensor = retina(repo)(batch, height, width, device=device)
+        self.sensor.attend = False
+
+    @t.no_grad()
+    def __call__(self, rgb):
+        frame = t.as_tensor(rgb, device=self.sensor.cx.device)
+        if tuple(frame.shape) != self.shape or frame.dtype != t.uint8:
+            raise ValueError(f"expected uint8 RGB {self.shape}")
+        return self.sensor.look(frame.float())
+
+    def reset(self, indices):
+        self.sensor.reset(
+            t.as_tensor(indices, device=self.sensor.cx.device, dtype=t.long)
+        )
