@@ -75,8 +75,8 @@ def pick(head, h, x=None):
 
 
 @t.no_grad()
-def experience(n, head, g, sign, q, mode, rand=None):
-    x = scene(g)
+def experience(n, head, g, sign, q, mode, rand=None, observation=None):
+    x = scene(g) if observation is None else observation.clone()
     h0 = n.core(x[:, :1])[1][0]
     u = pick(head, h0) if rand is None else rand[:, 0]
     if mode == "zero":

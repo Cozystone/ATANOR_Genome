@@ -96,8 +96,9 @@ def restore(seed, order):
 
 
 @t.no_grad()
-def reach(n, head, stream, state, g, s, q, random=None):
-    h = n.core(scene(g)[:, :1])[1][0]
+def reach(n, head, stream, state, g, s, q, random=None, observation=None):
+    initial = scene(g) if observation is None else observation
+    h = n.core(initial[:, :1])[1][0]
     if random is None:
         a = t.tensor(P).float().expand(len(g), -1)
         inp = t.cat([h[:, None].expand(-1, len(P), -1), a[:, :, None]], 2)
@@ -106,7 +107,7 @@ def reach(n, head, stream, state, g, s, q, random=None):
         u = P[scores.argmax(1).numpy()]
     else:
         u = random
-    ok, c, _, _, _ = experience(n, head, g, s, q, "first", u[:, None])
+    ok, c, _, _, _ = experience(n, head, g, s, q, "first", u[:, None], observation=initial)
     path = (c @ q[:, [2, 5, 13]]) * s[:, None]
     inputs = t.tensor(np.stack([c, np.diff(path, axis=1, prepend=0)], 2)).float()
     return ok, c, h, inputs
