@@ -1,0 +1,98 @@
+"""Shared recurrent modulation of frozen surface projections."""
+
+import torch as t
+from torch import nn
+from .surface_state import read, step
+from .surface_map import rotation, wiring, paired_render, encode
+from .volatility import Controller, motions, signals
+from .ongoing import mechanics, remaining
+
+
+class Modulator(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.cell = nn.GRUCell(22, 16)
+        self.out = nn.Linear(16, 2)
+
+    def weights(self, context):
+        return self.out(context)[..., 0].softmax(1)
+
+    def update(self, core, state, cue, h, obs, context, full=False):
+        data = obs[:, None].expand(-1, 2, -1)
+        context = self.cell(
+            t.cat([h, data], 2).flatten(0, 1), context.flatten(0, 1)
+        ).reshape_as(context)
+        w = self.out(context)[..., 1].sigmoid()
+        prop = step(
+            core, state.flatten(0, 1), cue.flatten(0, 1), data.flatten(0, 1)
+        ).reshape_as(state)
+        if full:
+            return prop, context
+        return state + w[:, :, None, None] * (prop - state), context
+
+
+def load(seed):
+    core = Controller()
+    core.load_state_dict(
+        t.load(f"runs/volatility_{seed}.pt", map_location="cpu", weights_only=True)
+    )
+    maps = t.stack(
+        [t.load(f"runs/factor{f}_{seed}.pt", weights_only=True) for f in (0, 1)]
+    )
+    return core.requires_grad_(False), maps
+
+
+def cues(x, maps):
+    return t.nn.functional.normalize(t.einsum("...i,kij->...kj", x, maps), dim=-1)
+
+
+def recall(state, cue):
+    return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
+
+
+def batch(n, l, maps):
+    i = t.arange(n)[:, None]
+    a, b = rotation(t.randn(2, n, 4, 4)).unbind()
+    j, k = t.randint(4, (2, n, l))
+    x = paired_render(a[i, j], b[i, k], t.randn(n, l, 8), wiring())
+    which = (
+        t.randint(2, (n, 1)) + (t.arange(l) >= t.randint(l // 4, 3 * l // 4, (n, 1)))
+    ) % 2
+    item = t.where(which == 0, j, k)
+    volatile = (t.rand(n, 2, 4).argsort(-1) < 2)[i, which, item]
+    fixed = t.randint(2, (n, 2, 4))[i, which, item]
+    sign = t.where(volatile, t.randint(2, (n, l)), fixed).float().unsqueeze(-1) * 2 - 1
+    u, v = t.randint(3, (2, n, l, 1)).float() - 1
+    obs = motions(mechanics()[t.randint(2, (n,))], u, v, sign)
+    return cues(x, maps), signals(u, obs[:, :, :3], remaining(u) * v, obs[:, :, 3:4])
+
+
+def train(seed):
+    t.manual_seed(493000 + seed)
+    core, maps = load(seed)
+    model = Modulator()
+    predictor = nn.Linear(16, 1)
+    opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
+    n, l = 64, 64
+    for i in range(1000):
+        cue, obs = batch(n, l, maps)
+        state = t.zeros(n, 2, 16, 16)
+        context = t.zeros(n, 2, 16)
+        seq = []
+        for j in range(l):
+            h = recall(state, cue[:, j])
+            seq.append((h * model.weights(context).unsqueeze(-1)).sum(1))
+            state, context = model.update(
+                core.cell, state, cue[:, j], h, obs[:, j], context
+            )
+        loss = (
+            (predictor(t.stack(seq, 1)) * obs[:, :, :1] - obs[:, :, 1:4].sum(-1, True))
+            .square()
+            .mean()
+        )
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if i % 250 == 249:
+            print(seed, i + 1, loss.item(), flush=True)
+    t.save(model.state_dict(), f"runs/modulate_{seed}.pt")

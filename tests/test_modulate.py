@@ -1,0 +1,22 @@
+import torch as t
+from experiments.modulate import Modulator, recall
+from experiments.surface_state import step
+
+
+def test_swap_and_gradient():
+    t.manual_seed(77)
+    m = Modulator()
+    core = t.nn.GRU(6, 16, batch_first=True).requires_grad_(False)
+    s = t.randn(3, 2, 16, 16)
+    e = t.nn.functional.normalize(t.randn(3, 2, 16), dim=-1)
+    c = t.randn(3, 2, 16)
+    obs = t.randn(3, 6)
+    h = recall(s, e)
+    new, ctx = m.update(core, s, e, h, obs, c)
+    other, ctx2 = m.update(core, s.flip(1), e.flip(1), h.flip(1), obs, c.flip(1))
+    t.testing.assert_close(new, other.flip(1))
+    t.testing.assert_close(m.weights(ctx), m.weights(ctx2).flip(1))
+    full, _ = m.update(core, s, e, h, obs, c, True)
+    t.testing.assert_close(full[:, 0], step(core, s[:, 0], e[:, 0], obs))
+    (recall(new, e) * m.weights(ctx).unsqueeze(-1)).sum().backward()
+    assert (m.out.weight.grad.norm(dim=1) > 0).all()
