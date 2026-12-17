@@ -40,3 +40,31 @@ def test_forecast_path_starts_neutral_and_can_learn(monkeypatch):
     out.square().sum().backward()
     assert m.feedback.grad.norm() > 0
     assert all(p.grad is None for p in m.head.parameters())
+
+
+def test_evidence_replays_own_commands_without_future_leak(monkeypatch):
+    from types import SimpleNamespace
+    from experiments.sequential_evidence import Evidence
+
+    monkeypatch.setattr(
+        "experiments.contact_horizon.load",
+        lambda _: (SimpleNamespace(cell=t.nn.GRU(6, 16, batch_first=True)),),
+    )
+    t.manual_seed(566)
+    m = Temporal(1)
+    x, a, s, end, light, outs, lights, d = sample(
+        paths(), t.tensor(CENTRES).float(), 12, 16, True, True, actor=Evidence(m)
+    )
+    h = t.zeros(1, 12, 16)
+    with t.no_grad():
+        for j in range(16):
+            z = m.sense(x[:, j, None], t.arange(33))
+            score = m.predict(
+                h[0, :, None].expand(-1, 33, -1), z, s[:, j, None].expand(-1, 33)
+            )
+            assert t.equal(score[..., 0].argmax(-1), a[:, j])
+            z0 = m.sense(x[:, j], a[:, j])
+            obs = m.trace(
+                z0, a[:, j], s[:, j], d[t.arange(12), j, a[:, j]], light[:, j]
+            )
+            _, h = m.cell(obs[:, None], h)

@@ -4,7 +4,17 @@ import sys, json
 from pathlib import Path
 import torch as t
 from torch import nn
-from .contact_horizon import Horizon, paths, CENTRES, sample, whole, life, pool, REGIMES
+from .contact_horizon import (
+    DRAIN,
+    Horizon,
+    paths,
+    CENTRES,
+    sample,
+    whole,
+    life,
+    pool,
+    REGIMES,
+)
 
 
 class Temporal(Horizon):
@@ -43,7 +53,17 @@ class SelfForecast(Temporal):
         return self.project[1:](first + predicted @ self.feedback)
 
 
-def train(seed, temporal=False, experienced=False, physical=False, self_feedback=False):
+def train(
+    seed,
+    temporal=False,
+    experienced=False,
+    physical=False,
+    self_feedback=False,
+    realized=False,
+    retained=False,
+    refine=False,
+    sequential=False,
+):
     t.manual_seed(524000 + seed)
     m = (
         SelfForecast(seed)
@@ -76,9 +96,40 @@ def train(seed, temporal=False, experienced=False, physical=False, self_feedback
                 s.new_zeros(n, l, 33, 16), zs, s[..., None].expand(-1, -1, 33)
             )[..., 0].argmax(2)
 
+    if sequential:
+        from .sequential_evidence import Evidence
+
+        actor = Evidence(m)
+    else:
+        actor = None
     for i in range(4000):
+        if refine:
+            with t.no_grad():
+                rng = t.cuda.get_rng_state()
+                x0, a0, s0, _, light0, _, _, d0 = sample(p, c, n, l, True, True)
+                z0 = m.sense(x0, a0)
+                states0, _ = m.cell(
+                    m.trace(z0, a0, s0, d0.gather(2, a0[..., None]).squeeze(2), light0)
+                )
+                past = nn.functional.pad(states0[:, :-1], (0, 0, 1, 0))
+                choices = (
+                    (x0 @ m.focus.flatten(0, 1).T)
+                    .reshape(n, l, 2, 33, 4)
+                    .transpose(2, 3)
+                    .flatten(3)
+                )
+                picked = m.predict(
+                    past[:, :, None].expand(-1, -1, 33, -1),
+                    choices,
+                    s0[..., None].expand(-1, -1, 33),
+                )[..., 0].argmax(-1)
+                t.cuda.set_rng_state(rng)
+
+                def sampler(x, s):
+                    return picked
+
         x, a, s, end, light, outs, lights, *signals = sample(
-            p, c, n, l, True, temporal, sampler, physical
+            p, c, n, l, True, temporal, sampler, physical, retained, actor
         )
         d = signals[0] if temporal else outs - s[..., None]
         if i == 0:
@@ -116,10 +167,33 @@ def train(seed, temporal=False, experienced=False, physical=False, self_feedback
             future = val(
                 t.cat([after.view(n, l, 33, 16), outs[..., None]], -1)
             ).squeeze(-1)
+            target = y[..., 0].detach().amax(2)
+            if realized:
+                # Query the next independent layout at the actual ending store.
+                store = end[:, :-1, None].expand(-1, -1, 33)
+                choice, gains = zs[:, 1:], d[:, 1:]
+                if retained:
+                    scene, gains = signals[1:]
+                    choice = (
+                        (scene @ m.focus.flatten(0, 1).T)
+                        .reshape(n, l - 1, 2, 33, 4)
+                        .transpose(2, 3)
+                        .flatten(3)
+                    )
+                selected = m.predict(hx[:, 1:], choice, store)[..., 1].argmax(
+                    -1, keepdim=True
+                )
+                realized_gain = gains.gather(2, selected).squeeze(-1)
+                prior = end[:, :-1]
+                target = whole(
+                    (prior - 32 * DRAIN + realized_gain).clamp(0, 1)
+                ) - whole(prior)
+        if realized:
+            v = val(t.cat([states[:, :-1], prior[..., None]], -1)).squeeze(-1)
         loss = (
             (y[..., 0] - delta).square().mean()
             + (y[..., 1] - delta - future).square().mean()
-            + (v - y[..., 0].detach().amax(2)).square().mean()
+            + (v - target).square().mean()
         )
         if temporal:
             loss = loss + (y[..., 2:] - m.encode(d)).square().mean()
@@ -135,6 +209,14 @@ def train(seed, temporal=False, experienced=False, physical=False, self_feedback
         name = "physical_body"
     if self_feedback:
         name = "self_forecast"
+    if realized:
+        name = "realized"
+    if retained:
+        name = "retained"
+    if refine:
+        name = "refined"
+    if sequential:
+        name = "sequential"
     t.save(m.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

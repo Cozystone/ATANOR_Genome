@@ -36,7 +36,16 @@ class Horizon(nn.Module):
 
 
 def sample(
-    p, c, n=128, l=32, forks=False, temporal=False, sampler=None, physical=False
+    p,
+    c,
+    n=128,
+    l=32,
+    forks=False,
+    temporal=False,
+    sampler=None,
+    physical=False,
+    retained=False,
+    actor=None,
 ):
     def rand(*shape):
         return t.rand(n, l, *shape, device=p.device)
@@ -55,6 +64,8 @@ def sample(
     s = rand()
     if sampler is not None:
         a = sampler(x, s)
+    if actor is not None:
+        a = actor(x, s, pos, p, shade, coin, regime, initial)
     motion = p[a]
     near = (
         2 * ((pos[..., None] - motion[:, :, None, :, 0]) * 0.5).sin().abs()
@@ -100,6 +111,35 @@ def sample(
             outcomes = (current - DRAIN * duration + sensed).clamp(0, 1)
             end = outcomes.gather(-1, a[..., None]).squeeze(-1)
             return x, a, s, end, (~dark).float(), outcomes, lights.float(), sensed
+        if retained:
+            # Second observation from the actual end of the sampled pulse.
+            rel = pos - motion[:, :, -1, 0, None]
+            angle = (rel[..., None] - c + t.pi) % (2 * t.pi) - t.pi
+            peaks = (
+                -0.5 * (angle / p.new_tensor([0.16, 0.16, 0.09])[:, None]).square()
+            ).exp()
+            peaks = peaks * (~taken)[..., None]
+            same = t.stack([peaks[:, :, 0] + 0.6 * peaks[:, :, 2], peaks[:, :, 1]], 2)
+            dist = 2 * ((rel[:, :, None, :, None] - path[..., 0]) * 0.5).sin().abs()
+            touch = (dist <= TIP + p.new_tensor([0.105, 0.105, 0.06])[:, None]) & (
+                path[..., 1].abs() < SLOW
+            )
+            hits = touch.unfold(-1, DWELL, 1).all(-1).any(-1) & (~taken[:, :, None])
+            next_gain = (hits * gain[:, :, None]).sum(-1)
+            reset = taken[:, :, :2].any(-1)[:, :-1]
+            raw = (contact * gain[:, :, None]).sum(-1)
+            return (
+                x,
+                a,
+                s,
+                end,
+                (~dark).float(),
+                outcomes,
+                lights.float(),
+                raw,
+                t.where(reset[..., None, None], x[:, 1:], same[:, :-1]),
+                t.where(reset[..., None], raw[:, 1:], next_gain[:, :-1]),
+            )
         if temporal:
             return (
                 x,

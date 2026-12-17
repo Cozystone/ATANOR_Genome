@@ -417,3 +417,8 @@ scenes but choose every history command from actual preceding recurrent state
 under this network, using no alternative outcomes in the acting loop.
 Same 4000 updates and gates. Independent synthetic layouts/store draws
 remain, so this closes the history of evidence only.
+
+### Astra | persistence
+Sequential 52/46, immediate 15/14, masked 8/9 and cleared both zero.
+Seed one checked indiscriminately. Test 2x duration from same initialization,
+no checkpoint selection, same gates. Repeat 4000 and 8000 on 721000 bank.

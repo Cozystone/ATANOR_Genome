@@ -4,13 +4,24 @@ import torch as t
 from .parallel_bodily import SelfForecast, Temporal, life, pool, REGIMES
 
 
-def run(seed, variable, live, experienced=False, comparison=None, feedback=False):
+def run(
+    seed,
+    variable,
+    live,
+    experienced=False,
+    comparison=None,
+    feedback=False,
+    arm=None,
+    bank=None,
+):
     m = SelfForecast(seed) if feedback else Temporal(seed)
     name = "experienced_body" if experienced else "temporal_body"
     if comparison:
         name = comparison
     if feedback:
         name = "self_forecast"
+    if arm:
+        name = arm
     m.load_state_dict(t.load(f"runs/{name}_{seed}.pt", weights_only=True))
     root = Path("results", "temporal_coast" if variable else "temporal_audit")
     if experienced:
@@ -19,6 +30,8 @@ def run(seed, variable, live, experienced=False, comparison=None, feedback=False
         root = Path("results", name + "_transfer")
     if feedback:
         root = Path("results/self_forecast_coast")
+    if arm:
+        root = Path("results", name + "_" + str(bank or 720400))
     root.mkdir(exist_ok=True)
     results = {}
     for mode in ("two", "mask", "near", "clear"):
@@ -29,7 +42,7 @@ def run(seed, variable, live, experienced=False, comparison=None, feedback=False
                 [
                     life(
                         m,
-                        (720600 if comparison else 720400) + i,
+                        (bank or (720600 if comparison else 720400)) + i,
                         r,
                         clear=mode == "clear",
                         mask=mode == "mask",
