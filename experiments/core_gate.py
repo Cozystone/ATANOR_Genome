@@ -58,6 +58,7 @@ def grow(seed):
             rows.append(audit(models,test))
     Path('runs').mkdir(exist_ok=True)
     t.save(models['normal'].state_dict(),f'runs/core_{seed}.pt')
+    t.save(models['direct'].state_dict(),f'runs/direct_{seed}.pt')
     return rows
 
 
@@ -69,3 +70,4 @@ if __name__=='__main__':
         out['seeds'][seed]=rows
         print(seed,passed(rows[-1]),{k:round(v,4) for k,v in rows[-1].items()},flush=True)
     (ROOT/'gate1.json').write_text(json.dumps(out,indent=2))
+

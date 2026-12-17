@@ -1,0 +1,878 @@
+{
+  "1": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.080078125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.083984375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.4677734375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0732421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.751953125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.072265625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7783203125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0771484375
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7998046875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9970703125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  },
+  "2": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.357421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8310546875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.35546875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8310546875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3232421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8486328125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3505859375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.859375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.3310546875
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.87109375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  },
+  "3": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.4560546875,
+          "frozen": 0.0,
+          "negative": 0.0048828125,
+          "fixed": 0.001953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7578125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0009765625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8525390625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.912109375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9072265625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0009765625
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9306640625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  },
+  "4": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.013671875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.7998046875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.177734375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.86328125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.166015625
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8974609375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.16796875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.904296875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.197265625
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.966796875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  },
+  "5": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0224609375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.755859375,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.01953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.86328125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0224609375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.01953125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.873046875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.015625
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.798828125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9921875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.9970703125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  },
+  "6": {
+    "sensory": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.080078125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.095703125
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8095703125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.107421875
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.86328125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.08984375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8447265625,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.109375
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8828125,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.1044921875
+        }
+      }
+    ],
+    "direct": [
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 0.8466796875,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      },
+      {
+        "same": {
+          "normal": 1.0,
+          "frozen": 1.0,
+          "negative": 1.0,
+          "fixed": 1.0
+        },
+        "flip": {
+          "normal": 1.0,
+          "frozen": 0.0,
+          "negative": 0.0,
+          "fixed": 0.0
+        }
+      }
+    ]
+  }
+}

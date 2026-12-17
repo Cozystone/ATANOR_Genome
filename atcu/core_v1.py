@@ -46,3 +46,38 @@ class Core(nn.Module):
         self.opt.zero_grad(set_to_none=True)
         loss.backward()
         self.opt.step()
+
+
+class Plastic(nn.Module):
+    """A learned metric on readout gradients, shared across encounters."""
+    def __init__(self, core):
+        super().__init__()
+        self.core=core.requires_grad_(False)
+        self.direction=nn.Parameter(t.randn(16,1 if core.direct else 2)/4)
+
+    def signal(self,x,u):
+        h=self.core.features(x,u)
+        z=self.core.body(h) if self.core.direct else self.core.read(h)
+        return h,z
+
+    def change(self,x,u,y,s,fixed=False):
+        h,z=self.signal(x,u)
+        error=((s.unsqueeze(-1)-.2)/.6-z.sigmoid()) if self.core.direct else y-z
+        grad=h.transpose(1,2)@error
+        if fixed:
+            return grad/h.square().sum(-1,keepdim=True).clamp_min(t.finfo(h.dtype).eps)
+        d=self.direction
+        return (grad*d).sum((1,2),keepdim=True)*d
+
+    def forecast(self,x,u,change):
+        h,z=self.signal(x,u)
+        return z+h@change
+
+    def loss(self,z,y,s):
+        if self.core.direct:
+            return nn.functional.binary_cross_entropy_with_logits(z.squeeze(-1),(s-.2)/.6)
+        return (z-y).square().mean()
+
+    def score(self,z):
+        return self.core.whole(z.squeeze(-1) if self.core.direct else self.core.logits(z))
+
