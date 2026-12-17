@@ -16,7 +16,7 @@ def old_sets(seed,b,sets):
 
 
 @t.no_grad()
-def run(seed,net,tag='u'):
+def run(seed,net,tag='u',observer=None):
     bodies=[]
     rows=[]
     for opp in (False,True):
@@ -40,6 +40,8 @@ def run(seed,net,tag='u'):
             post[name]=x.stream(name)
         post['preserved']=all(post['old'].values()) and post['steady']['meal']>=.85 and post['switch']['meal']>=.80
         rows.append(dict(prior=prior,stress=post,growth=growth,updates=u.step-4000))
+        if observer is not None:
+            observer(b,sets,opp)
         bodies.append(b)
     for i,r in enumerate(rows):
         for name,state in [('kept',bodies[i].state),('blank',net.blank()),('opposite',bodies[1-i].state)]:
@@ -48,6 +50,8 @@ def run(seed,net,tag='u'):
             r[name]=x.stream('new')
         v=r['kept']
         r['transfer']=v['meal']>=.8 and v['hit']>=.8 and v['skip']<=.2 and v['whole']>=.79 and v['meal']>=.2+max(r[k]['meal'] for k in ('blank','opposite'))
+    if tag is None:
+        return rows
     Path(f'runs/e13{tag}_{seed}.json').write_text(json.dumps(rows,allow_nan=False)+'\n')
 
 
