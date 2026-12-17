@@ -194,3 +194,6 @@ Independent sigmoid writes saturate near one. Replace only the write sigmoid wit
 
 ### Fixed half diagnostic · Astra
 After seeing first competitive seed (old probe .795–.865), hold trained competitive parameters constant. Replace only learned writes by 0.5 for both candidates, same total update fractions. Compare pre-return probe, first eight return and late B on matched worlds. Require .10 pre-return advantage in every cell to credit allocation for preservation. This is a post-training ablation, not independent training or a new adoption gate.
+
+### Command-motion interaction · Astra
+Compare 420e9df competitive to identical architecture, parameters and development stream replacing the modulator's raw candidate h with h times the inner product of normalized commands and corresponding observed displacements (sum first three increments and second measurement). Allows every linear projection of h to interact with evidence. No law or reliability labels, no specified update direction. Includes inertial contamination. Same eight cells and all 00045c9 gates, reject on any failure. Fixed lanes must match. Also measure actual deployed write fractions by active projection, evaluator only.
