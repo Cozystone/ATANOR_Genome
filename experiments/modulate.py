@@ -131,7 +131,27 @@ def recall(state, cue):
     return read(state.flatten(0, 1), cue.flatten(0, 1)).reshape(-1, 2, 16)
 
 
-def batch(n, l, maps, shifts=None, stream=False, recurrence=None, long_schedule=False):
+def reversals(n, length, rng, periodic):
+    events = t.rand(n, length - 1, generator=rng) < 1 / 32
+    phase = t.randint(length - 1, (n, 1), generator=rng)
+    if periodic:
+        count = events.sum(1, keepdim=True)
+        changes = (count * t.arange(length) + phase) // (length - 1)
+    else:
+        changes = t.nn.functional.pad(events.long().cumsum(1), (1, 0))
+    return changes % 2
+
+
+def batch(
+    n,
+    l,
+    maps,
+    shifts=None,
+    stream=False,
+    recurrence=None,
+    long_schedule=False,
+    timing=None,
+):
     i = t.arange(n)[:, None]
     a, b = rotation(t.randn(2, n, 4, 4)).unbind()
     j, k = t.randint(4, (2, n, l))
@@ -152,6 +172,9 @@ def batch(n, l, maps, shifts=None, stream=False, recurrence=None, long_schedule=
         which = t.where(
             t.randint(2, (n, 1), generator=recurrence).bool(), which, which[:, :1]
         )
+    if timing is not None:
+        assert long_schedule and shifts is None and recurrence is None
+        which = which[:, :1] ^ reversals(n, l, *timing)
     item = t.where(which == 0, j, k)
     volatile = (t.rand(n, 2, 4).argsort(-1) < 2)[i, which, item]
     fixed = t.randint(2, (n, 2, 4))[i, which, item]
@@ -290,7 +313,7 @@ def attach_evidence(model, predictor, name):
 
 
 def variant(name):
-    if name in ("both_moves", "first_only"):
+    if name in ("both_moves", "first_only", "renewal", "periodic"):
         m = Modulator(tied=True)
         m.response_head = nn.Linear(16, 3)
         m.response_gain = nn.Parameter(t.zeros(2, 16))

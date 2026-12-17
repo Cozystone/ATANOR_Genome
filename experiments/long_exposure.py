@@ -22,6 +22,8 @@ def train(seed, name):
         "random_weight",
         "both_moves",
         "first_only",
+        "renewal",
+        "periodic",
     )
     t.manual_seed(493000 + seed)
     core, maps = load(seed)
@@ -40,8 +42,11 @@ def train(seed, name):
         predictor = nn.Linear(16, 1)
         opt = t.optim.Adam([*model.parameters(), *predictor.parameters()])
     t.manual_seed(507000 + seed)
+    timing = None
+    if name in ("renewal", "periodic"):
+        timing = (t.Generator().manual_seed(514000 + seed), name == "periodic")
     for i in range(333):
-        cue, obs = batch(64, 192, maps, long_schedule=True)
+        cue, obs = batch(64, 192, maps, long_schedule=True, timing=timing)
         state = t.zeros(64, 2, 16, 16)
         context = t.zeros(64, 2, 16)
         for start in (0, 64, 128):
