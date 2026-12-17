@@ -16,6 +16,7 @@ def fit(seed,cls=Contrast,tag='c'):
     for step in range(1,501):
         w.sample(4)
         buf=[]
+        motor=h
         for j in range(96):
             if j%3==0:
                 w.arrive()
@@ -23,7 +24,13 @@ def fit(seed,cls=Contrast,tag='c'):
                 rev=rev^(t.rand(16,generator=g)<1/64)
                 w.reverse[:16]=rev
             x=input_row(w.sense(j%3),a)
-            a=w.bits()
+            draw=w.bits()
+            if tag=='d':
+                with t.no_grad():
+                    scores,motor=base(x[:,None],motor)
+                    a=(scores[:,0,:,0]+.97*scores[:,0,:,1]).argmax(1)
+            else:
+                a=draw
             buf.append((x,w.skin(),a,w.act(j%3,a)))
         x,skin,act,y=[t.stack(v,1) for v in zip(*buf)]
         with t.no_grad():
@@ -45,4 +52,5 @@ def fit(seed,cls=Contrast,tag='c'):
 
 if __name__=='__main__':
     seed=int(sys.argv[1])
-    run(seed,fit(seed),'c')
+    tag=sys.argv[2] if len(sys.argv)>2 else 'c'
+    run(seed,fit(seed,tag=tag),tag)
