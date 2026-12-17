@@ -10,4 +10,4 @@ dependencies = ["torch>=2.2"]
 description = "Reference implementation of the ATANOR action-conditioned transport and contraction unit"
 
 [tool.setuptools]
-packages = ["atcu"]
+packages = ["atcu", "weave"]
