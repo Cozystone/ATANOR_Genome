@@ -410,3 +410,10 @@ uniform trajectory on the same scenes, using only observations strictly
 before each choice. Recompute the actual law history for the new actions
 from the same exogenous coins. This is one refinement, not on-policy.
 No mask or event-dependent selection. Same gates, starts and budget.
+
+### Astra | sequential development
+One refinement 38/29. Irrelevant checks .676 seed 1. Keep the same training
+scenes but choose every history command from actual preceding recurrent state
+under this network, using no alternative outcomes in the acting loop.
+Same 4000 updates and gates. Independent synthetic layouts/store draws
+remain, so this closes the history of evidence only.
