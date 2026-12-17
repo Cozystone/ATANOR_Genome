@@ -113,3 +113,16 @@ Context | .8195 | .7421 | .5784 | .8841 | .7272
 Within | .8108 | .7656 | .5592 | .8801 | .6812
 
 Both continued models pass the relative advantage gate and neither passes absolute transfer. All late B goals reachable from actual starts. TRUST passed only original rigid. Late return restores the original surface physics while retaining the same compliant body. Controller training exposure differs between original and continued models; gains cannot be uniquely attributed to recurrent state. Within vs context does not show a uniform benefit. These are one-dimensional tip tasks, not arbitrary body adaptation. The slide also changes system inertia and the endpoint distance metric, so this is not a controlled estimate of geometry alone.
+
+## Varied development under reversals · Astra
+Frozen seq_varied, bank 26000. Each plant present from the start. Two seeds x two gains x 128 lives, 64 reaches per phase A/B/A. Far full-conflict contact rates, equal cell means.
+
+| Plant | Early B | Late B | Late return | Late B minus context |
+|---|---:|---:|---:|---:|
+| Rigid | .3774 | .7825 | .9347 | -.0370 |
+| Sprung rotor | .3347 | .6909 | .8761 | -.0512 |
+| Slide | .3104 | .6548 | .8610 | +.0764 |
+
+All three fail TRUST. SPRING and the variation-specific gate fail. Keep context as comparator. Fixed-response handoff bank 27000 does not measure this reversal. On positive-curvature late slide attempts pooled across cells, forecast polarity agreement was .8733, but agreement with displacement relative to command was .7293. Inertia can confound feedback. See ../passive_audit for an intervention.
+
+Run python -m experiments.trust_run 26000 --frame --continue-motor --conditioned --varied --audit-motion with one of --ceiling, --spring, --spring --linear. Score with python -m experiments.spring_report and python -m experiments.trust_report.

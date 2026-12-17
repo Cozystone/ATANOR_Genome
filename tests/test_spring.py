@@ -26,3 +26,20 @@ def test_moving_ceiling():
                     a = d.qpos.sum()
                     xy = [a, 0] if linear else [np.cos(a), np.sin(a)]
                     np.testing.assert_allclose(d.geom("tip").xpos[:2], xy, atol=1e-12)
+
+
+def test_motion_readout_distinguishes_inertia():
+    from experiments.spring_report import measure
+
+    hist = np.array([[1, -1], [0, 1], [-1, -1], [1, 1]], float)
+    result = measure(
+        np.ones(4, bool),
+        np.ones(4),
+        np.array([1, 1, -1, 1]),
+        hist,
+        np.array([True, False, False, True]),
+        np.zeros(4),
+        True,
+    )
+    assert result[0][:6] == [2, 1, 1, 1, 2, 1]
+    assert result[1][:6] == [2, 1, 2, 1, 1, 1]

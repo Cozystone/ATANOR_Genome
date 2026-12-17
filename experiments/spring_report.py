@@ -31,7 +31,7 @@ def read(model, body):
 
 if __name__ == "__main__":
     reference = None
-    for model in ("old", "context", "within"):
+    for model in ("old", "context", "within", "varied"):
         panel = []
         for body in ("rigid", "spring", "slide"):
             metrics, count = read(model, body)
@@ -48,6 +48,13 @@ if __name__ == "__main__":
             ),
         )
         late = np.array(panel)[:, 1]
+        if model == "context":
+            context = late
+        if model == "varied":
+            print(
+                "variation advantage",
+                late[0] >= context[0] - 0.03 and (late[1:] >= context[1:] + 0.05).all(),
+            )
         if model == "old":
             baseline = late
         else:
@@ -56,3 +63,85 @@ if __name__ == "__main__":
                 late[0] >= baseline[0] - 0.03
                 and (late[1:] >= baseline[1:] + 0.05).all(),
             )
+
+
+def measure(far, pred, sign, hist, hit, error, linear):
+    """Read-only summary by parity, the two nonlinearities in the B window."""
+    out = []
+    for k in range(2):
+        mask = far & (np.arange(len(far)) % 2 == k)
+        correct = mask & (pred * sign > 0)
+        cmd = hist[:, 0]
+        moved = mask & (cmd != 0)
+        observed = pred * cmd * hist[:, 1] > 0
+        distance = abs(error) if linear else abs(np.angle(np.exp(1j * error)))
+        out.append(
+            [
+                int(mask.sum()),
+                int(hit[mask].sum()),
+                int(correct.sum()),
+                int(hit[correct].sum()),
+                int(moved.sum()),
+                int(observed[moved].sum()),
+                float(abs(cmd[mask]).sum()),
+                float(distance[mask].sum()),
+            ]
+        )
+    return out
+
+
+def audit(body):
+    rows = [
+        json.loads(l)
+        for l in Path(f"results/trust/transfer_varied_{body}.jsonl")
+        .read_text()
+        .splitlines()
+    ]
+    data = np.array([r["audit"] for r in rows])
+    counts = np.array([r["rows"] for r in rows])[:, :, 0]
+    np.testing.assert_array_equal(data[:, :, :, :2].sum(2), counts[:, :, [0, 2]])
+    for a, b in [(64, 72), (96, 128)]:
+        total = data[:, a:b].sum((0, 1))
+        for k, (n, h, c, hc, m, o, u, e) in enumerate(total):
+            print(
+                body,
+                a,
+                (-0.65, 2.5)[k],
+                "hit sign hit|correct moveAgreement |u| endpoint",
+                np.round([h / n, c / n, hc / c, o / m, u / n, e / n], 4),
+            )
+
+
+if __name__ == "__main__":
+    for body in ("rigid", "spring", "slide"):
+        audit(body)
+
+
+def passive_check(body):
+    def records(path):
+        return [json.loads(l) for l in Path(path).read_text().splitlines()]
+
+    old = records(f"results/trust/transfer_varied_{body}.jsonl")
+    diag = records(f"results/passive_audit/{body}.jsonl")
+    assert all(r["privileged"] for r in diag)
+    assert len(diag) == len(old) == 4
+    for a, b in zip(old, diag):
+        for key in ("seed", "body", "bank", "time"):
+            assert a[key] == b[key]
+        assert a["rows"][0] == b["rows"][0]
+
+    def summary(rows, l, r):
+        data = np.array([row["audit"] for row in rows])[:, l:r].sum(1)
+        hits = data[:, :, 1]
+        n = data[:, :, 0]
+        return np.r_[(hits.sum(1) / n.sum(1)).mean(), (hits / n).mean(0)]
+
+    for l, r in ((64, 72), (96, 128)):
+        change = summary(diag, l, r) - summary(old, l, r)
+        print(body, l, "delta all / negative / positive bend", change.round(4))
+    return change[0]
+
+
+if __name__ == "__main__":
+    diffs = [passive_check(body) for body in ("rigid", "spring", "slide")]
+    print("prioritize passive correction", diffs[0] >= -0.03 and min(diffs[1:]) >= 0.05)

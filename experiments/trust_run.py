@@ -137,8 +137,13 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         arm = Spring(b, 6 * n, linear)
     else:
         arm = Rotor(b, 6 * n)
+    oracle_motion = "--passive-audit" in sys.argv
+    if oracle_motion:
+        assert not handover and "--lag" not in sys.argv and "--varied" in sys.argv
+        passive = Spring(b, 6 * n, linear) if spring else Rotor(b, 6 * n)
     mem, mom = Feedback(6 * n), Moments(6 * n)
     choices = []
+    audit = []
     rows = []
     asymmetric = "--asymmetric" in sys.argv
     ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
@@ -247,14 +252,20 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 control.context[4 * n :] = 0
             if conditioned and "--zero" in sys.argv:
                 control.context.zero_()
-        last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
+        observed = hist[:, :2]
+        if oracle_motion:
+            passive.state = start.copy()
+            drift = passive.advance(np.zeros(6 * n), 3)
+            observed = observed.clone()
+            observed[:, 1] -= t.tensor(drift).float()
+        last = motion(p[:, 0], observed[:, 0], observed[:, 1], aligned)
         if bound:
             pastkey = key
             if "--shuffle" in sys.argv:
                 pastkey = key.view(6, n, 16).roll(1, 1).flatten(0, 1)
-            prev = pastkey * evidence(hist[:, :1], hist[:, 1:2], p, unit)
-        mem.update(key, p, hist[:, :2], True)
-        mom.update(hist[:, :2])
+            prev = pastkey * evidence(observed[:, :1], observed[:, 1:2], p, unit)
+        mem.update(key, p, observed, True)
+        mom.update(observed)
         target = start[:, 1] + np.tile(g, 6)
         if spring:
             target += start[:, 2]
@@ -284,6 +295,23 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 )
             )
         far = abs(g) > 0.55
+        if "--audit-motion" in sys.argv:
+            from .spring_report import measure
+
+            sl = slice(n, 2 * n)
+            terminal = arm.state[sl, 1:3].sum(1) if spring else arm.state[sl, 1]
+            audit.append(
+                measure(
+                    far,
+                    forecast[sl, 0].numpy(),
+                    signs[sl],
+                    hist[sl].numpy(),
+                    ok[1],
+                    terminal - target[sl],
+                    linear,
+                )
+            )
+
         if delayed:
             scores = oracle.scores(
                 np.tile(g, 6), start[:, 2], prior, c, signs, hist[:, ::2].numpy()
@@ -311,6 +339,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(audit=audit) if audit else {}),
                 **(dict(handover=plant) if handover else {}),
                 **(dict(plant="slide" if linear else "spring") if spring else {}),
                 **(
