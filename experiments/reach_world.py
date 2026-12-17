@@ -108,7 +108,9 @@ def view():
                 mj.mj_forward(m, d)
             v.sync()
             time.sleep(0.2)
-            for a in np.repeat(commands, [3, 3, 8]):
+            for a in np.repeat(
+                commands, [1, 2, 3, 8] if len(commands) == 4 else [3, 3, 8]
+            ):
                 if not v.is_running():
                     return
                 with v.lock():
