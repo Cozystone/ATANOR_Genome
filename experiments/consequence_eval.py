@@ -60,10 +60,10 @@ def life(m, seed, regime, clear=False, live=False, audit=None, variable=False):
     return row
 
 
-def run(seed, name, live, fresh=False):
+def run(seed, name, live, fresh=False, replica=False):
     m = Consequence(seed)
     base = "contact_cross" if name in ("muted_cross", "duration") else name
-    if base == "contact_cross":
+    if base in ("contact_cross", "feedback_capture", "neutral_capture"):
         m.interactions()
     m.load_state_dict(t.load(f"runs/{base}_{seed}.pt", weights_only=True))
     if name == "muted_cross":
@@ -76,13 +76,13 @@ def run(seed, name, live, fresh=False):
                 [
                     life(
                         m,
-                        (720100 if fresh else 720000) + i,
+                        (720300 if replica else 720100 if fresh else 720000) + i,
                         regime,
                         clear,
                         live and not clear and regime == "volatile" and i == 0,
                         variable=name == "duration",
                     )
-                    for i in range(64 if fresh else 32)
+                    for i in range(64 if fresh or replica else 32)
                 ]
             )
             rows[regime] = r
@@ -94,10 +94,18 @@ def run(seed, name, live, fresh=False):
                 flush=True,
             )
         result["clear" if clear else "intact"] = rows
-    folder = Path("results", name + ("_fresh" if fresh else ""))
+    folder = Path(
+        "results", name + ("_replica" if replica else "_fresh" if fresh else "")
+    )
     folder.mkdir(exist_ok=True)
     (folder / f"{seed}.json").write_text(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]), sys.argv[2], "--live" in sys.argv, "--fresh" in sys.argv)
+    run(
+        int(sys.argv[1]),
+        sys.argv[2],
+        "--live" in sys.argv,
+        "--fresh" in sys.argv,
+        "--replica" in sys.argv,
+    )

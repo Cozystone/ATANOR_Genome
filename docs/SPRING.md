@@ -344,3 +344,6 @@ ba07499 trained as interaction, renamed contact_cross due old name conflict. Fre
 ### Astra | feedback-dependent sampling
 
 Duration alone failed (11,5 vs 10,7 on 64 starts). Preserve original 32. Training change from fc213a1: choose development actions with frozen contact_cross and its own recurrent feedback, against same frozen sampler with zero context every step. Students start identical contact_cross and learn only observed bodily consequences. Same synthetic batch generator, 4000 updates. Use memory of action and feedback within this training life, not history buffers across batches. Compare original unmodified MuJoCo on 720100..163, require volatile survival above zero-context sampler and baseline and stable within one life of contact_cross in both seeds. Repeat winning arms on 720300..363. Full contact gates separate.
+### Astra | joint endpoint
+
+Recurrent sampler regressed. Retain contact_cross as research candidate only. 720300..363 previously unused. Count among ALL starts the same life surviving with at least one actual flip, a bad fruit on that flip round, and a good fruit on the immediately following round without another flip. Report opportunities separately. Compare erased and muted. Do not infer reasoning or selective checking from isolated successes. Original aggregate survival threshold unchanged. No selection by trajectory.

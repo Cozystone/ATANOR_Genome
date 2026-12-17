@@ -56,6 +56,16 @@ class Consequence(nn.Module):
         self.cross = nn.Parameter(self.focus.new_zeros(8, 6))
 
 
+from functools import lru_cache
+
+
+@lru_cache
+def sizes(device):
+    return t.tensor([0.16, 0.16, 0.09], device=device), t.tensor(
+        [0.105, 0.105, 0.06], device=device
+    )
+
+
 def sample(p, centres, scenes=False):
     n, l = 384, 32
 
@@ -66,7 +76,7 @@ def sample(p, centres, scenes=False):
     pos = (rand(3) * 2 - 1) * t.pi
     # Random circular offsets. Synthetic training allows overlapping objects.
     dist = (pos[..., None] - centres + t.pi) % (2 * t.pi) - t.pi
-    width = p.new_tensor([0.16, 0.16, 0.09])
+    width = sizes(p.device)[0]
     bumps = (-0.5 * (dist / width[:, None]).square()).exp()
     retina = t.stack([bumps[:, :, 0] + 0.6 * bumps[:, :, 2], bumps[:, :, 1]], 2)
     light = (rand() > 0.5).float()
@@ -91,7 +101,7 @@ def outcome(p, retina, pos, a, store, light, gains):
     motion = p[a]
     near = (
         2 * ((pos[..., None] - motion[:, :, None, :, 0]) * 0.5).sin().abs()
-        <= TIP + p.new_tensor([0.105, 0.105, 0.06])[:, None]
+        <= TIP + sizes(p.device)[1][:, None]
     )
     still = near & (motion[:, :, None, :, 1].abs() < SLOW)
     taken = still.unfold(-1, DWELL, 1).all(-1).any(-1)
