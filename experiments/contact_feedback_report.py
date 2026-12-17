@@ -3,12 +3,15 @@ from pathlib import Path
 import numpy as np
 
 
-def panel(body):
+def panel(body, kind=None):
     def load(file):
         return [json.loads(s) for s in Path(file).read_text().splitlines()]
 
     base = load(f"results/trust/transfer_varied_{body}.jsonl")
-    new = load(f"results/contact_feedback/{body}.jsonl")
+    folder = "contact_feedback" if kind is None else f"learned_contact/{kind}"
+    new = load(f"results/{folder}/{body}.jsonl")
+    if kind is not None:
+        assert all(row["blind_contact"] == (kind == "blind") for row in new)
     assert len(base) == len(new) == 4
     for a, b in zip(base, new):
         for k in ("bank", "body", "seed", "time"):
@@ -38,6 +41,10 @@ def panel(body):
     )
     print(body, "baseline online changed Brier-before Brier-online")
     print(data.round(5))
+    if kind is not None:
+        feasible = np.array([row["feasible"] for row in new])[:, 96:128, 1]
+        ceiling = (feasible.sum(1) / now[:, 96:128, 0].sum(1)).mean()
+        return data, ceiling
     return data[:, 1] - data[:, 0], data[1, 2]
 
 

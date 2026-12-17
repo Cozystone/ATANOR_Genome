@@ -202,6 +202,13 @@ def train(seed):
         nn.init.zeros_(model.initial.weight)
         nn.init.zeros_(model.initial.bias)
         t.manual_seed(946000 + seed)
+    learned = "--learned-contact" in sys.argv
+    if learned:
+        from .learned_contact import Twins
+
+        assert coverage
+        with t.random.fork_rng(devices=[]):
+            twins = Twins()
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
     slow = "--delayed-only" in sys.argv
@@ -347,6 +354,13 @@ def train(seed):
             previous = inputs[:, 2]
         event = (2 * ((g[:, None] - pos) / 2).sin().abs() <= 0.21).float()
         ctx = t.stack([u, z, v, dz, w], 1)
+        if learned:
+            events = t.cat([ctx, pos - (z + dz)[:, None]], 1)
+            twins.step(model.heads[0], h, forecast, events, event)
+            model.observe(events)
+            if i % 1000 == 0:
+                print(seed, i, flush=True)
+            continue
         bce = nn.functional.binary_cross_entropy_with_logits
         if retain:
             loss = sum(
@@ -391,6 +405,11 @@ def train(seed):
             model.observe(reflect_commands(events, polarity) if reflect else events)
         if i % 1000 == 0:
             print(seed, i, loss.item(), flush=True)
+    if learned:
+        assert not twins.loss
+        for m in twins.models:
+            t.save(m.cpu().state_dict(), f"runs/synapses_{int(m.blind)}_{seed}.pt")
+        return
     name = "extend" if extend else "terminal"
     if causal:
         name = "causal_" + name

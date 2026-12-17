@@ -146,7 +146,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     mem, mom = Feedback(6 * n), Moments(6 * n)
     feedback = None
     calibration = []
-    if "--contact-feedback" in sys.argv:
+    learned = "--learned-contact" in sys.argv
+    if learned or "--contact-feedback" in sys.argv:
         from .contact_feedback import ContactFeedback
 
         assert {"--conditioned", "--varied", "--continue-motor", "--frame"} <= set(
@@ -154,7 +155,16 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         )
         assert not (control.all_steps or blend or within or handover or oracle_motion)
         assert not {"--fork-actions", "--coverage", "--lag"} & set(sys.argv)
-        feedback = ContactFeedback(6 * n, control.heads[0][-1].in_features)
+        if learned:
+            from .learned_contact import Synapses
+
+            blind = "--blind-contact" in sys.argv
+            feedback = Synapses(blind)
+            feedback.load_state_dict(
+                t.load(f"runs/synapses_{int(blind)}_{seed}.pt", weights_only=True)
+            )
+        else:
+            feedback = ContactFeedback(6 * n, control.heads[0][-1].in_features)
     forks = []
     branching = "--fork-actions" in sys.argv
     if branching:
@@ -343,7 +353,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             )
         far = abs(g) > 0.55
         if feedback is not None:
-            observed_stats = feedback.learn(ok)[n : 2 * n][far]
+            observed_stats = (
+                feedback.learn(ok, hist) if learned else feedback.learn(ok)
+            )[n : 2 * n][far]
             calibration.append([len(observed_stats), *observed_stats.sum(0).tolist()])
         if probes:
             for _, top in probes:
@@ -394,6 +406,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(blind_contact=blind) if learned else {}),
                 **(dict(calibration=calibration) if calibration else {}),
                 **(dict(forks=forks) if forks else {}),
                 **(dict(audit=audit) if audit else {}),
