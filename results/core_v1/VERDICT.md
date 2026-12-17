@@ -351,3 +351,16 @@ ATCU below archived 70.47% and +108.81. Consecutive errors concern different inp
 |GRU 424|51.05|80.04|.145618|2007.08/2070.82/2248.97|104.87/2007.44|2.161|1.294|
 
 ATCU selected effect directional cosine .963, mean signed velocity -.343 vs absolute .345. Strong backward drift despite predictable intervention effects. Magnitude alone supplies no preferred sign or evidence of learning progress. Prior negative return alone did not establish immobility. Failed both c7087a2 comparisons and 1.1 ms limit. No retry.
+
+## Integrated delayed outcome test — Astra, failed and stopped
+
+Base 3f28136. integrated_delay.json, six seeds 328101001–006. Input (random sign, sensory context, 0), eight blank ticks, (0,0,1) query. Predict next scalar outcome sign times context. Context +1 for 2048 trials then -1 for 2048, no timing input or boundary signal. One continuous hidden state from zero, detach only after each query, Adam defaults on query MSE through ten ticks, no replay. ATCU scalar v2 w and v affine from input, width 40 vs stock GRUCell width 6, linear scalar readout. Both 205 parameters and 40960 ticks, not FLOP matched. CPU one thread per seed, six concurrent processes, maximum seed p95 across all ticks including updates.
+
+Frozen fork after A (0) and B (1), identical 256 fresh four-trial random mixed prefixes then factorial context and sign pairs. Scores stored in sign order -,+ multiplied by context. Paired memory is fraction ordered correctly after B across both contexts, not absolute accuracy. Pass needs memory and A0/A1/B1 each >=90%, A drop <=5pp, stable state, >=5/6 and at least GRU count.
+
+|model|paired|A0 to A1|B1|max norm|p95 ms|pass|
+|---|---|---|---|---|---|---|
+|ATCU|87.63%|66.50 to 61.39%|59.34%|17.133|1.758|0/6|
+|GRU|75%|100 to 40.69%|93.68%|2.293|1.698|1/6|
+
+ATCU four seeds ordered all pairs but none reached 90% B. Two reached 90% initial A and both lost >5pp. No numerical overflow, boundedness unproven. Last 128 online trials A/B 81.51/77.60% ATCU, 100/93.10% GRU. Mixed-prefix evaluation adds distribution shift. No retry or phase 2.
