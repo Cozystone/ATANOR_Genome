@@ -1,6 +1,6 @@
 # ATANOR Genome
 
-> **2026-12-18 · 신경망 기초형 미완성, 능력 확장 보류.** [Claude 인계 문서](docs/CLAUDE_HANDOFF_1218.md)에서 시작한다. 공통 구조를 검증하고 고정한 뒤 능력을 기른다. 기존 접촉 실험은 비교 자료로 보존한다.
+> **기초형 미완성 · 능력 확장 보류** — [신경계 v1 설계와 중단 기준](docs/CORE_V1.md)이 현재 계획이다. [인계 기록](docs/CLAUDE_HANDOFF_1218.md)은 이전 실험을 재현할 때 사용한다.
 
 **AGI를 위한 인공신경망 연구 · Artificial neural networks for general intelligence**
 
