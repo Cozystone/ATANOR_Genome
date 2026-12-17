@@ -1,7 +1,9 @@
 """Matched external histories, private synapses. Only sensory supervision."""
 
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 import torch as t
 from torch import nn
 from torch.nn.functional import normalize
@@ -121,18 +123,18 @@ def test(m, seed, rotated=False, identical=False, zero=False):
     def err(x):
         return (x - law).square().mean(1)
 
-    return dict(
-        before=err(w).mean().item(),
-        own=err(own).mean().item(),
-        other=err(other).mean().item(),
-        second=err(fresh).mean().item(),
-        stale=err(stale).mean().item(),
-        own_gain=stats(err(w) - err(own)),
-        swap_cost=stats(err(other) - err(own)),
-        monitor_swap_cost=stats(err(w + swap(e)) - err(w + e)),
-        refresh_gain=stats(err(stale) - err(fresh)),
-        move_change=(a - b).norm(dim=-1).mean().item(),
-    )
+    return {
+        "before": err(w).mean().item(),
+        "own": err(own).mean().item(),
+        "other": err(other).mean().item(),
+        "second": err(fresh).mean().item(),
+        "stale": err(stale).mean().item(),
+        "own_gain": stats(err(w) - err(own)),
+        "swap_cost": stats(err(other) - err(own)),
+        "monitor_swap_cost": stats(err(w + swap(e)) - err(w + e)),
+        "refresh_gain": stats(err(stale) - err(fresh)),
+        "move_change": (a - b).norm(dim=-1).mean().item(),
+    }
 
 
 if __name__ == "__main__":
@@ -141,11 +143,11 @@ if __name__ == "__main__":
     m = train(i)
     root = Path("results/self_monitor")
     root.mkdir(exist_ok=True)
-    data = dict(
-        base=test(m, i),
-        orthogonal=test(m, i, True),
-        identical=test(m, i, identical=True),
-    )
+    data = {
+        "base": test(m, i),
+        "orthogonal": test(m, i, True),
+        "identical": test(m, i, identical=True),
+    }
     print(data["base"])
     (root / f"{i}.json").write_text(json.dumps(data, indent=2))
     t.save(m.state_dict(), f"runs/self_monitor_{i}.pt")

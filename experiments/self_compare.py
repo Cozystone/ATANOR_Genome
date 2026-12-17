@@ -1,23 +1,26 @@
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 import torch as t
+
 from .self_monitor import (
     Loop,
-    train,
     advance,
-    swap,
     batch,
-    stats,
-    normalize,
     dot,
     learn,
+    normalize,
+    stats,
+    swap,
+    train,
 )
 
 
 @t.no_grad()
 def compare(seed, m, direct, zero):
     t.manual_seed(890000 + seed)
-    law, w, h = batch(m, 4096, zero=zero)
+    law, w, _h = batch(m, 4096, zero=zero)
     r = normalize(t.randn_like(w), dim=-1)
 
     def err(x):
@@ -35,12 +38,12 @@ def compare(seed, m, direct, zero):
         b, _, _ = advance(net, law, w, ctx, swap(e))
         c, _, _ = advance(net, law, a, h1, net.estimate(h1, a))
         d, _, _ = advance(net, law, a, h1, e)
-        out[name] = dict(
-            first=err(a).mean().item(),
-            second=err(c).mean().item(),
-            swap_cost=stats(err(b) - err(a)),
-            refresh=stats(err(d) - err(c)),
-        )
+        out[name] = {
+            "first": err(a).mean().item(),
+            "second": err(c).mean().item(),
+            "swap_cost": stats(err(b) - err(a)),
+            "refresh": stats(err(d) - err(c)),
+        }
         errors.append((err(a), err(c)))
     out["direct_minus_forecast"] = [stats(b - a) for a, b in zip(*errors)]
     return out

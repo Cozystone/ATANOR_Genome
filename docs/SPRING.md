@@ -641,3 +641,14 @@ zeros quadratic input. Same budget. Require lower first MSE than random
 and signed on zero prior in both seeds, positive refresh, retain swap
 effect on nonzero prior. New test seed 910000+i. Additional quadratic
 supervision is engineered, action selection still learned.
+
+### Astra | vector recurrence
+Moments improved first-choice error over signed by .0116/.0086, still
+lost to random in both zero-prior trials. Reject. Test shared-weight
+vector neurons. Inner products inform trainable mixing coefficients.
+An independent unit vector breaks symmetry. Control is this exact
+direction unmodified. Learned directional error prediction plus learned
+movement selection. No prescribed projection, update direction for the
+online plant estimator still ordinary SGD. Same mixed priors, 3000
+updates. 920000+i, 4096 pairs. Require paired gain over random for each
+prior, stale worse in both and forecast exchange cost for private prior.
