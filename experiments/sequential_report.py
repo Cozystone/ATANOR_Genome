@@ -96,3 +96,23 @@ if __name__ == "__main__":
         print(branch, "joint", passed(instant, delay, old, lag))
         scores.append(min(instant[2], delay[2]))
     print("timing benefit", scores[0] >= scores[1] + 0.02)
+
+if __name__ == "__main__":
+    scores = []
+    for branch in ("seq_within", "seq_withinpool", "seq_flatten"):
+        instant = rates(branch + "_instant")
+        delay = rates(branch + "_delay")
+        x, rows = load(branch + "_delay")
+        s = np.array([r["suffix"] for r in rows])
+        np.testing.assert_array_equal(s[:, :, :, 3], x[:, 64:128, 1:])
+        for l, r in ((64, 72), (96, 128)):
+            print(
+                l,
+                "feasible",
+                (s[:, l - 64 : r - 64, 1].sum(1) / x[:, l:r, 0].sum(1)[:, None])
+                .mean(0)
+                .round(4),
+            )
+        print(branch, "joint", passed(instant, delay, old, lag))
+        scores.append(min(instant[2], delay[2]))
+    print("within timing benefit", scores[0] >= scores[1] + 0.02)

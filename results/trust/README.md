@@ -96,3 +96,6 @@ Repeat seq_conditioned with --retain for train and evaluation. Add --uniform to 
 
 ## Temporal proprioception
 Repeat seq_conditioned with --ticks, add --pool to training and evaluation for control. Scores from python -m experiments.sequential_report. Late instant / delay .8193 / .7649 vs .8031 / .7593 pooled. Weaker condition benefit .0056 misses .02. Instant early .4003 vs reference .4325 loses .0322; late gap .0544 exceeds .05. All four TRUST screens failed. Late delayed .7519/.7605/.7959/.7514, all cells above .75 but no joint pass. No 25000 confirmation. Training observations use motion from rest whereas the continuous test carries inertia and last command. This tests completed motion history only, not feedback within the ongoing reach.
+
+## Within-reach feedback
+Train as seq_conditioned with --within. Evaluate with --within on seq_conditioned commands. Add --pool to both for withinpool, or only --flatten in evaluation for flatten. Instant / delayed late .8141 / .7688, pooled .8152 / .7593, flatten .8612 / .6936. Joint fails (instant loss .0318), weaker-body timing gain .0095 below .02. TRUST passes instant for within and flatten only. Reliance on temporal structure is bidirectional in impact. No claim of uniform benefit.

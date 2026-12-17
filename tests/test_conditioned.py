@@ -55,3 +55,26 @@ def test_first_pulse_modulation():
     y.sum().backward()
     assert net.initial.weight.grad.abs().sum() > 0
     assert net.heads[0][0].weight.grad is None
+
+
+def test_within_prefix_is_causal():
+    net = Conditioned.__new__(Conditioned)
+    Touch.__init__(net)
+    net.mode = "direct"
+    net.enable(within=True)
+    h = t.randn(6, 17)
+    x = t.randn(6, 3)
+    early = t.randn(6, 3)
+    net.sense(early, False)
+    t.testing.assert_close(net.scores(h, 1, x), Touch.scores(net, h, 1, x))
+    t.nn.init.normal_(net.sensors[0].weight)
+    pred = net.scores(h, 1, x)
+    net.sense(t.cat([early, t.randn_like(early)], 1), False)
+    t.testing.assert_close(pred, net.scores(h, 1, x))
+    net.sense(early, True)
+    pooled = net.scores(h, 1, x)
+    net.sense(early.flip(1), True)
+    t.testing.assert_close(pooled, net.scores(h, 1, x))
+    assert not t.allclose(pred, pooled)
+    pred.sum().backward()
+    assert net.sensors[1].weight.grad is None

@@ -23,12 +23,13 @@ from .scale_eye import Fusion
 
 @t.no_grad()
 def run(seed, b, bank, n=128, *, capture=None, donor=None):
+    within = "--within" in sys.argv
     ticks = "--ticks" in sys.argv
     base = Terminal(seed, "extend", "causal_")
     conditioned = "--conditioned" in sys.argv
     adapted = (Conditioned if conditioned else Terminal)(seed, "extend", "causal_")
     if conditioned:
-        adapted.enable("--all-steps" in sys.argv, ticks)
+        adapted.enable("--all-steps" in sys.argv, ticks, within)
     eye = Fusion()
     reader = Reader()
     for m, name in [
@@ -54,6 +55,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
     ]:
         if m is adapted and "--continue-motor" in sys.argv:
             name = "seq_" + ("protected" if "--protect" in sys.argv else name)
+            if within:
+                name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
             if ticks:
                 name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
             if "--retain" in sys.argv:
@@ -156,12 +159,17 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 if i == 64:
                     t.testing.assert_close(control.context, donor[0])
                 control.context = donor[i - 64]
-        trace = [] if ticks else None
+        trace = [] if ticks or within else None
         controls = []
         delayed = lag and 64 <= i < 128
         if delayed:
             prior = last_raw
         for j, (menu, duration) in enumerate(zip([P, P, F], [3, 3, 8])):
+            if j and within:
+                control.sense(
+                    t.tensor(np.concatenate(trace, axis=1)).float(),
+                    "--pool" in sys.argv or "--flatten" in sys.argv,
+                )
             u = choose(control, h, j, hist if j else mom.modal(forecast), menu)
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
             if delayed:

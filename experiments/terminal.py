@@ -29,7 +29,7 @@ class Terminal(Touch):
 
 
 class Conditioned(Terminal):
-    def enable(self, all_steps=False, ticks=False):
+    def enable(self, all_steps=False, ticks=False, within=False):
         self.cell = nn.GRUCell(17 if ticks else 6, 16)
         self.modulation = nn.Linear(16, 128)
         nn.init.zeros_(self.modulation.weight)
@@ -40,6 +40,22 @@ class Conditioned(Terminal):
             self.initial = nn.Linear(16, 64)
             nn.init.zeros_(self.initial.weight)
             nn.init.zeros_(self.initial.bias)
+        self.within = within
+        if within:
+            self.sensors = nn.ModuleList(nn.Linear(d, 64, bias=False) for d in (3, 6))
+            for sensor in self.sensors:
+                nn.init.zeros_(sensor.weight)
+            self.samples = {}
+
+    def sense(self, deltas, pool):
+        assert self.within and deltas.size(1) in (3, 6)
+        j = deltas.size(1) // 3
+        if pool:
+            pulses = deltas.reshape(len(deltas), j, 3)
+            deltas = (
+                pulses.mean(2, keepdim=True).expand_as(pulses).reshape(len(deltas), -1)
+            )
+        self.samples[j] = deltas
 
     def observe(self, history):
         self.context = self.cell(
@@ -47,15 +63,25 @@ class Conditioned(Terminal):
         )
 
     def scores(self, h, j, history):
-        if (j == 0 and not self.all_steps) or self.context is None:
+        if (j == 0 and not self.all_steps) or (
+            self.context is None and not self.within
+        ):
             return super().scores(h, j, history)
         head = self.heads[j]
-        gain = self.modulation(self.context[: len(h)]).chunk(2, 1)[j - 1]
-        if j == 0:
-            gain = self.initial(self.context[: len(h)])
-        if h.ndim == 3:
-            gain = gain[:, None]
         pre = head[0](t.cat([h, history], -1))
+        if self.within and j:
+            extra = self.sensors[j - 1](self.samples[j][: len(h)])
+            pre = pre + (extra[:, None] if h.ndim == 3 else extra)
+        gain = 0
+        if self.context is not None:
+            state = self.context[: len(h)]
+            gain = (
+                self.initial(state)
+                if j == 0
+                else self.modulation(state).chunk(2, 1)[j - 1]
+            )
+            if h.ndim == 3:
+                gain = gain[:, None]
         return head[1:](pre * (1 + gain)).squeeze(-1)
 
 
@@ -132,7 +158,10 @@ def train(seed):
 
         assert sequential and conditioned and not protected
         prior = deepcopy(model.heads[1:]).requires_grad_(False)
+    within = "--within" in sys.argv
     ticks = "--ticks" in sys.argv
+    if within:
+        assert sequential and conditioned and not (retain or protected or ticks)
     if ticks:
         assert sequential and conditioned and not retain and not protected
     if protected:
@@ -141,7 +170,7 @@ def train(seed):
     if conditioned:
         assert "--mixed" in sys.argv and curved
         with t.random.fork_rng(devices=[]):
-            model.enable("--all-steps" in sys.argv, ticks)
+            model.enable("--all-steps" in sys.argv, ticks, within)
         model.cuda()
     reflect = "--reflect" in sys.argv
     if reflect:
@@ -195,12 +224,27 @@ def train(seed):
             )
 
         z = motor(u) * drive[:, 0, 2]
+        if within:
+            path = motor(u)[:, None] * drive[:, 0, :3]
+            model.sense(
+                t.diff(path, dim=1, prepend=t.zeros_like(path[:, :1])),
+                "--pool" in sys.argv,
+            )
         v = choose(1, t.stack([u, z], 1))
         if extend:
             v[: n // 2] = p[0, t.randint(len(P), (n // 2,), device="cuda")]
         if causal:
             estimate.observe(u, z)
         dz = motor(u) * drive[:, 0, 5] + motor(v) * drive[:, 1, 5] - z
+        if within:
+            path = (
+                motor(u)[:, None] * drive[:, 0, :6]
+                + motor(v)[:, None] * drive[:, 1, :6]
+            )
+            model.sense(
+                t.diff(path, dim=1, prepend=t.zeros_like(path[:, :1])),
+                "--pool" in sys.argv,
+            )
         w = a[t.randint(len(a), (n,), device="cuda")]
         if extend:
             hist = t.stack([u, z, v, dz], 1)[: n // 2]
@@ -280,6 +324,8 @@ def train(seed):
         name = "seq_uniform" if uniform else "seq_retain"
     if ticks:
         name = "seq_pool" if "--pool" in sys.argv else "seq_ticks"
+    if within:
+        name = "seq_withinpool" if "--pool" in sys.argv else "seq_within"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 
