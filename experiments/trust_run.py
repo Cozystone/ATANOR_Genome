@@ -144,6 +144,14 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         assert not handover and "--lag" not in sys.argv and "--varied" in sys.argv
         passive = Spring(b, 6 * n, linear) if spring else Rotor(b, 6 * n)
     mem, mom = Feedback(6 * n), Moments(6 * n)
+    forks = []
+    branching = "--fork-actions" in sys.argv
+    if branching:
+        from .action_forks import fork
+
+        assert not (handover or blend or within or ticks) and "--varied" in sys.argv
+        assert "--lag" not in sys.argv and "--asymmetric" not in sys.argv
+        branch = Spring(b, 1, linear) if spring else Rotor(b, 1)
     choices = []
     audit = []
     rows = []
@@ -215,6 +223,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     t.testing.assert_close(control.context, donor[0])
                 control.context = donor[i - 64]
         trace = [] if ticks or within else None
+        probes = []
         controls = []
         delayed = lag and 64 <= i < 128
         if delayed:
@@ -225,7 +234,29 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     t.tensor(np.concatenate(trace, axis=1)).float(),
                     "--pool" in sys.argv or "--flatten" in sys.argv,
                 )
-            u = choose(control, h, j, hist if j else mom.modal(forecast), menu)
+            prefix = hist if j else mom.modal(forecast)
+            if branching and 96 <= i < 128:
+                index = n + np.flatnonzero(abs(g) > 0.55)
+                branch.state = arm.state
+                goal = start[:, 1] + np.tile(g, 6)
+                if spring:
+                    goal += start[:, 2]
+                probes.append(
+                    fork(
+                        branch,
+                        control,
+                        j,
+                        index,
+                        h,
+                        prefix,
+                        goal,
+                        c,
+                        signs,
+                        spring,
+                        linear,
+                    )
+                )
+            u = choose(control, h, j, prefix, menu)
             raw = drive(u[:, 0].numpy().astype(float), c, asymmetric) * signs
             if delayed:
                 controls.extend([last_raw] + [raw] * (duration - 1))
@@ -297,6 +328,10 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 )
             )
         far = abs(g) > 0.55
+        if probes:
+            for _, top in probes:
+                np.testing.assert_array_equal(top, ok[1, far])
+            forks.append([stats for stats, _ in probes])
         if "--audit-motion" in sys.argv:
             from .spring_report import measure
 
@@ -342,6 +377,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(forks=forks) if forks else {}),
                 **(dict(audit=audit) if audit else {}),
                 **(dict(handover=plant) if handover else {}),
                 **(dict(plant="slide" if linear else "spring") if spring else {}),
