@@ -33,7 +33,7 @@ class Probe(Audit):
         first,z = states[0]
         base = b.layer.decode(z,first[1],first[2])[...,0]
         for i,(state,z) in enumerate(states[1:]):
-            pred = features(first,state)@response.w
+            pred = response.design(first,state)@response.w
             actual = b.layer.decode(z,state[1],state[2])[...,0]
             change = (actual-base).double()
             for j,err in enumerate((change,change-pred,change-pred.flip(-1))):

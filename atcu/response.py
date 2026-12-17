@@ -27,6 +27,41 @@ class Response:
                 self.inv -= t.outer(gain,d)
                 self.w += gain*(target-row@self.w)
 
-    def sensitivity(self,p):
+    design = staticmethod(features)
+
+    def sensitivity(self,p,q,r):
         v = p[...,0].double()
         return self.w[2]+self.w[3]*(v-v.mean(-1,keepdim=True))
+
+
+class General:
+    """Learn both output responses independently. No centering or output signs."""
+    def __init__(self):
+        self.i,self.j = t.triu_indices(9,9)
+        self.w = t.zeros(54,2,dtype=t.double)
+        self.inv = t.eye(54,dtype=t.double)
+
+    def lift(self,p,q,r):
+        v = t.cat((p.flatten(-2),q.flatten(-2),r),-1).double()
+        return t.cat((v,v[...,self.i]*v[...,self.j]),-1)
+
+    def design(self,a,b):
+        return self.lift(*b)-self.lift(*a)
+
+    def fit(self,x,y):
+        for row,target in zip(x.reshape(-1,54),y.double().reshape(-1,2),strict=True):
+            d = self.inv@row
+            denom = row@row+row@d
+            if denom>0:
+                gain = d/denom
+                self.inv -= t.outer(gain,d)
+                self.w += t.outer(gain,target-row@self.w)
+
+    def sensitivity(self,p,q,r):
+        v = t.cat((p.flatten(-2),q.flatten(-2),2*r),-1).double()
+        return self.w[8]+v@self.w[9:][self.j==8]
+
+    def surrogate(self,p,q,r,actual):
+        estimate = (self.lift(p,q,r)@self.w).to(actual.dtype)
+        near = actual[...,0].detach()+(estimate-estimate.detach())
+        return t.stack((near,actual[...,1]),-1)

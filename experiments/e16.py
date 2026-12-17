@@ -1,11 +1,18 @@
 from .e14 import model, Expanded, run, sys, t
 from .e13 import updater, json, Path
 from .audit16 import Probe
-from atcu.response import Response, features
+from atcu.response import Response, General
 from copy import deepcopy
 
 
 class Adaptive(Expanded):
+    def decode(self,z,q,r):
+        actual = super().decode(z,q,r)
+        if self.arm=='d' and t.is_grad_enabled() and z.requires_grad:
+            p = z[...,-8:-4].unflatten(-1,(2,2))
+            return self.response.surrogate(p,q,r,actual)
+        return actual
+
     def blank(self):
         state = super().blank()
         return (state,super().blank()),state[1]
@@ -17,7 +24,7 @@ class Adaptive(Expanded):
         key = self.key(z)
         r = key@current.float()
         before = self.decode(z,q,r)[...,0]
-        sensitivity = self.response.sensitivity(p)
+        sensitivity = self.response.sensitivity(p,q,r)
         if self.arm=='r':
             sensitivity = sensitivity.flip(-1)
         x = key.flatten().double()*sensitivity.flatten()[a.item()]
@@ -30,7 +37,7 @@ class Adaptive(Expanded):
         result = updated[1]+w
         s = key@result.float()
         after = self.decode(z,q,s)[...,0]
-        self.response.fit(features((p,q,r),(p,q,s)),after-before)
+        self.response.fit(self.response.design((p,q,r),(p,q,s)),after-before)
         return (updated,(inv,w)),result
 
 
@@ -39,7 +46,7 @@ class Life:
         self.b = b
         self.u = updater(seed,b,'composite')
         self.probe = Probe(seed,b)
-        self.response = b.layer.response = Response()
+        self.response = b.layer.response = General() if b.layer.arm in ('d','f') else Response()
         self.start = b.state[1]
         self.buf = []
         self.last = None
@@ -49,6 +56,8 @@ class Life:
         return self.u.step
 
     def condition(self,k,skin,state):
+        if not self.buf and (self.u.count+1)*9>=128 and isinstance(self.response,General):
+            self.frozen = deepcopy(self.response)
         self.u.condition(k,skin,state)
         self.k,self.skin = k.transpose(0,1),skin
 
@@ -63,7 +72,7 @@ class Life:
         if due:
             end = self.b.state[1]
             if self.step-4000>1536//135:
-                self.probe.measure(self.b,old,self.start,end,self.response,self.step)
+                self.probe.measure(self.b,old,self.start,end,getattr(self,"frozen",self.response),self.step)
             xs,skin,k = [t.stack(seq,1) for seq in zip(*self.buf)]
             layer = self.b.layer
             states = []
@@ -73,7 +82,7 @@ class Life:
                 z = layer.encode(xs,skin,p,q)
                 r = layer.key(z)@end.float()
                 states.append(((p,q,r),layer.decode(z,q,r)[...,0]))
-            self.response.fit(features(states[0][0],states[1][0]),states[1][1]-states[0][1])
+            self.response.fit(self.response.design(states[0][0],states[1][0]),states[1][1]-states[0][1])
         self.start = self.b.state[1]
         self.last = self.b.h
         self.buf.clear()
