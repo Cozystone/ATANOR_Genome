@@ -19,6 +19,7 @@ def life(
     variable=False,
     mask=False,
     sensory=None,
+    symmetry=False,
 ):
     w = ContactWorld(regime)
     sense, body, done = w.reset(seed)
@@ -39,7 +40,11 @@ def life(
         while not done:
             z = m.sense(t.tensor(sense[:64]).reshape(2, 32), a)
             s = t.full((33,), float(body[0]))
-            i = m.predict(h[0].expand(33, -1), z, s)[:, 0].argmax().item()
+            scores = m.predict(h[0].expand(33, -1), z, s)[:, 0]
+            i = scores.argmax().item()
+            if symmetry:
+                maxima = a[scores == scores.max()]
+                i = maxima[(maxima-maxima.float().mean()).abs().argmin()].item()
             if audit:
                 audit.before(w)
             offset = len(w._log) if sensory else 0

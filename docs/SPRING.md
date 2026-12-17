@@ -441,3 +441,11 @@ only six first-round bud contacts per seed. Blank camera leads to exact
 Test symmetry of exact maximum set via nearest maximizing command to
 centroid, all steps. Diagnostic only, no learning credit or adoption.
 Use 720400 and 721000. Primary goal unchanged.
+
+### Astra | efference on empty and visible fields
+Symmetry control 58/51 and 53/51. Original argmax restored for learning.
+Test joint 33 learned motor offsets (8 channels) plus synthetic first
+empty field and real duration drain on every pulse. Other training scenes
+same sequential procedure. Empty field lasts a full movement during
+training, unlike deployment. No sensor-dependent branch in the learner.
+No attribution between factors unless separated. Same gates, 4000.
