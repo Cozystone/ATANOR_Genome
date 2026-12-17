@@ -5,8 +5,14 @@ from experiments.materials import Materials
 
 class Plasticity(unittest.TestCase):
     def test_parallel_is_causal_online(self):
+        from experiments.e12e import Interaction
+        from experiments.e12c import ActionDual
+        for cls in (Synapse,ActionDual,Interaction):
+            self.compare(cls)
+
+    def compare(self,cls):
         t.manual_seed(111)
-        layer=Synapse().double()
+        layer=cls().double()
         z,p,q,y=[t.randn(1,24,*shape,dtype=t.double) for shape in [(34,),(2,2),(2,2),()]]
         a=t.randint(2,(1,24))
         out=layer(z,p,q,a,y)
