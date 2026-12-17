@@ -622,3 +622,11 @@ positive. Verify exchange changes moves and improves forecasting vs swap.
 To claim repeated control require fresh feedback to beat stale forecast
 at movement two. Report zero prior mismatch and randomly rotated motors.
 No consciousness claim. No task-specific monitor inputs identifying errors.
+
+### Astra | challenge the monitor interpretation
+Base self forecast exchange costs .297/.298, refresh .041/.039.
+Same parameter count and same inputs, allow the bottleneck to train
+end-to-end only on downstream judgment, without explicit error prediction.
+Same 3000 updates, paired tests at new 890000+seed. No claim that explicit
+monitoring is needed unless better in both. Test zero initialization of
+private predictor as a distribution shift, compare with random directions.
