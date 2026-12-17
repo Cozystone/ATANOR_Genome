@@ -814,3 +814,16 @@ Score repeats and correct completion separately. If time adds <15pp
 masked retries but relocation adds >=15pp, reject time alone as main
 explanation. A long deadline is invisible and cannot alter first intent.
 Controls are diagnostic only. Never supply test events to actor.
+
+Deadline alone raises masked retries 8/60 to 32/60 and 6/64 to 47/64.
+Original budget exact one retry then good 0/60 and 0/64. No repeat
+after intact taste. Relocation also matters. Test mechanical feasibility
+without changing agent weights. Fit shortest bounded rest-to-rest
+versions of all commands to existing MuJoCo displacements, hold until
+DWELL. Motor pulses are identical across stimuli. Original clock control.
+Independent 723700..763 and 723800..863, two seeds. Report all starts
+and eligible. Require eligible >=48/64, intact direct good >=75% of
+eligible, retry increase >=15pp, exactly one retry then good after
+one omission >=50% of eligible, excessive retries after success <=10%
+of eligible. Two omissions exploratory. Time and relocation diagnostics
+never replace original 60-tick fixed site gate. No action labels.
