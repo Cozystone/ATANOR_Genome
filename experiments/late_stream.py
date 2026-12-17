@@ -41,16 +41,25 @@ def run(seed, b, live, brake=False):
         second.load_state_dict(
             t.load(f"runs/late_trace_{seed}.pt", map_location="cpu", weights_only=True)
         )
-    bank = 471000 + 2 * seed + b
+    ongoing = "--ongoing" in sys.argv
+    if ongoing:
+        from .ongoing import load
+
+        assert not brake
+        first, second = load(seed)
+        traced = True
+    bank = (474000 if ongoing else 471000) + 2 * seed + b
     t.manual_seed(bank)
     rng = np.random.default_rng(bank)
     arm = Rotor(b, n * 4)
     history = t.zeros(4 * n, 4)
+    increment = t.zeros(4 * n, 1)
     law = rng.choice([-1.0, 1.0], n)
     q = grid()[b].expand(n, -1).cuda()
     from .late_trace import basis
 
     impulse = basis()[b, :, -1].double().numpy()
+    audit = []
     possible = []
     rows = []
     for i in range(192):
@@ -59,7 +68,7 @@ def run(seed, b, live, brake=False):
         sign = np.tile(law, 4)
         h, g, _, _ = scene(eye, q, True)
         x = t.cat([h.cpu().repeat(4, 1), history], 1)
-        u = command(first(blind(x)))
+        u = command(first(blind(x), increment) if ongoing else first(blind(x)))
         u[n : 2 * n] = u[:n][rng.permutation(n)]
         u[2 * n : 3 * n] = 0
         assert t.equal(u[:n].sort(0).values, u[n : 2 * n].sort(0).values)
@@ -70,12 +79,19 @@ def run(seed, b, live, brake=False):
         a = 0.13 * u.numpy().ravel() * sign
         z = sense_motion(arm, a, traced)
         z[3 * n :] = 0
-        v = command(second(t.cat([x, u, z], 1)))
+        y = t.cat([x, u, z], 1)
+        if ongoing:
+            previous_increment = increment
+            factual = arm.state[:n].copy()
+        v = command(second(y, increment) if ongoing else second(y))
         c = remaining(u) * v
         applied = c.numpy().ravel() * sign
         obs = t.tensor(arm.advance(applied, 3), dtype=t.float32)[:, None]
         history = t.cat([history[:, 2:], c / 0.26, obs / 0.26], 1)
-        arm.advance(applied, 8)
+        trace = [] if ongoing else None
+        arm.advance(applied, 8, trace)
+        if ongoing and "--zero-last" not in sys.argv:
+            increment = t.tensor(trace[0][:, -1:] / 0.13, dtype=t.float32)
         ok = hit(target, arm.state[:, 1]).reshape(4, n)
         actions = np.arange(-1.0, 2.0)
         drift = start[:n, 2, None, None] * impulse[0]
@@ -119,6 +135,31 @@ def run(seed, b, live, brake=False):
                 for mask in masks
             ]
         )
+        if ongoing and "--paired-audit" in sys.argv:
+            twin = Rotor(b, n)
+            twin.state = start[:n].copy()
+            alt = sense_motion(twin, -a[:n], True)
+            measured = ok[0]
+            data = [measured]
+            for evidence in [z[:n], t.zeros_like(alt), alt]:
+                fork = t.cat([x[:n], u[:n], evidence], 1)
+                out = command(second(fork, previous_increment[:n]))
+                branch = (remaining(u[:n]) * out).numpy().ravel() * sign[:n]
+                twin.state = factual.copy()
+                twin.advance(branch, 11)
+                data += [
+                    hit(target[:n], twin.state[:, 1]),
+                    out.numpy().ravel() != v[:n, 0].numpy(),
+                ]
+            assert np.array_equal(measured, data[1])
+            carry = start[:n, 2] * impulse[0]
+            data += [abs(carry + a[:n] * impulse[1]) < abs(carry)]
+            audit.append(
+                [
+                    [int(mask.sum()), *[int(d[mask].sum()) for d in data]]
+                    for mask in masks
+                ]
+            )
         last, prior = law, change
     assert np.allclose(arm.state[:, 0], 134.4)
     counts = np.array(rows).sum(0)
@@ -129,18 +170,31 @@ def run(seed, b, live, brake=False):
         and r[2, 4] >= r[3, 4] + 0.20
     )
     print(seed, b, passed, r[:, [0, 1, 2, 3, 4]].round(3), flush=True)
-    return dict(bank=bank, passed=passed, rows=rows, possible=possible)
+    if ongoing:
+        passed = passed and bool(r[0, 0] >= 0.80)
+    return dict(
+        **(dict(audit=audit) if audit else {}),
+        bank=bank,
+        passed=passed,
+        rows=rows,
+        possible=possible,
+    )
 
 
 if __name__ == "__main__":
     brake = "--brake" in sys.argv
     path = Path(
-        "results/trace_stream"
+        ("results/ongoing_zero" if "--zero-last" in sys.argv else "results/ongoing")
+        if "--ongoing" in sys.argv
+        else "results/trace_stream"
         if "--trace" in sys.argv
         else "results/late_brake"
         if brake
         else "results/late_stream"
     )
+    if "--paired-audit" in sys.argv:
+        assert "--ongoing" in sys.argv and "--zero-last" not in sys.argv
+        path = Path("results/ongoing_audit")
     path.mkdir(exist_ok=True)
     for seed in (1, 2):
         for b in (0, 1):
