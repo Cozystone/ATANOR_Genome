@@ -176,6 +176,23 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             )
         else:
             feedback = ContactFeedback(6 * n, control.heads[0][-1].in_features)
+    streaming = "--stream-hidden" in sys.argv
+    if streaming:
+        assert "--hidden-reach" in sys.argv
+    hidden_audit = None
+    if "--hidden-reach" in sys.argv:
+        from .hidden_reach import HiddenAudit
+
+        assert {"--frame", "--conditioned", "--continue-motor", "--varied"} <= set(
+            sys.argv
+        )
+        assert not (
+            feedback or handover or blend or within or ticks or control.all_steps
+        )
+        assert not {"--lag", "--asymmetric", "--fork-actions", "--relook"} & set(
+            sys.argv
+        )
+        hidden_audit = HiddenAudit(seed, b, spring, linear)
     relooks = []
     if "--relook" in sys.argv:
         from .relook import Relook
@@ -275,6 +292,21 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     t.testing.assert_close(control.context, donor[0])
                 control.context = donor[i - 64]
         trace = [] if ticks or within else None
+        if hidden_audit and (96 <= i < 128 or 160 <= i < 192):
+            sl = slice(n, 2 * n)
+            hidden_audit.probe(
+                control,
+                start[sl],
+                f,
+                g,
+                h[sl],
+                mom.modal(forecast)[sl],
+                c[sl],
+                signs[sl],
+                code * 1000 + i,
+            )
+        if streaming:
+            hidden_audit.preview(control.eye, start[n : 2 * n], code * 1000 + 500 + i)
         trial = None
         probes = []
         controls = []
@@ -324,6 +356,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 z = arm.advance(raw, duration, trace)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+            if streaming:
+                hidden_audit.move(hist[n : 2 * n, -1:])
             if "--relook" in sys.argv and j == 0 and (96 <= i < 128 or 160 <= i < 192):
                 sl = slice(n, 2 * n)
                 trial = relook.run(
@@ -337,6 +371,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                     c[sl],
                     signs[sl],
                 )
+        if hidden_audit and not streaming:
+            hidden_audit.record(start[n : 2 * n], hist[n : 2 * n])
         if trial is not None:
             original = arm.state[sl, 1:3].sum(1) if spring else arm.state[sl, 1]
             relooks.append(relook.score(trial, original))
@@ -454,6 +490,8 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(streaming=True) if streaming else {}),
+                **(dict(hidden_motion=hidden_audit.rows) if hidden_audit else {}),
                 **(dict(relooks=relooks) if relooks else {}),
                 **(dict(centered=centered) if split else {}),
                 **(dict(blind_contact=blind) if learned else {}),
