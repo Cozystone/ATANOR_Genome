@@ -78,3 +78,37 @@ after torque. History0 and history1 match variable timing and blank
 input. Only history1 uses its recurrent state during development action
 selection. Both mix in random movements during development. History2
 adds a learnable offset per motor projection. No hardware sensor claim.
+
+## Decision
+
+History2 passed all eight registered gates in each 32-start group for
+both initializations. Blank scores were all distinct (range .04993 and
+.05922); both chose zero torque. This still costs 16 ticks. History1
+failed seed 1. History0 was competitive so the necessity of self-selected
+development data is unproven. Do not pool for gate decisions.
+
+Seed | Start | Dark-light | Dark-stable | Dark-irrelevant | First | Checked good | Direct light | Over near | Mask cost
+---|---|---|---|---|---|---|---|---|---
+1 | 723400 | 47 | 43 | 56 | 53 | 89 | 78 | 23 | 62.5
+1 | 723500 | 44 | 28 | 52 | 56 | 88 | 80 | 27 | 62.5
+2 | 723400 | 55 | 35 | 38 | 97 | 77 | 81 | 18 | 78
+2 | 723500 | 49 | 32 | 40 | 100 | 77 | 75 | 19 | 72
+
+In volatile matched dark scenes sampling drops from 295/526 to 38/526
+and 291/446 to 108/446 with recent-only state. In stable scenes the
+corresponding counts are 148 to 68 of 749 and 245 to 240 of 770.
+Earlier experience matters. There is no uniform increase on stable reset.
+
+## Stronger opportunity to repeat (miss)
+
+Run python -m experiments.free_repeat after training. In repeat.txt
+each row is intact then masked, each [resampled, direct good]. Null
+means no eligible branch. The bud returns exactly where it was, with
+physical release required before the next taste. Only the neural input
+changes between forks. With intact feedback 55/60 and 59/64 went
+directly to good fruit, zero resampled. With first taste masked 8/60
+and 6/64 resampled (8/64 and 6/64 across starts), 6/60 and 7/64 went
+directly to good fruit. Both miss 15 points. Requiring movement away
+and back near the scene deadline limits opportunity. This challenge
+cannot by itself separate motor limits from inadequate self-monitoring.
+A single disappearing bud in the original cannot test voluntary stopping.

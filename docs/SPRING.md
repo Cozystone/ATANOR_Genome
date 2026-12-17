@@ -798,3 +798,8 @@ Mask first feedback only versus intact. Compare deliberate resampling
 before scene ends, direct good vs incomplete, all starts and eligible
 counts. Require >=15pp more resampling after masking and >=75% direct
 good with intact feedback, both seeds. The world variant is exploratory.
+
+Astra decision: [results](../results/free_contact/README.md). History2
+passes all original across-round gates in both seeds, both groups.
+Repeat challenge failed both. No general stopping claim. Keep the
+original world and thresholds. No more arm selection.
