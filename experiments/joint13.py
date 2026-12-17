@@ -26,7 +26,9 @@ class Joint(Accumulate):
         self.h=self.h.detach()
         q=self.ctx.predict(xs,p,prior)
         z=self.layer.encode(xs,skin,p,q)
-        read=(self.layer.key(z).unsqueeze(-2)@weights).squeeze(-2)
+        from atcu.folded import Folded
+        features=z if isinstance(self.layer,Folded) else self.layer.key(z)
+        read=(features.unsqueeze(-2)@weights).squeeze(-2)
         pred=self.layer.decode(z,q,read)
         near,far=pred.gather(2,acts[:,:,None,None].expand(-1,-1,1,2)).squeeze(2).unbind(-1)
         loss=(near-ys).square().mean()+(far[:,:-1]-pred.detach()[:,1:,:,0].amax(-1)).square().mean()
