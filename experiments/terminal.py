@@ -61,7 +61,8 @@ def train(seed):
         t.manual_seed(830050 + seed)
     opt = t.optim.Adam([p for p in model.parameters() if p.requires_grad])
     q = t.tensor(np.array(grid()), device="cuda", dtype=t.float32)
-    mixed = "--mixed" in sys.argv
+    slow = "--delayed-only" in sys.argv
+    mixed = slow or "--mixed" in sys.argv
     if mixed:
         assert curved
         qlag = t.tensor(np.array(list(delayed_grid())), device="cuda", dtype=q.dtype)
@@ -86,6 +87,8 @@ def train(seed):
             basis = t.where(
                 t.rand(n, 1, 1, device="cuda", generator=rng) < 0.5, qlag[body], basis
             )
+        if slow:
+            basis = qlag[body]
         sample = basis * (t.randint(2, (n, 1, 1), device="cuda") * 2 - 1)
         if not causal or i % 16 == 0:
             drive = sample
@@ -147,7 +150,7 @@ def train(seed):
     if causal:
         name = "causal_" + name
     if curved:
-        name = "mixed" if mixed else "curved"
+        name = "slow" if slow else "mixed" if mixed else "curved"
     t.save(model.cpu().state_dict(), f"runs/{name}_{seed}.pt")
 
 

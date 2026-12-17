@@ -29,7 +29,14 @@ def run(seed, b, bank, n=128):
     reader = Reader()
     for m, name in [
         (base, "causal_extend"),
-        (adapted, "mixed" if "--mixed" in sys.argv else "curved"),
+        (
+            adapted,
+            (
+                "slow"
+                if "--delayed-only" in sys.argv
+                else "mixed" if "--mixed" in sys.argv else "curved"
+            ),
+        ),
         (eye, "free_eye"),
         (reader, "free_reader"),
     ]:
@@ -39,12 +46,13 @@ def run(seed, b, bank, n=128):
             assert t.equal(v, adapted.state_dict()[k])
     adapted.eye.cuda()
     eye.cuda()
-    blend = "--history" in sys.argv
+    executed = "--executed" in sys.argv
+    blend = executed or "--history" in sys.argv
     if blend:
         from .motor_history import Blend
 
         assert "--mixed" not in sys.argv
-        control = Blend(seed, adapted, 6 * n, "--unpaired" in sys.argv)
+        control = Blend(seed, adapted, 6 * n, "--unpaired" in sys.argv, executed)
     else:
         control = adapted
     code = bank + 2 * seed + b
@@ -65,6 +73,7 @@ def run(seed, b, bank, n=128):
     last = t.zeros(6 * n, 3)
     arm = Rotor(b, 6 * n)
     mem, mom = Feedback(6 * n), Moments(6 * n)
+    choices = []
     rows = []
     asymmetric = "--asymmetric" in sys.argv
     ceiling = Ceiling(b, asymmetric) if asymmetric or "--ceiling" in sys.argv else None
@@ -122,6 +131,8 @@ def run(seed, b, bank, n=128):
                 z = arm.advance(raw, duration)
             last_raw = raw
             hist = t.cat([hist, u, t.tensor(z).float()[:, None]], 1)
+        if executed:
+            choices.append(control.weight.argmax(1).view(6, n).sum(1).tolist())
         if blend:
             control.observe(hist)
         last = motion(p[:, 0], hist[:, 0], hist[:, 1], aligned)
@@ -171,6 +182,11 @@ def run(seed, b, bank, n=128):
                 bank=bank,
                 time=arm.state[0, 0],
                 rows=rows,
+                **(
+                    dict(choices=choices, n=n, unpaired="--unpaired" in sys.argv)
+                    if executed
+                    else {}
+                ),
                 **(dict(suffix=suffix, model=name) if lag else {}),
                 **(
                     dict(asymmetric=asymmetric, feasible=feasible, model=name)

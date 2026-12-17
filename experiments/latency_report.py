@@ -82,3 +82,33 @@ if __name__ == "__main__":
         all(keep) and val >= max(0.75, a + 0.10, rate(immediate, 96, 128) - 0.05),
     )
     print("history contribution", val >= rate(shuffled, 96, 128) + 0.05)
+
+    data = []
+    for prefix in ("executed", "crossed"):
+        for body in ("delay", "instant"):
+            arr, records = load(prefix + "_" + body)
+            assert all(rec["unpaired"] == (prefix == "crossed") for rec in records)
+            np.testing.assert_array_equal(arr[:, :, 0], x[:, :, 0])
+            choices = np.array(
+                [np.array(rec["choices"])[:, 1] / rec["n"] for rec in records]
+            )
+            print(
+                prefix,
+                body,
+                "mixed fraction A B A",
+                choices.reshape(4, 3, 64).mean((0, 2)).round(4),
+            )
+            data.append(arr)
+    for lagged, fast in (data[:2], data[2:]):
+        np.testing.assert_array_equal(lagged[:, :64], fast[:, :64])
+    keep = []
+    for l, r in [(32, 64), (64, 72), (96, 128), (128, 136), (160, 192)]:
+        vals = [rate(d, l, r) for d in data]
+        print(l, "executed delay instant / shuffled delay instant", np.round(vals, 4))
+        keep.append(vals[1] >= rate(y, l, r) - 0.03)
+    val = rate(data[0], 96, 128)
+    print(
+        "executed gate",
+        all(keep) and val >= max(0.75, a + 0.10, rate(data[1], 96, 128) - 0.05),
+    )
+    print("executed contribution", val >= rate(data[2], 96, 128) + 0.05)
