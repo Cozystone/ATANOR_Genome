@@ -237,6 +237,9 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
         oracle = Delayed(b)
         last_raw = np.zeros(6 * n)
         suffix = []
+    timed = "--visual-timing" in sys.argv
+    if timed:
+        assert "--mixed-reach" in sys.argv
     mixed = None
     if "--mixed-reach" in sys.argv:
         from .mixed_reach import Mixed, reachable
@@ -258,7 +261,12 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             or oracle_motion
         )
         assert ceiling and "--relook" not in sys.argv
-        mixed = Mixed(seed, code, n, spring)
+        if timed:
+            from .visual_timing import Timed
+
+            mixed = Timed(seed, code, n, spring)
+        else:
+            mixed = Mixed(seed, code, n, spring)
     for i, (_, f, s, g, item) in enumerate(
         stream(code, n, 48, stable=handover, with_index=True)
     ):
@@ -305,7 +313,11 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             if not handover and 64 <= i < 128
             else np.zeros(6 * n)
         )
-        offsets = mixed.sense(i, start, adapted.eye, h, g) if mixed else np.tile(g, 6)
+        offsets = (
+            mixed.sense(i, start, adapted.eye, h, g, *([f] if timed else []))
+            if mixed
+            else np.tile(g, 6)
+        )
         hist = h[:, :0]
         if 64 <= i < 128:
             if capture is not None:
@@ -519,6 +531,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(timing=mixed.diagnostics) if timed else {}),
                 **(dict(mixed_reaches=mixed.rows) if mixed else {}),
                 **(dict(streaming=True) if streaming else {}),
                 **(dict(hidden_motion=hidden_audit.rows) if hidden_audit else {}),
