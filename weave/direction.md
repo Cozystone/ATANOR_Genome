@@ -38,3 +38,10 @@ loss increase on A after B. 5/6 joint required. Otherwise reject
 promotion. No model sweep or alternate name. Before claiming an
 efficiency win also require matched time and memory, independent runs
 and prior art review. Archive negative results.
+Secondary resource audit after the fixed-step results. Same model
+definitions, optimizer and shuffled batch prefix. One CPU thread per
+process; cap training at two CPU seconds for each neural arm, check
+after each update. Report step counts and any overshoot. Cap persistent
+inference tensors at 3300 float32 values in streaming form. No model
+selection. Data exposure now varies. This cannot establish equal
+hardware FLOPs, peak memory, or optimized Mamba performance.
