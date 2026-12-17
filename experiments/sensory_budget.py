@@ -93,13 +93,14 @@ def acquire(eye, texture, offset, stable, choice, seed):
 
 
 class Budget(Timed):
-    def __init__(self, seed, code, n, spring):
+    def __init__(self, seed, code, n, spring, selected=False):
         super().__init__(seed, code, n, spring)
         with t.random.fork_rng(devices=[]):
             self.selector = Selector()
             self.full = frozen(seed)[1]
+        label = "selected" if selected else "budget"
         self.selector.load_state_dict(
-            t.load(f"runs/budget_{seed}.pt", weights_only=True)
+            t.load(f"runs/{label}_{seed}.pt", weights_only=True)
         )
 
     def sense(self, i, start, eye, h, g, f):

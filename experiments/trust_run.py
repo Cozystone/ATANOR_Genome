@@ -265,7 +265,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
             assert timed and "--four" not in sys.argv
             from .sensory_budget import Budget
 
-            mixed = Budget(seed, code, n, spring)
+            mixed = Budget(seed, code, n, spring, "--selected" in sys.argv)
         elif timed:
             from .visual_timing import Timed
 
@@ -536,6 +536,7 @@ def run(seed, b, bank, n=128, *, capture=None, donor=None):
                 time=arm.state[0, 0],
                 rows=rows,
                 **(dict(privileged=True) if oracle_motion else {}),
+                **(dict(selected=True) if "--selected" in sys.argv else {}),
                 **(dict(timing=mixed.diagnostics) if timed else {}),
                 **(dict(mixed_reaches=mixed.rows) if mixed else {}),
                 **(dict(streaming=True) if streaming else {}),

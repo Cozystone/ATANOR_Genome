@@ -56,7 +56,9 @@ def second_pair(eye, f, g, stable, held):
     return (looks[0] - looks[1]).abs()
 
 
-def train(seed, four=False, budget=False):
+def train(seed, four=False, budget=False, selected=False):
+    if selected:
+        assert budget
     t.manual_seed(212000 + seed)
     rng = np.random.default_rng(212000 + seed)
     eye = Strip().cuda().requires_grad_(False)
@@ -89,7 +91,7 @@ def train(seed, four=False, budget=False):
             mask = t.tensor(np.stack([~hidden, preview]), device="cuda")
             y = t.where(mask[..., None], pair, pair.roll(1, 2))
             extra = None
-            if four:
+            if four and not selected:
                 with t.random.fork_rng(devices=[0]):
                     t.cuda.default_generators[0].manual_seed(311000 + seed * 1000 + i)
                     extra = second_pair(eye, f, g, mask, False)
@@ -99,7 +101,13 @@ def train(seed, four=False, budget=False):
             target = t.where(
                 mask[0, ..., None], reveal[0], reveal[1, idx, np.arange(n)]
             )
-        if budget:
+        if selected:
+            from .omission import selected_loss
+
+            loss = selected_loss(
+                m, x, y, target, two, full, eye, f, g, mask, 411000 + seed * 1000 + i
+            )
+        elif budget:
             loss = m.loss(x, y, extra, target, two, full)
         else:
             state = t.zeros_like(x[0, 0])
@@ -117,13 +125,15 @@ def train(seed, four=False, budget=False):
             print(seed, i, loss.item(), flush=True)
     label = "four" if four else "visual_timing"
     if budget:
-        label = "budget"
+        label = "selected" if selected else "budget"
     t.save(m.cpu().state_dict(), f"runs/{label}_{seed}.pt")
 
 
 if __name__ == "__main__":
     for seed in (1, 2):
-        train(seed, "--four" in sys.argv, "--budget" in sys.argv)
+        train(
+            seed, "--four" in sys.argv, "--budget" in sys.argv, "--selected" in sys.argv
+        )
 
 
 class Timed(Mixed):

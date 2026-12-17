@@ -5,12 +5,11 @@ import numpy as np
 from pathlib import Path
 
 
-def panel(body):
+def panel(body, selected=False):
+    folder = "omission" if selected else "sensory_budget"
     data = [
         json.loads(line)
-        for line in Path(f"results/sensory_budget/{body}.jsonl")
-        .read_text()
-        .splitlines()
+        for line in Path(f"results/{folder}/{body}.jsonl").read_text().splitlines()
     ]
     assert [(r["seed"], r["body"]) for r in data] == [(1, 0), (1, 1), (2, 0), (2, 1)]
     assert all(
@@ -20,6 +19,18 @@ def panel(body):
         for r in data
     )
     x = np.array([r["mixed_reaches"] for r in data])
+    if selected:
+        assert all(r["selected"] for r in data)
+        ref = np.array(
+            [
+                json.loads(line)["mixed_reaches"]
+                for line in Path(f"results/sensory_budget/{body}.jsonl")
+                .read_text()
+                .splitlines()
+            ]
+        )
+        idx = [0, 1, 3, 4, 6, 7, 9, 10, 12]
+        np.testing.assert_array_equal(x[..., idx], ref[..., idx])
     d = np.array([r["timing"] for r in data])
     assert x.shape == (4, 192, 3, 13) and d.shape == (4, 192, 5)
     assert (
@@ -49,8 +60,23 @@ def panel(body):
         "advantage cells",
         (rates[:, 1] - rates[:, 2:4].max(1)).round(4),
     )
+    if selected:
+        previous = ref[:, np.r_[96:128, 160:192], :2].sum((1, 2))
+        diff = z[1] - (previous[:, 2] / previous[:, 0]).mean()
+        print("vs paired", round(diff, 5))
+        passed &= diff >= -0.01
     return passed and z[1] >= max(z[2], z[3]) + 0.01
 
 
 if __name__ == "__main__":
-    print("gate", all([panel(body) for body in ("rigid", "spring", "slide")]))
+    import sys
+
+    print(
+        "gate",
+        all(
+            [
+                panel(body, "--selected" in sys.argv)
+                for body in ("rigid", "spring", "slide")
+            ]
+        ),
+    )
