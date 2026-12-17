@@ -28,7 +28,7 @@ def stream(b, n):
 
 
 @t.no_grad()
-def run(seed, order, b, q, delta, n=256, eye=None, bank=100):
+def run(seed, order, b, q, delta, n=256, eye=None, bank=100, sensor=None):
     models = restore_all(seed, order)
     net = Motor()
     net.load_state_dict(
@@ -39,8 +39,10 @@ def run(seed, order, b, q, delta, n=256, eye=None, bank=100):
     corr = Feedback(n)
     mom = Moments(n)
     out = {}
-    for i, f, s, g in stream(b if eye is None else b + bank, n):
-        if eye is not None:
+    for i, f, s, g in stream(b if eye is None and sensor is None else b + bank, n):
+        if sensor is not None:
+            f = sensor(f, g)
+        elif eye is not None:
             from .eye import render
 
             f = eye(render(f, t.tensor(g), True))

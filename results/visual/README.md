@@ -23,3 +23,14 @@ Use [motor checkpoints](../temporal/README.md) and CUDA. Run python -m experimen
     python -m experiments.creator_eye ../ATANOR-release --center
 
 The final two commands require a local clone of Cozystone/ATANOR_The-Creator containing cc49e270. No public release of private checkpoints.
+
+## Variable scale transfer · Astra
+
+[Registration and screen counts](../../docs/SCALE_EYE.md). Learned multiscale fusion failed both incremental comparisons. A separate full-frame reach follow-up retained .878 far contact vs .453 erased and .464 shifted. All eight cells lost more than .05 from late A (.956 average), so the registered motor result is **0/8**. Scale, grid alignment and image formation differ from the 12x12 test. No isolated scale effect established. Trials remain synthetic with separate angular inputs and frozen slow weights. Native MuJoCo monitored sampled trajectories. Use the same motor checkpoints as above.
+
+    python -m experiments.scale_eye
+    python -m experiments.scale_screen ../ATANOR-release
+    python -m experiments.scale_reach
+    python -m experiments.scale_report
+
+The third command produces scale/counts.jsonl on stdout. The last reads the stored results, printing late A/B, return, erase, shift, sign and pass in seed/order/body order.
