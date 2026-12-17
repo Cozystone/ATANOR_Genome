@@ -200,3 +200,6 @@ Compare 420e9df competitive to identical architecture, parameters and developmen
 
 ### Same-history selection intervention · Astra
 Competitive 420e9df, identical worlds and orders. Fork the learned lane before each movement and force the governing or opposite projection for both commands. Measure hit, change of first command and compare to unmodified movement. Also mask the intermediate motion trace at the terminal head in separate forks to estimate dependence on feedback. No intervention reaches next history. Require exact replication of all base counts. Prioritize read selection alone only if forced governing gains >=.03 over natural and beats opposite in every cell on both late B and late return, all starts. Report first 8 return separately. Privileged evaluation only, no adoption.
+
+### Shared responsibility · Astra
+Tie current write allocation to the next read distribution after movement. Primary comparison against competitive, replication on interaction inputs against interaction. Only change per pair is tying. Keep unused second output for matching RNG. Same streams, all 00045c9 gates in each cell, no pooling to pass. Check identical fixed-control hits and exact alignment of writes with next reads accounting for label reversal. Report immediate return. Stop tying alone on failure.
