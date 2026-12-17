@@ -7,7 +7,8 @@ class Plasticity(unittest.TestCase):
     def test_parallel_is_causal_online(self):
         from experiments.e12e import Interaction
         from experiments.e12c import ActionDual
-        for cls in (Synapse,ActionDual,Interaction):
+        from experiments.e12f import Contrast
+        for cls in (Synapse,ActionDual,Interaction,Contrast):
             self.compare(cls)
 
     def compare(self,cls):
