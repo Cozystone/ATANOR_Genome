@@ -1,0 +1,7 @@
+gru  state 8  p435  seed 1 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.06 | curve [0.332, 0.343, 0.426, 0.584, 0.816, 0.848, 0.982, 0.978, 1.0, 0.994] | 1166.5s
+gru  state 8  p435  seed 2 fail | pairs both 0.38 one 0.56 all four 0.33 | found 0.57 | forecasts shuffled 0.05 | curve [0.337, 0.333, 0.351, 0.551, 0.529, 0.492, 0.51, 0.531, 0.682, 0.628] | 1162.4s
+gru  state 8  p435  seed 3 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.333, 0.335, 0.334, 0.333, 0.333, 0.331, 0.334, 0.332, 0.334, 0.334] | 1164.0s
+gru  state 8  p435  seed 4 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.332, 0.333, 0.333, 0.333, 0.332, 0.333, 0.332, 0.336, 0.332, 0.331] | 1163.7s
+gru  state 8  p435  seed 5 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.331, 0.333, 0.333, 0.336, 0.334, 0.333, 0.333, 0.333, 0.335, 0.333] | 1166.6s
+gru  state 8  p435  seed 6 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.334, 0.332, 0.333, 0.331, 0.333, 0.333, 0.335, 0.336, 0.333, 0.334] | 1161.7s
+gru 8 parameters 435 passed 1 / 6
