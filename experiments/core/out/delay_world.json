@@ -1,0 +1,26 @@
+{
+ "script": {
+  "meals_per_life": 14.390625,
+  "survived": 256,
+  "lives": 256
+ },
+ "random": {
+  "meals_per_life": 0.08203125,
+  "survived": 0,
+  "lives": 256
+ },
+ "still": {
+  "meals_per_life": 0.0,
+  "survived": 0,
+  "lives": 256
+ },
+ "toward": {
+  "meals_per_life": 6.19921875,
+  "survived": 152,
+  "lives": 256
+ },
+ "one_tick_decidable": [
+  3,
+  1419
+ ]
+}

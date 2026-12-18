@@ -1,0 +1,43 @@
+solve w10  k6  p537   seed 1 fail | before fix 0.35 others 0.67 kept 0.67 | kept min 1.00 new 1.00 | after fix 0.02 (unfixed 0.00) others 1.00 same 1.00 | 49.9s
+solve w10  k6  p537   seed 2 fail | before fix 0.31 others 0.71 kept 0.70 | kept min 0.90 new 1.00 | after fix 0.01 (unfixed 0.00) others 0.99 same 1.00 | 50.2s
+solve w10  k6  p537   seed 3 fail | before fix 0.27 others 0.74 kept 0.74 | kept min 0.95 new 1.00 | after fix 0.04 (unfixed 0.00) others 0.99 same 1.00 | 50.0s
+solve w10  k6  p537   seed 4 fail | before fix 0.28 others 0.74 kept 0.74 | kept min 0.96 new 1.00 | after fix 0.02 (unfixed 0.00) others 0.98 same 1.00 | 49.9s
+solve w10  k6  p537   seed 5 fail | before fix 0.27 others 0.79 kept 0.78 | kept min 0.93 new 1.00 | after fix 0.05 (unfixed 0.00) others 0.99 same 1.00 | 50.2s
+solve w10  k6  p537   seed 6 fail | before fix 0.21 others 0.82 kept 0.82 | kept min 0.92 new 1.00 | after fix 0.04 (unfixed 0.02) others 0.98 same 0.98 | 49.6s
+gru   w5   k5  p532   seed 1 fail | before fix 0.52 others 0.48 kept 0.48 | kept min 0.51 new 0.56 | after fix 0.49 (unfixed 0.50) others 0.52 same 0.52 | 22.1s
+gru   w5   k5  p532   seed 2 fail | before fix 0.46 others 0.52 kept 0.53 | kept min 0.60 new 0.62 | after fix 0.39 (unfixed 0.39) others 0.60 same 0.61 | 22.1s
+gru   w5   k5  p532   seed 3 fail | before fix 0.62 others 0.39 kept 0.38 | kept min 0.63 new 0.56 | after fix 0.34 (unfixed 0.34) others 0.66 same 0.66 | 24.7s
+gru   w5   k5  p532   seed 4 fail | before fix 0.53 others 0.44 kept 0.46 | kept min 0.62 new 0.56 | after fix 0.37 (unfixed 0.35) others 0.65 same 0.64 | 24.6s
+gru   w5   k5  p532   seed 5 fail | before fix 0.47 others 0.52 kept 0.52 | kept min 0.53 new 0.50 | after fix 0.43 (unfixed 0.42) others 0.58 same 0.57 | 25.1s
+gru   w5   k5  p532   seed 6 fail | before fix 0.51 others 0.50 kept 0.51 | kept min 0.49 new 0.62 | after fix 0.43 (unfixed 0.44) others 0.56 same 0.56 | 24.7s
+solve w24  k6  p1251  seed 1 fail | before fix 0.23 others 0.81 kept 0.79 | kept min 1.00 new 1.00 | after fix 0.20 (unfixed 0.00) others 0.99 same 1.00 | 50.3s
+solve w24  k6  p1251  seed 2 fail | before fix 0.25 others 0.77 kept 0.76 | kept min 0.96 new 1.00 | after fix 0.04 (unfixed 0.00) others 1.00 same 1.00 | 50.4s
+solve w24  k6  p1251  seed 3 fail | before fix 0.12 others 0.92 kept 0.91 | kept min 1.00 new 1.00 | after fix 0.08 (unfixed 0.00) others 1.00 same 1.00 | 50.1s
+solve w24  k6  p1251  seed 4 fail | before fix 0.29 others 0.76 kept 0.76 | kept min 1.00 new 1.00 | after fix 0.04 (unfixed 0.00) others 1.00 same 1.00 | 50.1s
+solve w24  k6  p1251  seed 5 fail | before fix 0.20 others 0.88 kept 0.85 | kept min 1.00 new 1.00 | after fix 0.09 (unfixed 0.00) others 0.99 same 1.00 | 50.0s
+solve w24  k6  p1251  seed 6 fail | before fix 0.23 others 0.80 kept 0.79 | kept min 1.00 new 1.00 | after fix 0.05 (unfixed 0.00) others 0.98 same 1.00 | 50.0s
+gru   w10  k9  p1251  seed 1 fail | before fix 0.51 others 0.49 kept 0.49 | kept min 0.48 new 0.56 | after fix 0.48 (unfixed 0.49) others 0.52 same 0.52 | 24.5s
+gru   w10  k9  p1251  seed 2 fail | before fix 0.55 others 0.47 kept 0.51 | kept min 0.60 new 0.62 | after fix 0.40 (unfixed 0.40) others 0.60 same 0.60 | 24.4s
+gru   w10  k9  p1251  seed 3 fail | before fix 0.52 others 0.49 kept 0.51 | kept min 0.60 new 0.76 | after fix 0.25 (unfixed 0.23) others 0.73 same 0.77 | 19.6s
+gru   w10  k9  p1251  seed 4 fail | before fix 0.48 others 0.52 kept 0.52 | kept min 0.64 new 0.56 | after fix 0.35 (unfixed 0.35) others 0.65 same 0.65 | 20.3s
+gru   w10  k9  p1251  seed 5 fail | before fix 0.56 others 0.46 kept 0.45 | kept min 0.54 new 0.45 | after fix 0.46 (unfixed 0.46) others 0.55 same 0.55 | 22.3s
+gru   w10  k9  p1251  seed 6 fail | before fix 0.51 others 0.49 kept 0.52 | kept min 0.49 new 0.62 | after fix 0.42 (unfixed 0.41) others 0.58 same 0.58 | 22.5s
+solve w48  k6  p2475  seed 1 fail | before fix 0.22 others 0.82 kept 0.81 | kept min 1.00 new 1.00 | after fix 0.20 (unfixed 0.00) others 1.00 same 1.00 | 50.8s
+solve w48  k6  p2475  seed 2 fail | before fix 0.22 others 0.79 kept 0.79 | kept min 1.00 new 1.00 | after fix 0.08 (unfixed 0.00) others 1.00 same 1.00 | 50.2s
+solve w48  k6  p2475  seed 3 fail | before fix 0.17 others 0.87 kept 0.87 | kept min 1.00 new 1.00 | after fix 0.26 (unfixed 0.00) others 0.97 same 1.00 | 50.4s
+solve w48  k6  p2475  seed 4 fail | before fix 0.31 others 0.75 kept 0.74 | kept min 1.00 new 1.00 | after fix 0.33 (unfixed 0.00) others 0.98 same 1.00 | 50.7s
+solve w48  k6  p2475  seed 5 fail | before fix 0.27 others 0.77 kept 0.76 | kept min 0.99 new 1.00 | after fix 0.07 (unfixed 0.00) others 1.00 same 1.00 | 51.7s
+solve w48  k6  p2475  seed 6 fail | before fix 0.26 others 0.83 kept 0.81 | kept min 1.00 new 1.00 | after fix 0.28 (unfixed 0.00) others 1.00 same 1.00 | 51.5s
+gru   w33  k8  p2478  seed 1 fail | before fix 0.51 others 0.48 kept 0.48 | kept min 0.51 new 0.56 | after fix 0.47 (unfixed 0.48) others 0.52 same 0.52 | 25.1s
+gru   w33  k8  p2478  seed 2 fail | before fix 0.50 others 0.49 kept 0.49 | kept min 0.60 new 0.62 | after fix 0.39 (unfixed 0.40) others 0.60 same 0.60 | 25.0s
+gru   w33  k8  p2478  seed 3 fail | before fix 0.54 others 0.47 kept 0.48 | kept min 0.62 new 0.62 | after fix 0.29 (unfixed 0.27) others 0.73 same 0.72 | 23.4s
+gru   w33  k8  p2478  seed 4 fail | before fix 0.48 others 0.52 kept 0.52 | kept min 0.65 new 0.56 | after fix 0.35 (unfixed 0.35) others 0.65 same 0.65 | 23.5s
+gru   w33  k8  p2478  seed 5 fail | before fix 0.52 others 0.48 kept 0.48 | kept min 0.53 new 0.51 | after fix 0.46 (unfixed 0.45) others 0.55 same 0.54 | 24.0s
+gru   w33  k8  p2478  seed 6 fail | before fix 0.56 others 0.45 kept 0.46 | kept min 0.56 new 0.62 | after fix 0.38 (unfixed 0.36) others 0.63 same 0.63 | 23.8s
+
+solve size of width 10 parameters 537 passed 0 / 6 {'fix': 0, 'others': 6, 'kept': 3, 'new': 6}
+gru size of width 10 parameters 532 passed 0 / 6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 0}
+solve size of width 24 parameters 1251 passed 0 / 6 {'fix': 0, 'others': 6, 'kept': 6, 'new': 6}
+gru size of width 24 parameters 1251 passed 0 / 6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 0}
+solve size of width 48 parameters 2475 passed 0 / 6 {'fix': 0, 'others': 6, 'kept': 6, 'new': 6}
+gru size of width 48 parameters 2478 passed 0 / 6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 0}

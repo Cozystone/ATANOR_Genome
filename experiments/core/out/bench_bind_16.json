@@ -1,0 +1,554 @@
+[
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 1,
+  "parameters": 331,
+  "before": {
+   "kept": 1.0,
+   "fix": 0.0224609375,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.771484375,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.5
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 2,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9977213541666666,
+   "fix": 0.005859375,
+   "others": 0.9983723958333333,
+   "unfixed": 0.001953125,
+   "same": 0.9985894097222223
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.061848958333333336,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.6
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 3,
+  "parameters": 331,
+  "before": {
+   "kept": 1.0,
+   "fix": 0.0,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.0,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.5
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 4,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9860026041666666,
+   "fix": 0.019205729166666668,
+   "others": 0.9847005208333333,
+   "unfixed": 0.016276041666666668,
+   "same": 0.985568576388889
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.1171875,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.1
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 5,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9781901041666666,
+   "fix": 0.02734375,
+   "others": 0.9794921875,
+   "unfixed": 0.022135416666666668,
+   "same": 0.9828559027777777
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.0,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.4
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 6,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9544270833333334,
+   "fix": 0.0546875,
+   "others": 0.9523111979166667,
+   "unfixed": 0.0458984375,
+   "same": 0.9532335069444444
+  },
+  "during": [
+   {
+    "kept": 0.9996744791666666,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.29654947916666663,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 52.4
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 1,
+  "parameters": 360,
+  "before": {
+   "kept": 0.4873046875,
+   "fix": 0.5013020833333333,
+   "others": 0.49267578125,
+   "unfixed": 0.505859375,
+   "same": 0.48947482638888884
+  },
+  "during": [
+   {
+    "kept": 0.5110677083333334,
+    "new": 0.576171875
+   },
+   {
+    "kept": 0.5113932291666666,
+    "new": 0.5751953125
+   },
+   {
+    "kept": 0.50390625,
+    "new": 0.5615234375
+   },
+   {
+    "kept": 0.5234375,
+    "new": 0.556640625
+   }
+  ],
+  "after": {
+   "fix": 0.4775390625,
+   "others": 0.5302734375,
+   "unfixed": 0.4830729166666667,
+   "same": 0.5237630208333334
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 49.0
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 2,
+  "parameters": 360,
+  "before": {
+   "kept": 0.51171875,
+   "fix": 0.4931640625,
+   "others": 0.49169921875,
+   "unfixed": 0.5081380208333334,
+   "same": 0.500217013888889
+  },
+  "during": [
+   {
+    "kept": 0.5016276041666666,
+    "new": 0.484375
+   },
+   {
+    "kept": 0.5729166666666666,
+    "new": 0.55859375
+   },
+   {
+    "kept": 0.6025390625,
+    "new": 0.6220703125
+   },
+   {
+    "kept": 0.6041666666666666,
+    "new": 0.625
+   }
+  ],
+  "after": {
+   "fix": 0.39420572916666663,
+   "others": 0.6044921875,
+   "unfixed": 0.39583333333333337,
+   "same": 0.6039496527777778
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 49.2
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 3,
+  "parameters": 360,
+  "before": {
+   "kept": 0.5179036458333334,
+   "fix": 0.49576822916666663,
+   "others": 0.51220703125,
+   "unfixed": 0.49544270833333337,
+   "same": 0.50390625
+  },
+  "during": [
+   {
+    "kept": 0.6458333333333334,
+    "new": 0.5634765625
+   },
+   {
+    "kept": 0.6487630208333334,
+    "new": 0.5625
+   },
+   {
+    "kept": 0.6578776041666666,
+    "new": 0.5625
+   },
+   {
+    "kept": 0.6676432291666666,
+    "new": 0.5625
+   }
+  ],
+  "after": {
+   "fix": 0.337890625,
+   "others": 0.6609700520833334,
+   "unfixed": 0.33138020833333337,
+   "same": 0.6630859375
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 38.9
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 4,
+  "parameters": 360,
+  "before": {
+   "kept": 0.4977213541666667,
+   "fix": 0.5133463541666666,
+   "others": 0.5069986979166667,
+   "unfixed": 0.5094401041666667,
+   "same": 0.5018446180555556
+  },
+  "during": [
+   {
+    "kept": 0.6259765625,
+    "new": 0.4970703125
+   },
+   {
+    "kept": 0.6458333333333334,
+    "new": 0.5625
+   },
+   {
+    "kept": 0.6461588541666666,
+    "new": 0.5625
+   },
+   {
+    "kept": 0.6455078125,
+    "new": 0.5625
+   }
+  ],
+  "after": {
+   "fix": 0.3541666666666667,
+   "others": 0.6458333333333334,
+   "unfixed": 0.3541666666666667,
+   "same": 0.645724826388889
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 38.8
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 5,
+  "parameters": 360,
+  "before": {
+   "kept": 0.4889322916666667,
+   "fix": 0.5006510416666666,
+   "others": 0.50048828125,
+   "unfixed": 0.4931640625,
+   "same": 0.49435763888888895
+  },
+  "during": [
+   {
+    "kept": 0.505859375,
+    "new": 0.4638671875
+   },
+   {
+    "kept": 0.5553385416666666,
+    "new": 0.50390625
+   },
+   {
+    "kept": 0.5625,
+    "new": 0.48828125
+   },
+   {
+    "kept": 0.5608723958333334,
+    "new": 0.4970703125
+   }
+  ],
+  "after": {
+   "fix": 0.43912760416666663,
+   "others": 0.5598958333333334,
+   "unfixed": 0.4365234375,
+   "same": 0.5608723958333334
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 38.6
+ },
+ {
+  "kind": "gru",
+  "width": 3,
+  "state": 4,
+  "seed": 6,
+  "parameters": 360,
+  "before": {
+   "kept": 0.5061848958333334,
+   "fix": 0.5172526041666666,
+   "others": 0.5099283854166666,
+   "unfixed": 0.5162760416666666,
+   "same": 0.5080295138888888
+  },
+  "during": [
+   {
+    "kept": 0.4899088541666667,
+    "new": 0.59765625
+   },
+   {
+    "kept": 0.5247395833333334,
+    "new": 0.625
+   },
+   {
+    "kept": 0.5638020833333334,
+    "new": 0.625
+   },
+   {
+    "kept": 0.560546875,
+    "new": 0.625
+   }
+  ],
+  "after": {
+   "fix": 0.43815104166666674,
+   "others": 0.5625,
+   "unfixed": 0.439453125,
+   "same": 0.5622829861111112
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 39.2
+ }
+]

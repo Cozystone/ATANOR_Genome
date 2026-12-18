@@ -1,0 +1,536 @@
+{
+ "direct": {
+  "1": {
+   "curve": [
+    0.092,
+    0.1,
+    0.088,
+    0.124,
+    0.116,
+    0.06
+   ],
+   "err": 0.043851061675587985,
+   "own": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.140625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "2": {
+   "curve": [
+    0.096,
+    0.116,
+    0.064,
+    0.112,
+    0.088,
+    0.092
+   ],
+   "err": 0.09906343224375636,
+   "own": {
+    "meals_per_life": 0.078125,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.1171875,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1171875,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "3": {
+   "curve": [
+    0.112,
+    0.1,
+    0.088,
+    0.08,
+    0.08,
+    0.084
+   ],
+   "err": 0.12199409277242904,
+   "own": {
+    "meals_per_life": 0.1484375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "4": {
+   "curve": [
+    0.052,
+    0.092,
+    0.084,
+    0.096,
+    0.084,
+    0.1
+   ],
+   "err": 0.16675137027098408,
+   "own": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "5": {
+   "curve": [
+    0.052,
+    0.088,
+    0.096,
+    0.076,
+    0.08,
+    0.08
+   ],
+   "err": 0.09439358926950142,
+   "own": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.109375,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1328125,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "6": {
+   "curve": [
+    0.076,
+    0.088,
+    0.08,
+    0.076,
+    0.072,
+    0.096
+   ],
+   "err": 0.18322792536290797,
+   "own": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.078125,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1015625,
+    "survived": 0,
+    "lives": 128
+   }
+  }
+ },
+ "one": {
+  "1": {
+   "curve": [
+    0.072,
+    0.096,
+    0.112,
+    0.124,
+    0.124,
+    0.08
+   ],
+   "err": 0.15400205033898545,
+   "own": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.109375,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "2": {
+   "curve": [
+    0.088,
+    0.12,
+    0.1,
+    0.088,
+    0.072,
+    0.076
+   ],
+   "err": 0.16294558927900618,
+   "own": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1171875,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.1328125,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "3": {
+   "curve": [
+    0.104,
+    0.084,
+    0.088,
+    0.052,
+    0.072,
+    0.08
+   ],
+   "err": 0.09791808704850756,
+   "own": {
+    "meals_per_life": 0.078125,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.140625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1171875,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "4": {
+   "curve": [
+    0.076,
+    0.084,
+    0.116,
+    0.068,
+    0.08,
+    0.076
+   ],
+   "err": 0.10014950552612527,
+   "own": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1015625,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.046875,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "5": {
+   "curve": [
+    0.076,
+    0.096,
+    0.096,
+    0.072,
+    0.076,
+    0.036
+   ],
+   "err": 0.07030474045142561,
+   "own": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.078125,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0703125,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "6": {
+   "curve": [
+    0.12,
+    0.08,
+    0.092,
+    0.068,
+    0.124,
+    0.08
+   ],
+   "err": 0.11880644938337453,
+   "own": {
+    "meals_per_life": 0.0703125,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.046875,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.1015625,
+    "survived": 0,
+    "lives": 128
+   }
+  }
+ },
+ "hold": {
+  "1": {
+   "curve": [
+    0.104,
+    0.152,
+    0.148,
+    0.12,
+    0.104,
+    0.132
+   ],
+   "err": 0.14360418134933833,
+   "own": {
+    "meals_per_life": 0.0234375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.078125,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "2": {
+   "curve": [
+    0.064,
+    0.096,
+    0.084,
+    0.152,
+    0.108,
+    0.124
+   ],
+   "err": 0.1684397357769705,
+   "own": {
+    "meals_per_life": 0.1640625,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.125,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.1171875,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.1015625,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "3": {
+   "curve": [
+    0.096,
+    0.136,
+    0.192,
+    0.152,
+    0.128,
+    0.108
+   ],
+   "err": 0.12555195309896017,
+   "own": {
+    "meals_per_life": 0.1875,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.046875,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "4": {
+   "curve": [
+    0.208,
+    0.156,
+    0.136,
+    0.12,
+    0.108,
+    0.172
+   ],
+   "err": 0.2764811918825869,
+   "own": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.0625,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "5": {
+   "curve": [
+    0.052,
+    0.068,
+    0.04,
+    0.064,
+    0.056,
+    0.048
+   ],
+   "err": 0.07714284397708965,
+   "own": {
+    "meals_per_life": 0.0546875,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.171875,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.125,
+    "survived": 0,
+    "lives": 128
+   }
+  },
+  "6": {
+   "curve": [
+    0.072,
+    0.112,
+    0.12,
+    0.144,
+    0.12,
+    0.16
+   ],
+   "err": 0.2915027405269279,
+   "own": {
+    "meals_per_life": 0.09375,
+    "survived": 0,
+    "lives": 128
+   },
+   "shuffle": {
+    "meals_per_life": 0.1328125,
+    "survived": 0,
+    "lives": 128
+   },
+   "random": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   },
+   "blind": {
+    "meals_per_life": 0.0859375,
+    "survived": 0,
+    "lives": 128
+   }
+  }
+ }
+}

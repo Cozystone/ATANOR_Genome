@@ -1,0 +1,18 @@
+direct 1 curve [0.09, 0.1, 0.09, 0.12, 0.12, 0.06] own 0.09 0 shuffle 0.14 random 0.09 
+direct 2 curve [0.1, 0.12, 0.06, 0.11, 0.09, 0.09] own 0.08 0 shuffle 0.12 random 0.12 
+direct 3 curve [0.11, 0.1, 0.09, 0.08, 0.08, 0.08] own 0.15 0 shuffle 0.09 random 0.06 
+direct 4 curve [0.05, 0.09, 0.08, 0.1, 0.08, 0.1] own 0.09 0 shuffle 0.06 random 0.09 
+direct 5 curve [0.05, 0.09, 0.1, 0.08, 0.08, 0.08] own 0.06 0 shuffle 0.11 random 0.13 
+direct 6 curve [0.08, 0.09, 0.08, 0.08, 0.07, 0.1] own 0.05 0 shuffle 0.08 random 0.1 
+one 1 curve [0.07, 0.1, 0.11, 0.12, 0.12, 0.08] own 0.09 0 shuffle 0.09 random 0.11 blind 0.05
+one 2 curve [0.09, 0.12, 0.1, 0.09, 0.07, 0.08] own 0.09 0 shuffle 0.06 random 0.12 blind 0.13
+one 3 curve [0.1, 0.08, 0.09, 0.05, 0.07, 0.08] own 0.08 0 shuffle 0.14 random 0.12 blind 0.09
+one 4 curve [0.08, 0.08, 0.12, 0.07, 0.08, 0.08] own 0.06 0 shuffle 0.06 random 0.1 blind 0.05
+one 5 curve [0.08, 0.1, 0.1, 0.07, 0.08, 0.04] own 0.09 0 shuffle 0.05 random 0.08 blind 0.07
+one 6 curve [0.12, 0.08, 0.09, 0.07, 0.12, 0.08] own 0.07 0 shuffle 0.05 random 0.09 blind 0.1
+hold 1 curve [0.1, 0.15, 0.15, 0.12, 0.1, 0.13] own 0.02 0 shuffle 0.06 random 0.06 blind 0.08
+hold 2 curve [0.06, 0.1, 0.08, 0.15, 0.11, 0.12] own 0.16 0 shuffle 0.12 random 0.12 blind 0.1
+hold 3 curve [0.1, 0.14, 0.19, 0.15, 0.13, 0.11] own 0.19 0 shuffle 0.09 random 0.05 blind 0.05
+hold 4 curve [0.21, 0.16, 0.14, 0.12, 0.11, 0.17] own 0.09 0 shuffle 0.09 random 0.06 blind 0.05
+hold 5 curve [0.05, 0.07, 0.04, 0.06, 0.06, 0.05] own 0.05 0 shuffle 0.17 random 0.09 blind 0.12
+hold 6 curve [0.07, 0.11, 0.12, 0.14, 0.12, 0.16] own 0.09 0 shuffle 0.13 random 0.09 blind 0.09
