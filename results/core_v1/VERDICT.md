@@ -543,3 +543,14 @@ Unknown / exposed / blank margins and entropy bits
 ATCU +.12134 / +.02249 / -.02422; 2.041 / 1.946 / .323
 GRU +.13677 / +.03936 / -.02466; 2.052 / 1.923 / .108
 Exposed reselection gain .1642 / .1640 outweighs negative fixed-action drift and cost. Excess checks prevent immediate success. Entropy causality unproven. No second candidate or phase 5.
+
+## Astra — F logit calibration, failed; stopped
+check_gain1/2.json.gz. Same a0c9469 protocol and gates. Informative training targets unknown 131109, exposed 131394 (32622/32859/33034/32879). Archived exposed probability mass on true effect pairing averaged .644 ATCU / .684 GRU despite correct pairing argmax ~96% / ~100%. Underconfidence evident; not proof of its training cause. Random object identity contributes one irreducible bit under calibrated prediction.
+One learned scalar per model, logits plus (gain-1) times linear contribution of F alone. Online CE gradient divided by 1 plus accumulated scalar curvature, gain starts at 1. Mean final informative gain 13.051 / 7.680. U absent.
+Unknown / exposed / conditional correct / immediate / blank / peak / worst informative decision p95 ms / passes
+ATCU 99.98 / 53.89 / 97.77 / 44.73 / 1.74 / 3.000 / .959 / 0 of 12
+GRU 100 / 47.82 / 100 / 52.18 / .11 / 2.135 / .744 / 0 of 12
+Unknown / exposed / blank margin and entropy bits
+ATCU +.12128 / +.02259 / -.02422; 2.040 / 1.044 / .323
+GRU +.13684 / +.03985 / -.02466; 2.052 / 1.032 / .107
+All failed exposed checks and immediate accuracy. Exposed drift + reselection - cost: ATCU -.05258 + .10017 - .025, GRU -.01265 + .07750 - .025. Lower entropy did not restore consistent action values. Forced direct on these trajectories 77.13% / 83.40%. No retry or phase 5.
