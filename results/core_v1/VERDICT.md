@@ -516,3 +516,10 @@ Unknown / exposed / after / immediate / blank / false positives among negative e
 ATCU 99.94 / 15.71 / 99.79 / 77.48 / 11.85 / 9955 of 28840 / 3.000 / .444 / 0 of 12
 GRU 100 / 18.65 / 100 / 79.89 / 9.75 / 12645 of 34378 / 2.135 / .287 / 1 of 12
 All 12 ATCU seeds missed immediate correctness, seven also overchecked. GRU missed immediate correctness on 11 seeds. Initial separation recovered but insufficient for selective checking. No retry or phase 5.
+
+## Astra — branch before averaging, failed; invalid blank simulation
+check_branch.json.gz. 12 seeds, 8 rounds, unchanged recurrent core and F, no U. Same 4096+2048 training protocol. Two online response centroids; probabilities interpolate predicted probe means on their segment. Simulate two equiprobable probed objects times two outcomes, update imagined h,F, predict both meal changes at pre-cost body, apply cost to body scores. Compare E max after cost against max E before cost. This plans reselection by design. Actual confirmed selection uses post-cost body. No condition flags supplied to selector.
+Unknown / exposed checks / after / immediate / blank / peak / worst decision p95 ms including controls / pass
+ATCU 100 / 95.54 / 97.25 / 4.46 / 96.06 / 3.000 / 1.213 / 0 of 12
+GRU 100 / 91.85 / 100 / 8.15 / 100 / 2.135 / 1.037 / 0 of 12
+Precommitment and averaged h,F both imply zero checks mechanically (identical predictions less cost); not independent evidence. Exposed forced direct accuracy on adaptive trajectories 96.74 / 99.97%. Blank centroids both zero in every seed, but planner still imagined two object identities and F writes whereas actual blank shows neither. Spurious mean reselection advantage .23647 / .26013 before cost comparison. Invalid blank rollout, cannot reject general hypothesis. Informative overchecking independently fails. No adoption or phase 5.
