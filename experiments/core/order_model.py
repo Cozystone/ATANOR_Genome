@@ -193,7 +193,7 @@ if __name__ == "__main__":
         import secrets
         seeds = sorted(secrets.randbelow(900_000_000) + 100_000_000 for _ in range(12))
         jobs = [(kind, 8, s, 2000000) for kind in ("gruc", "gru") for s in seeds]
-        with ProcessPoolExecutor(max_workers=12) as pool:
+        with ProcessPoolExecutor(max_workers=8) as pool:
             rows = []
             for r in pool.map(life, jobs):
                 rows.append(r)

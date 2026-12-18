@@ -25,6 +25,7 @@ from torch import nn
 from .delay import Line, whole, script
 
 GAMMA, SCALE, WIDTH, RATE = 0.9, 10.0, 16, 3e-3
+LIMIT = False
 LINES = dict(meals=7.2, survived=64)
 OUT = Path(__file__).with_name("out")
 
@@ -89,8 +90,14 @@ class Being:
         self.slow.step()
         with t.no_grad():
             before = self.net.command(h0.detach())
-            for p, e in zip(self.net.act.parameters(), self.trace):
-                p += RATE * delta * e.clamp(-10, 10)
+            moves = [RATE * delta * e.clamp(-10, 10) for e in self.trace]
+            if LIMIT:                                          # Astra (#96): one update may not move the mean, for this
+                w, b = moves                                   # very state, further than the spread it had
+                shift = float(w[0] @ h0.detach().squeeze(0) + b[0])
+                scale = 1 / (1 + (shift / float(before[1])) ** 2) ** 0.5
+                moves = [m * scale for m in moves]
+            for p, m in zip(self.net.act.parameters(), moves):
+                p += m
             after = self.net.command(h0.detach())             # how far one update moved the command for the same state
             self.jump = max(self.jump, float((after[0] - before[0]) ** 2 / (2 * before[1] ** 2)))
             self.spread += 0.001 * (float(before[1]) - self.spread)
@@ -119,7 +126,10 @@ def read(being, mode, n=128):
 
 
 def grow(job):
+    global LIMIT
     arm, seed, lives = job
+    LIMIT = arm.endswith("+limit")
+    arm = arm.replace("+limit", "")
     t.set_num_threads(1)
     t0, being, curve, block, jumps, spreads = time.time(), Being(seed, arm), [], [], [], []
     for i in range(lives):
@@ -129,14 +139,14 @@ def grow(job):
             jumps.append(round(being.jump, 4))
             spreads.append(round(being.spread, 3))
             being.jump, block = 0.0, []
-    row = dict(arm=arm, seed=seed, lives=lives, curve=curve, jumps=jumps, spreads=spreads, best=max(curve), own=read(being, "own"), mirror=read(being, "mirror"),
+    row = dict(arm=job[0], seed=seed, lives=lives, curve=curve, jumps=jumps, spreads=spreads, best=max(curve), own=read(being, "own"), mirror=read(being, "mirror"),
                random=read(being, "random"), seconds=round(time.time() - t0))
     row["ok"] = row["own"]["meals"] >= LINES["meals"] and row["own"]["survived"] >= LINES["survived"]
     return row
 
 
 def show(r):
-    return (f"{r['arm']:5s} seed {r['seed']} {'PASS' if r['ok'] else 'fail'} | held meals {r['own']['meals']:.2f} survived "
+    return (f"{r['arm']:11s} seed {r['seed']} {'PASS' if r['ok'] else 'fail'} | held meals {r['own']['meals']:.2f} survived "
             f"{r['own']['survived']}/128 | mirrored {r['mirror']['meals']:.2f} | random {r['random']['meals']:.2f} | "
             f"curve {r['curve']} | spread {r['spreads']} | largest shift {r['jumps']} | {r['seconds']}s")
 
@@ -148,14 +158,15 @@ if __name__ == "__main__":
         print(show(grow((sys.argv[2], int(sys.argv[3]), lives))))
     else:
         lives = int(sys.argv[1]) if len(sys.argv) > 1 else 12000
-        jobs = [(arm, s, lives) for arm in ("trace", "now") for s in range(1, 7)]
-        with ProcessPoolExecutor(max_workers=10) as pool:
+        arms = ("trace+limit", "now+limit") if "limit" in sys.argv else ("trace", "now")
+        jobs = [(arm, s, lives) for arm in arms for s in range(1, 7)]
+        with ProcessPoolExecutor(max_workers=8) as pool:
             rows = []
             for r in pool.map(grow, jobs):
                 rows.append(r)
                 print(show(r), flush=True)
-        (OUT / "delay2_screen.json").write_text(json.dumps(rows, indent=1) + chr(10))
-        for arm in ("trace", "now"):
+        (OUT / ("delay2_screen_limit.json" if "limit" in sys.argv else "delay2_screen.json")).write_text(json.dumps(rows, indent=1) + chr(10))
+        for arm in arms:
             sel = [r for r in rows if r["arm"] == arm]
             print(arm, "passed", sum(r["ok"] for r in sel), "/ 6", "mean held meals",
                   round(float(np.mean([r["own"]["meals"] for r in sel])), 2))
