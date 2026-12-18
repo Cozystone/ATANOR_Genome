@@ -1,9 +1,13 @@
 # ATANOR Genome
 
-**현재 상태 · 2026-12-18** — 기초형 연구 중. 두 물건의 효과 교환 시험은 통과했고, 선택적 확인과 지속 학습의 통합은 미검증이다.
+**현재 상태 · 2026-12-18** — 단일 엔진 통합 2차에서 내부 기준 달성. 독립 판정 대기. 4개 물건의 법칙을 기억하면서 지연된 두 행동의 결과를 판별하고, 한 물건의 법칙이 바뀌면 한 번의 접촉으로 수정했다. 제작자가 실행한 보류 초기화 12/12가 일곱 지표 모두 100%를 기록했다.
+
+**[Astra·Claude 공동 인계](docs/CURRENT.md)** · [실행 코드](experiments/integrated_pair_final.py) · [사전 등록](results/integrated_pair/final_registration.md) · [본선 원자료](results/integrated_pair/final_heldout.json)
+
+현재 구현은 GRU에 행동 흔적과 빠른 기억을 결합한다. 이진 효과와 고정 감각 벡터를 쓴 합성 시험이다. 자율 탐험과 장기 발달은 아직 미검증이다.
 
 - [개발사와 재구성 제안](docs/HISTORY.md)에서 두 저장소의 성과, 미채택 경로와 재사용할 자산을 확인할 수 있다.
-- [현재 로드맵](docs/ROADMAP.md)은 개발 순서와 채택 기준을 담는다.
+- [기존 로드맵](docs/ROADMAP.md)은 개발 순서와 채택 기준을 담는다.
 - [판정 장부](results/core_v1/VERDICT.md)는 당시 수치와 정정 기록을 보존한다.
 
 **AGI를 위한 인공신경망 연구 · Artificial neural networks for general intelligence**
