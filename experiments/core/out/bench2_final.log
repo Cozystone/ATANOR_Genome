@@ -1,0 +1,39 @@
+rls         rho 0.5 p331   state 35  seed 102642354 PASS | before kept 0.58>0.62 fix 0.42 others 0.63 | kept min 0.97 new 1.00 | after fix 1.00 (unfixed 0.00) others 1.00 same 1.00 | 249.6s
+rls         rho 0.5 p331   state 35  seed 120661202 fail | before kept 0.78>0.81 fix 0.57 others 0.81 | kept min 0.93 new 1.00 | after fix 0.93 (unfixed 0.01) others 0.99 same 0.99 | 250.5s
+rls         rho 0.5 p331   state 35  seed 239259786 PASS | before kept 0.90>1.00 fix 0.94 others 1.00 | kept min 1.00 new 1.00 | after fix 0.97 (unfixed 0.00) others 1.00 same 1.00 | 251.3s
+rls         rho 0.5 p331   state 35  seed 518528366 PASS | before kept 0.91>0.96 fix 0.91 others 0.96 | kept min 0.99 new 1.00 | after fix 0.94 (unfixed 0.00) others 1.00 same 1.00 | 250.7s
+rls         rho 0.5 p331   state 35  seed 576611998 PASS | before kept 0.80>0.87 fix 0.64 others 0.87 | kept min 0.99 new 1.00 | after fix 0.95 (unfixed 0.00) others 1.00 same 1.00 | 250.3s
+rls         rho 0.5 p331   state 35  seed 588309496 fail | before kept 0.64>0.73 fix 0.49 others 0.73 | kept min 0.94 new 1.00 | after fix 0.96 (unfixed 0.02) others 0.98 same 0.98 | 250.6s
+rls         rho 0.5 p331   state 35  seed 593490294 PASS | before kept 0.88>0.91 fix 0.60 others 0.91 | kept min 1.00 new 1.00 | after fix 0.95 (unfixed 0.00) others 1.00 same 1.00 | 250.4s
+rls         rho 0.5 p331   state 35  seed 614289470 PASS | before kept 0.70>0.80 fix 0.36 others 0.80 | kept min 1.00 new 1.00 | after fix 0.98 (unfixed 0.00) others 1.00 same 1.00 | 251.5s
+rls         rho 0.5 p331   state 35  seed 830234591 PASS | before kept 0.96>0.99 fix 0.96 others 1.00 | kept min 1.00 new 1.00 | after fix 0.98 (unfixed 0.00) others 1.00 same 1.00 | 252.5s
+rls         rho 0.5 p331   state 35  seed 854789254 PASS | before kept 0.77>0.90 fix 0.60 others 0.90 | kept min 1.00 new 1.00 | after fix 1.00 (unfixed 0.00) others 1.00 same 1.00 | 252.0s
+rls         rho 0.5 p331   state 35  seed 989598716 PASS | before kept 0.99>1.00 fix 0.84 others 1.00 | kept min 1.00 new 1.00 | after fix 0.98 (unfixed 0.00) others 1.00 same 1.00 | 250.4s
+rls         rho 0.5 p331   state 35  seed 990050023 PASS | before kept 0.90>0.98 fix 0.47 others 0.98 | kept min 1.00 new 1.00 | after fix 1.00 (unfixed 0.00) others 1.00 same 1.00 | 252.5s
+gru         rho 0.5 p1318  state 9   seed 102642354 fail | before kept 0.62>0.76 fix 0.49 others 0.72 | kept min 0.98 new 1.00 | after fix 0.06 (unfixed 0.00) others 0.96 same 1.00 | 139.7s
+gru         rho 0.5 p1318  state 9   seed 120661202 fail | before kept 0.71>0.79 fix 0.46 others 0.78 | kept min 0.94 new 1.00 | after fix 0.10 (unfixed 0.01) others 0.93 same 0.99 | 138.4s
+gru         rho 0.5 p1318  state 9   seed 239259786 fail | before kept 0.76>0.82 fix 0.52 others 0.79 | kept min 0.92 new 0.96 | after fix 0.11 (unfixed 0.07) others 0.90 same 0.93 | 138.3s
+gru         rho 0.5 p1318  state 9   seed 518528366 fail | before kept 0.79>0.91 fix 0.44 others 0.86 | kept min 1.00 new 1.00 | after fix 0.09 (unfixed 0.00) others 0.96 same 1.00 | 137.9s
+gru         rho 0.5 p1318  state 9   seed 576611998 fail | before kept 0.79>0.87 fix 0.54 others 0.79 | kept min 0.83 new 0.80 | after fix 0.38 (unfixed 0.18) others 0.72 same 0.82 | 137.1s
+gru         rho 0.5 p1318  state 9   seed 588309496 fail | before kept 0.76>0.83 fix 0.46 others 0.83 | kept min 0.93 new 0.94 | after fix 0.10 (unfixed 0.07) others 0.91 same 0.93 | 138.2s
+gru         rho 0.5 p1318  state 9   seed 593490294 fail | before kept 0.77>0.83 fix 0.51 others 0.82 | kept min 0.93 new 1.00 | after fix 0.02 (unfixed 0.00) others 0.98 same 1.00 | 137.9s
+gru         rho 0.5 p1318  state 9   seed 614289470 fail | before kept 0.81>0.88 fix 0.38 others 0.86 | kept min 0.79 new 0.94 | after fix 0.33 (unfixed 0.11) others 0.80 same 0.89 | 137.7s
+gru         rho 0.5 p1318  state 9   seed 830234591 fail | before kept 0.74>0.80 fix 0.45 others 0.71 | kept min 0.86 new 1.00 | after fix 0.08 (unfixed 0.00) others 0.94 same 1.00 | 137.8s
+gru         rho 0.5 p1318  state 9   seed 854789254 fail | before kept 0.79>0.89 fix 0.40 others 0.82 | kept min 0.88 new 1.00 | after fix 0.17 (unfixed 0.05) others 0.90 same 0.95 | 136.7s
+gru         rho 0.5 p1318  state 9   seed 989598716 fail | before kept 0.86>0.86 fix 0.44 others 0.87 | kept min 0.84 new 0.76 | after fix 0.20 (unfixed 0.18) others 0.82 same 0.82 | 137.6s
+gru         rho 0.5 p1318  state 9   seed 990050023 fail | before kept 0.81>0.87 fix 0.49 others 0.81 | kept min 0.98 new 1.00 | after fix 0.09 (unfixed 0.02) others 0.93 same 0.98 | 137.5s
+gru-small   rho 0.5 p337   state 4   seed 102642354 fail | before kept 0.52>0.50 fix 0.50 others 0.50 | kept min 0.48 new 0.69 | after fix 0.45 (unfixed 0.45) others 0.55 same 0.55 | 135.3s
+gru-small   rho 0.5 p337   state 4   seed 120661202 fail | before kept 0.51>0.50 fix 0.48 others 0.50 | kept min 0.56 new 1.00 | after fix 0.26 (unfixed 0.26) others 0.74 same 0.74 | 135.6s
+gru-small   rho 0.5 p337   state 4   seed 239259786 fail | before kept 0.52>0.52 fix 0.49 others 0.51 | kept min 0.50 new 0.54 | after fix 0.50 (unfixed 0.50) others 0.51 same 0.51 | 136.0s
+gru-small   rho 0.5 p337   state 4   seed 518528366 fail | before kept 0.51>0.51 fix 0.51 others 0.51 | kept min 0.49 new 0.81 | after fix 0.28 (unfixed 0.28) others 0.72 same 0.72 | 136.1s
+gru-small   rho 0.5 p337   state 4   seed 576611998 fail | before kept 0.51>0.50 fix 0.49 others 0.51 | kept min 0.62 new 0.88 | after fix 0.24 (unfixed 0.24) others 0.76 same 0.76 | 134.8s
+gru-small   rho 0.5 p337   state 4   seed 588309496 fail | before kept 0.51>0.50 fix 0.49 others 0.52 | kept min 0.61 new 1.00 | after fix 0.30 (unfixed 0.30) others 0.70 same 0.70 | 135.5s
+gru-small   rho 0.5 p337   state 4   seed 593490294 fail | before kept 0.47>0.52 fix 0.47 others 0.49 | kept min 0.49 new 0.88 | after fix 0.33 (unfixed 0.32) others 0.68 same 0.68 | 137.0s
+gru-small   rho 0.5 p337   state 4   seed 614289470 fail | before kept 0.50>0.49 fix 0.50 others 0.50 | kept min 0.53 new 0.56 | after fix 0.45 (unfixed 0.45) others 0.55 same 0.55 | 134.9s
+gru-small   rho 0.5 p337   state 4   seed 830234591 fail | before kept 0.46>0.46 fix 0.54 others 0.46 | kept min 0.52 new 1.00 | after fix 0.34 (unfixed 0.34) others 0.66 same 0.66 | 134.4s
+gru-small   rho 0.5 p337   state 4   seed 854789254 fail | before kept 0.49>0.50 fix 0.52 others 0.49 | kept min 0.77 new 0.56 | after fix 0.28 (unfixed 0.28) others 0.72 same 0.72 | 134.6s
+gru-small   rho 0.5 p337   state 4   seed 989598716 fail | before kept 0.50>0.51 fix 0.51 others 0.49 | kept min 0.49 new 0.48 | after fix 0.50 (unfixed 0.49) others 0.50 same 0.51 | 134.1s
+gru-small   rho 0.5 p337   state 4   seed 990050023 fail | before kept 0.50>0.50 fix 0.51 others 0.49 | kept min 0.50 new 0.48 | after fix 0.50 (unfixed 0.50) others 0.50 same 0.50 | 134.5s
+rls parameters 331 state 35 passed 10/12 {'fix': 12, 'others': 12, 'kept': 10, 'new': 12} seconds 252
+gru parameters 1318 state 9 passed 0/12 {'fix': 0, 'others': 3, 'kept': 3, 'new': 10} seconds 140
+gru-small parameters 337 state 4 passed 0/12 {'fix': 0, 'others': 0, 'kept': 0, 'new': 3} seconds 137

@@ -31,6 +31,7 @@ LINES = dict(fix=0.90, others=0.95, kept=0.95, new=0.90)
 OUT = Path(__file__).with_name("out")
 RELATIVE = False
 NOSENSE = False
+ROTATE = False
 
 
 def cues(rho):
@@ -224,7 +225,11 @@ def life(job):
     t.set_num_threads(1)
     t.manual_seed(seed)
     keys = cues(rho)
-    m = Recurrent() if kind == "gru" else Bind(kind)
+    if ROTATE:                                             # Astra (#45): one fixed rotation per life, no private axes
+        q, _ = t.linalg.qr(t.randn(DIM, DIM, generator=t.Generator().manual_seed(3000 + seed)))
+        keys = keys @ q
+    m = Recurrent(2, 4) if kind == "gru-small" else Recurrent() if kind == "gru" else Bind(kind)
+    kind = "gru" if kind.startswith("gru") else kind
     span = m.span if kind == "gru" else SPAN
     stride = 2 if kind == "gru" else 1
     g, h = t.Generator().manual_seed(1000 + seed), t.Generator().manual_seed(2000 + seed)
@@ -270,6 +275,11 @@ def life(job):
     return row
 
 
+def rotate():
+    global ROTATE
+    ROTATE = True
+
+
 def show(r):
     a, b, d = r["after"], r["before"], r["during"]
     return (f"{r['kind']:11s} rho {r['rho']:.1f} p{r['parameters']:<5d} state {r['state_numbers']:<3d} seed {r['seed']} "
@@ -280,7 +290,22 @@ def show(r):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    if sys.argv[1:2] == ["rel"]:                              # Astra's two candidates on her write, overlapping cues
+    if sys.argv[1:2] == ["final"]:                            # one confirmation: seeds drawn now, never written before
+        import secrets
+        cand = sys.argv[2]
+        seeds = sorted(secrets.randbelow(900_000_000) + 100_000_000 for _ in range(12))
+        jobs = [(k, 0.5, s) for k in (cand, "gru", "gru-small") for s in seeds]
+        with ProcessPoolExecutor(max_workers=8, initializer=rotate) as pool:
+            rows = []
+            for r in pool.map(life, jobs):
+                rows.append(r)
+                print(show(r), flush=True)
+        (OUT / "bench2_final.json").write_text(json.dumps(dict(candidate=cand, seeds=seeds, rotated=True, rows=rows), indent=1) + chr(10))
+        for k in (cand, "gru", "gru-small"):
+            sel = [r for r in rows if r["kind"] == k]
+            print(f"{k} parameters {sel[0]['parameters']} state {sel[0]['state_numbers']} passed {sum(r['ok'] for r in sel)}/12",
+                  {c: sum(r["checks"][c] for r in sel) for c in LINES}, f"seconds {max(r['seconds'] for r in sel):.0f}")
+    elif sys.argv[1:2] == ["rel"]:                              # Astra's two candidates on her write, overlapping cues
         kinds = ("rls+rel", "rls+ns", "rls+rel+ns")
         jobs = [(k, rho, s) for rho in (0.5,) for k in kinds for s in range(1, 7)]
         with ProcessPoolExecutor(max_workers=8) as pool:

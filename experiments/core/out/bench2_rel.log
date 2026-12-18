@@ -1,0 +1,10 @@
+rls+rel     rho 0.5 p331   state 35  seed 1 fail | before kept 0.48>0.50 fix 0.49 others 0.50 | kept min 0.50 new 0.47 | after fix 0.51 (unfixed 0.51) others 0.49 same 0.50 | 253.0s
+rls+rel     rho 0.5 p331   state 35  seed 2 fail | before kept 0.50>0.50 fix 0.51 others 0.50 | kept min 0.50 new 0.51 | after fix 0.51 (unfixed 0.49) others 0.51 same 0.50 | 253.3s
+rls+rel     rho 0.5 p331   state 35  seed 3 fail | before kept 0.48>0.50 fix 0.50 others 0.50 | kept min 0.49 new 0.50 | after fix 0.50 (unfixed 0.50) others 0.49 same 0.50 | 251.3s
+rls+rel     rho 0.5 p331   state 35  seed 4 fail | before kept 0.50>0.50 fix 0.51 others 0.50 | kept min 0.48 new 0.48 | after fix 0.50 (unfixed 0.50) others 0.50 same 0.50 | 254.2s
+rls+rel     rho 0.5 p331   state 35  seed 5 fail | before kept 0.50>0.50 fix 0.49 others 0.50 | kept min 0.48 new 0.50 | after fix 0.52 (unfixed 0.50) others 0.50 same 0.50 | 253.2s
+rls+rel     rho 0.5 p331   state 35  seed 6 fail | before kept 0.50>0.50 fix 0.50 others 0.50 | kept min 0.49 new 0.50 | after fix 0.50 (unfixed 0.50) others 0.50 same 0.50 | 253.6s
+rls+ns      rho 0.5 p299   state 35  seed 1 fail | before kept 0.90>0.96 fix 0.62 others 0.96 | kept min 1.00 new 1.00 | after fix 0.76 (unfixed 0.00) others 1.00 same 1.00 | 232.3s
+rls+ns      rho 0.5 p299   state 35  seed 2 fail | before kept 0.87>1.00 fix 0.62 others 1.00 | kept min 1.00 new 1.00 | after fix 0.84 (unfixed 0.00) others 1.00 same 1.00 | 232.1s
+rls+ns      rho 0.5 p299   state 35  seed 3 PASS | before kept 0.67>0.85 fix 0.32 others 0.84 | kept min 1.00 new 1.00 | after fix 1.00 (unfixed 0.00) others 1.00 same 1.00 | 231.7s
+rls+ns      rho 0.5 p299   state 35  seed 4 fail | before kept 0.81>0.96 fix 0.50 others 0.96 | kept min 1.00 new 1.00 | after fix 0.78 (unfixed 0.00) others 1.00 same 1.00 | 232.8s
