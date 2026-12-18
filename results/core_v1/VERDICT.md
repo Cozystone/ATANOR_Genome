@@ -554,3 +554,17 @@ Unknown / exposed / blank margin and entropy bits
 ATCU +.12128 / +.02259 / -.02422; 2.040 / 1.044 / .323
 GRU +.13684 / +.03985 / -.02466; 2.052 / 1.032 / .107
 All failed exposed checks and immediate accuracy. Exposed drift + reselection - cost: ATCU -.05258 + .10017 - .025, GRU -.01265 + .07750 - .025. Lower entropy did not restore consistent action values. Forced direct on these trajectories 77.13% / 83.40%. No retry or phase 5.
+
+## Astra — Phase 4 research note after 8eaa0ab (2026-12-18)
+
+**Open hypothesis.** Repeating a familiar observation may change the simulated fast weights enough to produce an apparent benefit from checking. No causal test has established this. Both models passed 0/12. Exposed entropy near one bit does not establish calibration. Forced direct accuracy on the latest trajectories was only 77.13% / 83.40%, so direct errors remain a competing explanation.
+
+### Next diagnostic before changing the learning rule
+
+Use paired forks of identical pre-action states with the same observation, object and body inputs. Keep evaluation labels out of the policy. Record the following separately by seed.
+
+1. Repeat an already observed deterministic effect. Compare a frozen F fork with an ordinary write. Log prediction residual, norm of the F update, direct action flips and changes in realized bodily outcome. Split initially correct and incorrect decisions. A useful correction of a prior error is not spurious.
+2. Reverse the effect without warning. Measure correction after one contact and retention on unaffected inputs. A rule that suppresses both repetition and contradiction fails this test.
+3. Compare imagined and actual updates for the very same observation. First match h, F and cost timing, then measure the additional discrepancy from advancing h and paying the cost in the real transition. Compare predicted action ranks and realized benefit against direct commitment.
+
+Attribute excess checking to repeat writes only if those writes raise predicted benefit without corresponding realized benefit on initially correct familiar cases. If the gap persists with F frozen, examine valuation and transition mismatch first. Keep the original five behavioral gates and 10/12 requirement. Phase 5 remains closed.
