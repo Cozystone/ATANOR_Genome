@@ -486,3 +486,12 @@ Single change: rotate channel indices of the query hidden vector by one before t
 ATCU 58.83 / 8.22 / 98.84 / 80.90 / 12.87 / 35.12 (5194/14788) / 3.000 / .419 / 0 of 12
 GRU 100 / 19.16 / 100 / 79.76 / 9.50 / 37.49 (13234/35299) / 2.135 / .308 / 1 of 12
 ATCU 008–012 pooled unknown .27907 to .29617 vs actual .46306 after modification. Initial bias persisted, previously passing 001–003 and 007 also fell below 80% checking. No causal identification of a sole bottleneck. No retry or phase 5.
+
+## Phase 4 direct baseline input — Astra, failed and stopped
+
+aba564e protocol from local cached code, no loss calibration or rotation. check_b_input.json.gz. Check net forecast g(h,s) + B stopgrad(b), B zero-initialized 2x2 trained only by original MSE (212 parameters). b is clipped predicted change for best direct action. This forecast seeds the original U prior once per life. Subsequent b + U[s,b] and all writes unchanged. Missing import fixed before scoring.
+
+Unknown / exposed / conditional correct / immediate / blank all / false positives among negative exposed checks / peak / p95 ms / passes
+ATCU 100 / 16.51 / 100 / 75.53 / 16.17 / 34.00 (10270/30208) / 3.000 / .325 / 1 of 12
+GRU 100 / 17.82 / 100 / 79.89 / 11.53 / 36.07 (11843/32835) / 2.135 / .399 / 1 of 12
+ATCU 008–012 pooled unknown check prediction .27907 to .36841 vs actual .475. Unknown checking recovered but excessive exposed checking, immediate errors and blank checking rose relative to aba564e ATCU. No further attempt or phase 5.
