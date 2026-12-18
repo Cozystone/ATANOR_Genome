@@ -1,0 +1,62 @@
+{
+ "tracks all": {
+  "stretch_found": 0.9998046875000001,
+  "blank": 0.0,
+  "fix": 1.0,
+  "keep": 1.0,
+  "both": 1.0,
+  "others": 1.0,
+  "four": 1.0,
+  "probes": 2048
+ },
+ "forgets the object": {
+  "stretch_found": 0.6296171875000001,
+  "blank": 0.0,
+  "fix": 0.47607421875,
+  "keep": 0.52392578125,
+  "both": 0.0,
+  "others": 0.6702473958333334,
+  "four": 0.62353515625,
+  "probes": 2048
+ },
+ "ignores order": {
+  "stretch_found": 0.845234375,
+  "blank": 0.041156250000000005,
+  "fix": 0.875,
+  "keep": 0.83203125,
+  "both": 0.8271484375,
+  "others": 0.8224283854166666,
+  "four": 0.0,
+  "probes": 2048
+ },
+ "last push only": {
+  "stretch_found": 0.7102890625,
+  "blank": 0.1693984375,
+  "fix": 0.8017578125,
+  "keep": 0.7275390625,
+  "both": 0.5576171875,
+  "others": 0.7076822916666666,
+  "four": 0.0,
+  "probes": 2048
+ },
+ "never revises": {
+  "stretch_found": 0.545640625,
+  "blank": 0.0,
+  "fix": 0.60791015625,
+  "keep": 0.39208984375,
+  "both": 0.0,
+  "others": 0.4052734375,
+  "four": 0.412109375,
+  "probes": 2048
+ },
+ "random": {
+  "stretch_found": 0.33315625,
+  "blank": 0.3323046875,
+  "fix": 0.32177734375,
+  "keep": 0.3408203125,
+  "both": 0.1015625,
+  "others": 0.337646484375,
+  "four": 0.01123046875,
+  "probes": 2048
+ }
+}

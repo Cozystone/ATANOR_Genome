@@ -1,0 +1,26 @@
+gruc state 8  p435  seed 119557245 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.06 | curve [0.332, 0.358, 0.431, 0.575, 0.87, 0.985, 0.999, 0.999, 0.95, 1.0] | 1212.4s
+gruc state 8  p435  seed 123822417 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.09 | curve [0.34, 0.381, 0.782, 0.997, 1.0, 1.0, 0.997, 0.999, 1.0, 1.0] | 1208.8s
+gruc state 8  p435  seed 152297279 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.16 | curve [0.333, 0.341, 0.471, 0.804, 0.997, 0.985, 1.0, 1.0, 1.0, 1.0] | 1210.5s
+gruc state 8  p435  seed 245464897 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.03 | curve [0.333, 0.344, 0.389, 0.771, 0.996, 0.989, 1.0, 0.999, 1.0, 0.988] | 1206.6s
+gruc state 8  p435  seed 291022249 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.25 | curve [0.332, 0.351, 0.423, 0.756, 0.992, 1.0, 1.0, 1.0, 1.0, 1.0] | 1209.6s
+gruc state 8  p435  seed 315079548 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.19 | curve [0.331, 0.378, 0.516, 0.483, 0.838, 0.997, 0.927, 0.876, 1.0, 1.0] | 1210.2s
+gruc state 8  p435  seed 489220211 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.09 | curve [0.339, 0.361, 0.546, 0.71, 0.786, 0.929, 0.952, 0.963, 0.973, 0.982] | 1215.6s
+gruc state 8  p435  seed 499533817 fail | pairs both 0.58 one 0.33 all four 0.48 | found 0.77 | forecasts shuffled 0.13 | curve [0.337, 0.357, 0.511, 0.993, 1.0, 1.0, 1.0, 0.504, 0.657, 0.678] | 1213.5s
+gruc state 8  p435  seed 522710774 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.16 | curve [0.333, 0.383, 0.625, 0.951, 0.963, 0.909, 0.956, 0.948, 0.999, 0.999] | 1208.1s
+gruc state 8  p435  seed 543097599 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.06 | curve [0.332, 0.404, 0.755, 0.792, 0.972, 1.0, 1.0, 0.999, 1.0, 1.0] | 1205.4s
+gruc state 8  p435  seed 589226629 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.06 | curve [0.333, 0.373, 0.47, 0.792, 0.89, 0.949, 0.994, 0.993, 0.998, 1.0] | 1207.5s
+gruc state 8  p435  seed 705287324 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.06 | curve [0.344, 0.458, 0.69, 0.693, 0.592, 0.753, 1.0, 1.0, 0.999, 1.0] | 1210.9s
+gru  state 8  p435  seed 119557245 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.332, 0.335, 0.333, 0.334, 0.333, 0.332, 0.336, 0.334, 0.335, 0.332] | 1208.3s
+gru  state 8  p435  seed 123822417 fail | pairs both 0.00 one 0.64 all four 0.00 | found 0.36 | forecasts shuffled 0.00 | curve [0.333, 0.333, 0.336, 0.332, 0.335, 0.331, 0.332, 0.334, 0.334, 0.334] | 1209.3s
+gru  state 8  p435  seed 152297279 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.333, 0.331, 0.333, 0.335, 0.335, 0.331, 0.334, 0.336, 0.334, 0.33] | 1210.9s
+gru  state 8  p435  seed 245464897 PASS | pairs both 1.00 one 0.00 all four 1.00 | found 1.00 | forecasts shuffled 0.03 | curve [0.333, 0.334, 0.374, 0.644, 0.988, 0.995, 0.997, 0.998, 1.0, 1.0] | 1213.6s
+gru  state 8  p435  seed 291022249 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.331, 0.333, 0.335, 0.337, 0.331, 0.333, 0.334, 0.332, 0.333, 0.333] | 1206.0s
+gru  state 8  p435  seed 315079548 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.331, 0.335, 0.331, 0.332, 0.333, 0.331, 0.336, 0.332, 0.331, 0.333] | 1207.3s
+gru  state 8  p435  seed 489220211 fail | pairs both 0.00 one 0.66 all four 0.00 | found 0.34 | forecasts shuffled 0.00 | curve [0.334, 0.335, 0.333, 0.333, 0.331, 0.334, 0.334, 0.333, 0.332, 0.333] | 1205.5s
+gru  state 8  p435  seed 499533817 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.334, 0.331, 0.333, 0.334, 0.331, 0.334, 0.335, 0.332, 0.333, 0.333] | 1207.0s
+gru  state 8  p435  seed 522710774 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.331, 0.333, 0.331, 0.334, 0.333, 0.331, 0.336, 0.333, 0.332, 0.332] | 1209.5s
+gru  state 8  p435  seed 543097599 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.332, 0.331, 0.333, 0.336, 0.33, 0.335, 0.335, 0.333, 0.334, 0.332] | 1210.7s
+gru  state 8  p435  seed 589226629 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.333, 0.334, 0.335, 0.333, 0.334, 0.332, 0.333, 0.335, 0.332, 0.334] | 1208.2s
+gru  state 8  p435  seed 705287324 fail | pairs both 0.00 one 0.67 all four 0.00 | found 0.33 | forecasts shuffled 0.00 | curve [0.333, 0.335, 0.332, 0.334, 0.335, 0.335, 0.331, 0.333, 0.33, 0.336] | 1206.5s
+gruc parameters 435 passed 11 / 12
+gru parameters 435 passed 1 / 12
