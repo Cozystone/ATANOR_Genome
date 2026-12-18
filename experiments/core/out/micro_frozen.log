@@ -1,0 +1,7 @@
+1 g1 True 1.0 g2 False {'normal': 0.688, 'frozen': 0.688, 'negative': 0.688, 'fixed': 0.688} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+2 g1 True 1.0 g2 False {'normal': 0.59, 'frozen': 0.59, 'negative': 0.59, 'fixed': 0.59} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+3 g1 True 1.0 g2 False {'normal': 0.992, 'frozen': 0.992, 'negative': 0.992, 'fixed': 0.992} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+4 g1 True 1.0 g2 False {'normal': 0.515, 'frozen': 0.515, 'negative': 0.515, 'fixed': 0.515} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+5 g1 True 1.0 g2 False {'normal': 0.947, 'frozen': 0.947, 'negative': 0.947, 'fixed': 0.947} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+6 g1 True 1.0 g2 False {'normal': 0.44, 'frozen': 0.44, 'negative': 0.44, 'fixed': 0.44} ref {'A': 1.0, 'B': 1.0, 'R': 1.0} {'AB': (False, True), 'BA': (False, True), 'M': (False, True), 'ARA': (False, False)}
+parameters 203 | gate 1 6 /6 | gate 2 0 /6 | {'AB': '0/6', 'BA': '0/6', 'M': '0/6', 'ARA': '0/6'} | all 0 /6

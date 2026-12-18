@@ -1,0 +1,25 @@
+250 {'lives': 250, 'died': 250, 'ticks': 38684, 'good': 41, 'bad': 43, 'checks': 46, 'timeout': 453, 'gained': 3.94} 17
+500 {'lives': 250, 'died': 250, 'ticks': 38377, 'good': 45, 'bad': 54, 'checks': 43, 'timeout': 442, 'gained': 2.67} 32
+750 {'lives': 250, 'died': 250, 'ticks': 38695, 'good': 43, 'bad': 52, 'checks': 49, 'timeout': 446, 'gained': 3.13} 50
+1000 {'lives': 250, 'died': 250, 'ticks': 38152, 'good': 36, 'bad': 46, 'checks': 41, 'timeout': 452, 'gained': 1.57} 65
+1250 {'lives': 250, 'died': 250, 'ticks': 39329, 'good': 46, 'bad': 36, 'checks': 44, 'timeout': 469, 'gained': 6.36} 84
+1500 {'lives': 250, 'died': 250, 'ticks': 39219, 'good': 46, 'bad': 38, 'checks': 45, 'timeout': 456, 'gained': 6.17} 103
+1750 {'lives': 250, 'died': 250, 'ticks': 39688, 'good': 49, 'bad': 33, 'checks': 48, 'timeout': 469, 'gained': 8.1} 123
+2000 {'lives': 250, 'died': 250, 'ticks': 38055, 'good': 32, 'bad': 43, 'checks': 47, 'timeout': 448, 'gained': 1.21} 142
+2250 {'lives': 250, 'died': 250, 'ticks': 38703, 'good': 41, 'bad': 38, 'checks': 41, 'timeout': 455, 'gained': 4.25} 161
+2500 {'lives': 250, 'died': 250, 'ticks': 39908, 'good': 58, 'bad': 42, 'checks': 42, 'timeout': 460, 'gained': 8.76} 178
+2750 {'lives': 250, 'died': 250, 'ticks': 38949, 'good': 48, 'bad': 48, 'checks': 42, 'timeout': 450, 'gained': 4.5} 197
+3000 {'lives': 250, 'died': 250, 'ticks': 38386, 'good': 37, 'bad': 44, 'checks': 50, 'timeout': 458, 'gained': 2.24} 216
+3250 {'lives': 250, 'died': 250, 'ticks': 39819, 'good': 56, 'bad': 46, 'checks': 55, 'timeout': 458, 'gained': 7.69} 236
+3500 {'lives': 250, 'died': 250, 'ticks': 38890, 'good': 46, 'bad': 47, 'checks': 35, 'timeout': 449, 'gained': 4.79} 255
+3750 {'lives': 250, 'died': 250, 'ticks': 38824, 'good': 45, 'bad': 47, 'checks': 50, 'timeout': 450, 'gained': 4.22} 274
+4000 {'lives': 250, 'died': 250, 'ticks': 38327, 'good': 37, 'bad': 45, 'checks': 32, 'timeout': 452, 'gained': 2.04} 283
+4250 {'lives': 250, 'died': 250, 'ticks': 38609, 'good': 46, 'bad': 56, 'checks': 43, 'timeout': 444, 'gained': 2.57} 300
+4500 {'lives': 250, 'died': 250, 'ticks': 39172, 'good': 46, 'bad': 44, 'checks': 50, 'timeout': 455, 'gained': 5.0} 318
+4750 {'lives': 250, 'died': 250, 'ticks': 39141, 'good': 64, 'bad': 71, 'checks': 45, 'timeout': 427, 'gained': 5.09} 337
+5000 {'lives': 250, 'died': 250, 'ticks': 39830, 'good': 53, 'bad': 39, 'checks': 43, 'timeout': 459, 'gained': 8.37} 355
+5250 {'lives': 250, 'died': 250, 'ticks': 39134, 'good': 48, 'bad': 45, 'checks': 39, 'timeout': 449, 'gained': 5.55} 373
+5500 {'lives': 250, 'died': 250, 'ticks': 39795, 'good': 56, 'bad': 45, 'checks': 44, 'timeout': 465, 'gained': 7.74} 391
+5750 {'lives': 250, 'died': 250, 'ticks': 38156, 'good': 33, 'bad': 43, 'checks': 41, 'timeout': 453, 'gained': 1.27} 407
+6000 {'lives': 250, 'died': 250, 'ticks': 38832, 'good': 45, 'bad': 47, 'checks': 49, 'timeout': 452, 'gained': 4.01} 425
+{"own": {"lives": 128, "died": 128, "ticks": 20300, "good": 31, "bad": 27, "checks": 27, "timeout": 227, "gained": 3.9299999999999993}, "shuffle": {"lives": 128, "died": 128, "ticks": 20038, "good": 27, "bad": 27, "checks": 21, "timeout": 229, "gained": 2.6699999999999995}, "random": {"lives": 128, "died": 128, "ticks": 20282, "good": 27, "bad": 22, "checks": 27, "timeout": 239, "gained": 3.4899999999999993}}

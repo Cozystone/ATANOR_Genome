@@ -1,0 +1,17 @@
+250 {'lives': 250, 'died': 250, 'ticks': 40057, 'good': 72, 'bad': 66, 'checks': 45, 'timeout': 434, 'gained': 8.19} 0.418 65
+500 {'lives': 250, 'died': 250, 'ticks': 40448, 'good': 81, 'bad': 73, 'checks': 48, 'timeout': 432, 'gained': 9.46} 0.571 122
+750 {'lives': 250, 'died': 250, 'ticks': 39876, 'good': 60, 'bad': 46, 'checks': 36, 'timeout': 459, 'gained': 8.38} 0.281 199
+1000 {'lives': 250, 'died': 250, 'ticks': 39535, 'good': 54, 'bad': 52, 'checks': 50, 'timeout': 453, 'gained': 5.98} 0.281 275
+1250 {'lives': 250, 'died': 250, 'ticks': 40698, 'good': 79, 'bad': 66, 'checks': 53, 'timeout': 443, 'gained': 10.65} 0.236 346
+1500 {'lives': 250, 'died': 250, 'ticks': 38856, 'good': 50, 'bad': 55, 'checks': 45, 'timeout': 444, 'gained': 4.21} 0.226 412
+1750 {'lives': 250, 'died': 250, 'ticks': 38436, 'good': 37, 'bad': 49, 'checks': 43, 'timeout': 453, 'gained': 1.33} 0.126 478
+2000 {'lives': 250, 'died': 250, 'ticks': 39970, 'good': 54, 'bad': 38, 'checks': 45, 'timeout': 469, 'gained': 8.51} 0.275 545
+2250 {'lives': 250, 'died': 250, 'ticks': 39730, 'good': 51, 'bad': 41, 'checks': 58, 'timeout': 470, 'gained': 7.46} 0.22 615
+2500 {'lives': 250, 'died': 250, 'ticks': 39697, 'good': 57, 'bad': 48, 'checks': 39, 'timeout': 461, 'gained': 7.83} 0.281 685
+2750 {'lives': 250, 'died': 250, 'ticks': 39183, 'good': 52, 'bad': 50, 'checks': 35, 'timeout': 447, 'gained': 5.81} 0.255 745
+3000 {'lives': 250, 'died': 250, 'ticks': 41183, 'good': 81, 'bad': 56, 'checks': 54, 'timeout': 466, 'gained': 13.22} 0.433 811
+3250 {'lives': 250, 'died': 250, 'ticks': 38885, 'good': 56, 'bad': 63, 'checks': 44, 'timeout': 450, 'gained': 4.14} 0.259 879
+3500 {'lives': 250, 'died': 250, 'ticks': 38609, 'good': 44, 'bad': 52, 'checks': 37, 'timeout': 453, 'gained': 2.71} 0.357 944
+3750 {'lives': 250, 'died': 250, 'ticks': 40639, 'good': 77, 'bad': 64, 'checks': 51, 'timeout': 453, 'gained': 10.27} 0.354 1013
+4000 {'lives': 250, 'died': 250, 'ticks': 40012, 'good': 64, 'bad': 51, 'checks': 54, 'timeout': 463, 'gained': 8.88} 0.208 1091
+{"own": {"lives": 128, "died": 128, "ticks": 20003, "good": 19, "bad": 14, "checks": 24, "timeout": 244, "gained": 2.8399999999999994}, "shuffle": {"lives": 128, "died": 128, "ticks": 20226, "good": 22, "bad": 15, "checks": 22, "timeout": 240, "gained": 3.5399999999999996}, "random": {"lives": 128, "died": 128, "ticks": 20019, "good": 20, "bad": 18, "checks": 19, "timeout": 244, "gained": 2.3699999999999997}, "blind": {"lives": 128, "died": 128, "ticks": 21247, "good": 41, "bad": 25, "checks": 27, "timeout": 246, "gained": 7.089999999999999}}

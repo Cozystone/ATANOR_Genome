@@ -1,0 +1,209 @@
+{
+ "seed": 1,
+ "regime": "stable",
+ "lives": 4000,
+ "growth": [
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39431,
+   "good": 61,
+   "bad": 62,
+   "checks": 55,
+   "timeout": 436,
+   "gained": 5.929999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 38677,
+   "good": 52,
+   "bad": 65,
+   "checks": 51,
+   "timeout": 437,
+   "gained": 2.7499999999999987
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39115,
+   "good": 58,
+   "bad": 67,
+   "checks": 58,
+   "timeout": 445,
+   "gained": 4.179999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 38407,
+   "good": 47,
+   "bad": 64,
+   "checks": 46,
+   "timeout": 437,
+   "gained": 1.299999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39706,
+   "good": 55,
+   "bad": 44,
+   "checks": 44,
+   "timeout": 456,
+   "gained": 7.699999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 37916,
+   "good": 35,
+   "bad": 50,
+   "checks": 37,
+   "timeout": 443,
+   "gained": 0.16999999999999912
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 38582,
+   "good": 42,
+   "bad": 50,
+   "checks": 46,
+   "timeout": 454,
+   "gained": 2.539999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39383,
+   "good": 54,
+   "bad": 50,
+   "checks": 44,
+   "timeout": 457,
+   "gained": 6.199999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39910,
+   "good": 67,
+   "bad": 57,
+   "checks": 47,
+   "timeout": 448,
+   "gained": 8.729999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 38110,
+   "good": 34,
+   "bad": 46,
+   "checks": 42,
+   "timeout": 456,
+   "gained": 0.9999999999999991
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39000,
+   "good": 47,
+   "bad": 44,
+   "checks": 39,
+   "timeout": 460,
+   "gained": 5.209999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 38277,
+   "good": 45,
+   "bad": 60,
+   "checks": 52,
+   "timeout": 438,
+   "gained": 1.499999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 40319,
+   "good": 58,
+   "bad": 35,
+   "checks": 42,
+   "timeout": 469,
+   "gained": 10.579999999999998
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39484,
+   "good": 59,
+   "bad": 56,
+   "checks": 42,
+   "timeout": 450,
+   "gained": 6.619999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 39391,
+   "good": 59,
+   "bad": 56,
+   "checks": 44,
+   "timeout": 451,
+   "gained": 6.259999999999999
+  },
+  {
+   "lives": 250,
+   "died": 250,
+   "ticks": 40082,
+   "good": 66,
+   "bad": 55,
+   "checks": 38,
+   "timeout": 453,
+   "gained": 8.979999999999999
+  }
+ ],
+ "held": {
+  "own": {
+   "lives": 128,
+   "died": 128,
+   "ticks": 19838,
+   "good": 17,
+   "bad": 14,
+   "checks": 8,
+   "timeout": 236,
+   "gained": 2.3
+  },
+  "shuffle": {
+   "lives": 128,
+   "died": 128,
+   "ticks": 20153,
+   "good": 26,
+   "bad": 22,
+   "checks": 16,
+   "timeout": 235,
+   "gained": 3.2799999999999994
+  },
+  "random": {
+   "lives": 128,
+   "died": 128,
+   "ticks": 19767,
+   "good": 21,
+   "bad": 26,
+   "checks": 16,
+   "timeout": 231,
+   "gained": 1.2199999999999993
+  },
+  "blind": {
+   "lives": 128,
+   "died": 128,
+   "ticks": 19763,
+   "good": 25,
+   "bad": 31,
+   "checks": 24,
+   "timeout": 230,
+   "gained": 1.1799999999999995
+  }
+ }
+}
