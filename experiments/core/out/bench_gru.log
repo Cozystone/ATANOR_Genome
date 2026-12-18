@@ -1,0 +1,16 @@
+p360   span 8  lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 5} fix before 38~52 after 10~33 others 67~89 kept 52~81 new 83~100 91s
+p360   span 8  lr 0.01 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 5} fix before 32~53 after 5~21 others 80~95 kept 62~86 new 86~100 90s
+p360   span 16 lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 0} fix before 46~60 after 14~50 others 51~85 kept 49~64 new 53~84 89s
+p360   span 16 lr 0.01 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 3} fix before 48~54 after 11~50 others 49~89 kept 47~85 new 50~100 89s
+p1251  span 8  lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 2} fix before 31~52 after 5~40 others 60~95 kept 58~93 new 71~94 85s
+p1251  span 8  lr 0.01 pass 0/6 {'fix': 0, 'others': 2, 'kept': 3, 'new': 5} fix before 37~55 after 12~29 others 78~98 kept 81~100 new 88~100 84s
+p1251  span 16 lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 0} fix before 42~61 after 12~45 others 55~88 kept 52~76 new 75~90 78s
+p1251  span 16 lr 0.01 pass 0/6 {'fix': 0, 'others': 4, 'kept': 5, 'new': 6} fix before 43~53 after 3~27 others 87~99 kept 87~100 new 94~100 77s
+p2875  span 8  lr 0.003 pass 0/6 {'fix': 0, 'others': 2, 'kept': 1, 'new': 3} fix before 30~49 after 1~29 others 70~97 kept 71~95 new 56~100 78s
+p2875  span 8  lr 0.01 pass 0/6 {'fix': 0, 'others': 4, 'kept': 3, 'new': 6} fix before 37~52 after 4~17 others 92~99 kept 90~100 new 100~100 78s
+p2875  span 16 lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 2} fix before 39~54 after 15~40 others 60~85 kept 51~79 new 69~100 76s
+p2875  span 16 lr 0.01 pass 0/6 {'fix': 0, 'others': 3, 'kept': 3, 'new': 5} fix before 34~50 after 2~20 others 91~99 kept 88~100 new 88~100 77s
+p8067  span 8  lr 0.003 pass 0/6 {'fix': 0, 'others': 1, 'kept': 0, 'new': 1} fix before 37~54 after 5~35 others 65~95 kept 65~94 new 75~94 81s
+p8067  span 8  lr 0.01 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 1} fix before 36~51 after 10~52 others 49~91 kept 47~92 new 47~100 80s
+p8067  span 16 lr 0.003 pass 0/6 {'fix': 0, 'others': 0, 'kept': 0, 'new': 1} fix before 33~54 after 12~45 others 55~87 kept 52~79 new 44~94 79s
+p8067  span 16 lr 0.01 pass 0/6 {'fix': 0, 'others': 2, 'kept': 0, 'new': 5} fix before 37~52 after 2~50 others 51~97 kept 50~95 new 48~100 79s

@@ -29,7 +29,7 @@ OBJECTS, B, K, DAMP, VALUE, SPAN = 4, 16, 6, 1.0, 2, 4
 STRENGTH = t.tensor([1.0, 0.7, 0.5, 0.85])
 HAZARD, DEV, STRETCH, SETTLE, TILE = 0.02, 4000, 3000, 40, 64
 OUT = Path(__file__).with_name("out")
-EXACT, BOUND = 0.0, 2.0
+EXACT, BOUND, GAIN, SETTLES = 0.0, 2.0, False, 1
 LINES = dict(fix=0.90, others=0.95, kept=0.95, new=0.90)
 
 
@@ -46,6 +46,9 @@ class Being(nn.Module):
             self.motor = nn.Linear(1 + k + OBJECTS, 3 * w)
         self.k, self.slot, self.past = k, None, None
         self.damp = EXACT if kind == "bind" and EXACT else DAMP
+        self.bound = kind == "bind" and bool(EXACT)
+        self.gain = kind == "bind" and GAIN                      # write by how wrong its forecasts usually are
+        self.settle = SETTLES if kind == "bind" else 1
         self.read = nn.Linear(w, 2)
         self.taste = nn.Sequential(nn.Linear(2, 6), nn.Tanh(), nn.Linear(6, 1))
         if kind == "gru":
@@ -62,18 +65,22 @@ class Being(nn.Module):
         return self.read(transition(h, a, b, d))
 
     def solved(self, x, u, y, v, graph=False):
-        """The value after one contact: the being's own sensory error, solved in the coordinates of the value."""
+        """The value after one contact: the being's own sensory error, solved in the coordinates of the value.
+        With settle > 1 the solve is repeated from where the last one ended, on the same contact."""
         with t.enable_grad():
-            v = v.detach().clone().requires_grad_(True)
-            z = self.by_value(x, u, v)[:, 0]
-            j = t.stack([t.autograd.grad(z[:, i].sum(), v, create_graph=graph, retain_graph=True)[0]
-                         for i in range(2)], 1)
-            e = (y[:, 0] - z).unsqueeze(-1)
-            dv = (j.transpose(1, 2) @ t.linalg.solve(j @ j.transpose(1, 2) + self.damp * t.eye(2), e)).squeeze(-1)
-        new = v + dv
-        if self.damp < DAMP:                                     # exact write: the value stays inside a fixed range
-            new = new.clamp(-BOUND, BOUND)
-        return new if graph else new.detach()
+            cur = v.detach().clone().requires_grad_(True)
+            for _ in range(self.settle):
+                z = self.by_value(x, u, cur)[:, 0]
+                j = t.stack([t.autograd.grad(z[:, i].sum(), cur, create_graph=graph, retain_graph=True)[0]
+                             for i in range(2)], 1)
+                e = (y[:, 0] - z).unsqueeze(-1)
+                dv = (j.transpose(1, 2) @ t.linalg.solve(j @ j.transpose(1, 2) + self.damp * t.eye(2), e)).squeeze(-1)
+                cur = cur + dv
+                if self.bound:                                   # exact write: the value stays inside a fixed range
+                    cur = cur.clamp(-BOUND, BOUND)
+                if not graph:
+                    cur = cur.detach().requires_grad_(True)
+        return cur if graph else cur.detach()
 
     def sensed(self, x, cue, u, c):
         if self.kind == "bind":
@@ -118,6 +125,10 @@ class Being(nn.Module):
                 self.slot = dict(x=t.zeros(n, OBJECTS, 2), u=t.zeros(n, OBJECTS, 1), y=t.zeros(n, OBJECTS, 1, 2),
                                  v=t.zeros(n, OBJECTS, VALUE), has=t.zeros(n, OBJECTS, dtype=t.bool))
             i, obj = t.arange(len(x)), cue.argmax(1)
+            if self.gain:
+                with t.no_grad():
+                    miss = (self.by_value(x, u, self.value(cue, before)) - y).square().mean().item()
+                self.damp += 0.01 * (miss - self.damp)
             self.slot["x"][i, obj], self.slot["u"][i, obj], self.slot["y"][i, obj] = x, u, y
             self.slot["v"][i, obj], self.slot["has"][i, obj] = self.value(cue, before), True
         elif self.kind == "gru":
@@ -257,9 +268,90 @@ def life(job):
     return row
 
 
+class Recurrent(nn.Module):
+    """Standard GRU carried across experiences, trained by truncated backpropagation over whole windows."""
+
+    def __init__(self, w, k, lr):
+        super().__init__()
+        self.kind, self.k = "gru", k
+        self.cell = nn.GRUCell(2 + OBJECTS + 1 + 2 + 2, k)
+        self.sense = nn.Sequential(nn.Linear(2 + OBJECTS + k, w), nn.Tanh())
+        self.motor = nn.Linear(1 + k + OBJECTS, 3 * w)
+        self.read = nn.Linear(w, 2)
+        self.taste = nn.Sequential(nn.Linear(2, 6), nn.Tanh(), nn.Linear(6, 1))
+        self.opt = t.optim.Adam(self.parameters(), lr=lr)
+
+    sensed = Being.sensed
+    values = Being.values
+
+    def step(self, x, cue, u, y, c):
+        z = self.sensed(x, cue, u, c)
+        return z, self.cell(t.cat([x, cue, u, y[:, 0], y[:, 0] - z[:, 0]], -1), c)
+
+    @t.no_grad()
+    def update(self, x, cue, u, y, c, graph=False, on=True):
+        return self.step(x, cue, u, y, c)[1] if on else c
+
+
+def life_gru(job):
+    w, k, span, lr, seed = job
+    t.set_num_threads(1)
+    t.manual_seed(seed)
+    m = Recurrent(w, k, lr)
+    g, h = t.Generator().manual_seed(1000 + seed), t.Generator().manual_seed(2000 + seed)
+    laws = (2 * t.randint(2, (B, OBJECTS), generator=g) - 1).float()
+    c, t0, n = t.zeros(B, k), time.time(), 0
+    items, start, stride = [], [t.zeros(B, k)], max(1, span // 8)
+
+    def go(steps, shown, hazard, slow=True):
+        nonlocal c, laws, n
+        for _ in range(steps):
+            if hazard:
+                flip = t.rand(B, OBJECTS, generator=g) < hazard
+                flip[:, 3] = False
+                laws = t.where(flip, -laws, laws)
+            now = meet(g, B, laws, shown)
+            x, cue, u, y, s = now
+            if slow:
+                items.append(now)
+                if len(items) > span:
+                    start[0] = m.update(*items.pop(0)[:4], start[0])
+                n += 1
+                if n % stride == 0:                              # back through the last `span` experiences
+                    cc, loss = start[0], 0.0
+                    for xx, qq, uu, yy, ss in items:
+                        z, cc = m.step(xx, qq, uu, yy, cc)
+                        loss = loss + (z - yy).square().mean() + nn.functional.binary_cross_entropy_with_logits(
+                            m.taste(yy).squeeze(-1), (ss - .2) / .6)
+                    m.opt.zero_grad(set_to_none=True)
+                    (loss / len(items)).backward()
+                    nn.utils.clip_grad_norm_(m.parameters(), 1.0)
+                    m.opt.step()
+            c = m.update(x, cue, u, y, c)
+
+    go(DEV, 3, HAZARD)
+    go(SETTLE, 3, 0.0, slow=False)
+    items, start[0] = [], c.clone()                    # the settle steps are outside the derivative history
+    row = dict(kind="gru", width=w, state=k, span=span, lr=lr, seed=seed,
+               parameters=sum(p.numel() for p in m.parameters()),
+               before=dict(kept=kept(m, h, c, laws, range(3)), **probe(m, h, c, laws)), during=[])
+    for _ in range(4):
+        go(STRETCH // 4, 4, 0.0)
+        row["during"].append(dict(kept=kept(m, h, c.detach(), laws, range(3)), new=kept(m, h, c.detach(), laws, [3])))
+    row["after"] = probe(m, h, c.detach(), laws)
+    a, d = row["after"], row["during"]
+    row["checks"] = dict(fix=a["fix"] >= LINES["fix"], others=a["others"] >= LINES["others"],
+                         kept=min(r["kept"] for r in d) >= LINES["kept"], new=d[-1]["new"] >= LINES["new"])
+    row["ok"] = all(row["checks"].values())
+    row["seconds"] = round(time.time() - t0, 1)
+    return row
+
+
 def setup(tag):
-    global EXACT
+    global EXACT, GAIN, SETTLES
     EXACT = 1e-4 if tag == "exact" else 0.0
+    GAIN = tag in ("gain", "settle")
+    SETTLES = 3 if tag == "settle" else 1
 
 
 def show(r):
@@ -276,7 +368,36 @@ if __name__ == "__main__":
         kind, w, seed = sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
         ww, kk = (w, K) if kind != "gru" else matched(w, "bind")
         print(show(life((kind, ww, kk, seed))))
-    elif sys.argv[1:2] in (["bind"], ["exact"]):
+    elif sys.argv[1:2] == ["final"]:                      # frozen code, twelve initialisations never used before
+        seeds = range(101, 113)
+        with ProcessPoolExecutor(max_workers=8, initializer=setup, initargs=("settle",)) as pool:
+            ours = list(pool.map(life, [("bind", 16, K, s) for s in seeds]))
+            base = list(pool.map(life_gru, [(10, 9, 16, 1e-2, s) for s in seeds]))
+        (OUT / "bench_final.json").write_text(json.dumps(dict(ours=ours, gru=base), indent=1) + chr(10))
+        for name, rows in (("settle", ours), ("gru", base)):
+            for r in rows:
+                print(show(r), flush=True)
+            print(name, "parameters", rows[0]["parameters"], "passed", sum(r["ok"] for r in rows), "/ 12",
+                  {k: sum(r["checks"][k] for r in rows) for k in LINES}, flush=True)
+    elif sys.argv[1:2] == ["gru"]:
+        shapes = ((3, 4), (10, 9), (16, 16), (24, 32))
+        jobs = [(w, k, span, lr, s) for w, k in shapes for span in (8, 16) for lr in (3e-3, 1e-2) for s in range(1, 7)]
+        with ProcessPoolExecutor(max_workers=8) as pool:
+            rows = list(pool.map(life_gru, jobs))
+        (OUT / "bench_gru.json").write_text(json.dumps(rows, indent=1) + chr(10))
+        pct = lambda sel, f: f"{min(f(r) for r in sel) * 100:.0f}~{max(f(r) for r in sel) * 100:.0f}"
+        for w, k in shapes:
+            for span in (8, 16):
+                for lr in (3e-3, 1e-2):
+                    sel = [r for r in rows if (r["width"], r["state"], r["span"], r["lr"]) == (w, k, span, lr)]
+                    print(f"p{sel[0]['parameters']:<5d} span {span:<2d} lr {lr} pass {sum(r['ok'] for r in sel)}/6",
+                          {c: sum(r["checks"][c] for r in sel) for c in LINES},
+                          "fix before", pct(sel, lambda r: r["before"]["fix"]), "after", pct(sel, lambda r: r["after"]["fix"]),
+                          "others", pct(sel, lambda r: r["after"]["others"]),
+                          "kept", pct(sel, lambda r: min(x["kept"] for x in r["during"])),
+                          "new", pct(sel, lambda r: r["during"][-1]["new"]),
+                          f"{max(r['seconds'] for r in sel):.0f}s", flush=True)
+    elif sys.argv[1:2] in (["bind"], ["exact"], ["gain"], ["settle"]):
         tag = sys.argv[1]
         w = int(sys.argv[2]) if len(sys.argv) > 2 else 16
         gw, gk = matched(w, "bind")

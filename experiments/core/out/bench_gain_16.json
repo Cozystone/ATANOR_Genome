@@ -1,0 +1,278 @@
+[
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 1,
+  "parameters": 331,
+  "before": {
+   "kept": 1.0,
+   "fix": 0.0,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 1.0,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": true,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": true,
+  "seconds": 51.6
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 2,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9833984375,
+   "fix": 0.051106770833333336,
+   "others": 0.9835611979166665,
+   "unfixed": 0.016927083333333332,
+   "same": 0.9853515625
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.8854166666666667,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 50.2
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 3,
+  "parameters": 331,
+  "before": {
+   "kept": 0.8707682291666666,
+   "fix": 0.13606770833333334,
+   "others": 0.8792317708333333,
+   "unfixed": 0.12532552083333334,
+   "same": 0.8805338541666666
+  },
+  "during": [
+   {
+    "kept": 0.9996744791666666,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.87109375,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 38.5
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 4,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9680989583333334,
+   "fix": 0.06966145833333333,
+   "others": 0.970703125,
+   "unfixed": 0.032877604166666664,
+   "same": 0.9696180555555556
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.9983723958333333,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": true,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": true,
+  "seconds": 50.2
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 5,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9755859375,
+   "fix": 0.06608072916666667,
+   "others": 0.9759114583333334,
+   "unfixed": 0.023111979166666664,
+   "same": 0.9750434027777779
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.43619791666666663,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 51.9
+ },
+ {
+  "kind": "bind",
+  "width": 16,
+  "state": 8,
+  "seed": 6,
+  "parameters": 331,
+  "before": {
+   "kept": 0.9895833333333334,
+   "fix": 0.05013020833333333,
+   "others": 0.9899088541666665,
+   "unfixed": 0.008138020833333334,
+   "same": 0.9907769097222223
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9990234375,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.9085286458333333,
+   "others": 1.0,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": true,
+   "others": true,
+   "kept": true,
+   "new": true
+  },
+  "ok": true,
+  "seconds": 51.4
+ }
+]
