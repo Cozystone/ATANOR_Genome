@@ -1,4 +1,4 @@
-> [Current development plan](PLAN.md). Earlier experiment records follow.
+> [Current roadmap (Korean)](ROADMAP.md) · [History and design review (Korean)](HISTORY.md). Earlier experiment records follow.
 
 # ATANOR Genome · neural network research for AGI
 
