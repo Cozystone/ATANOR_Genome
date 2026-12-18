@@ -523,3 +523,13 @@ Unknown / exposed checks / after / immediate / blank / peak / worst decision p95
 ATCU 100 / 95.54 / 97.25 / 4.46 / 96.06 / 3.000 / 1.213 / 0 of 12
 GRU 100 / 91.85 / 100 / 8.15 / 100 / 2.135 / 1.037 / 0 of 12
 Precommitment and averaged h,F both imply zero checks mechanically (identical predictions less cost); not independent evidence. Exposed forced direct accuracy on adaptive trajectories 96.74 / 99.97%. Blank centroids both zero in every seed, but planner still imagined two object identities and F writes whereas actual blank shows neither. Spurious mean reselection advantage .23647 / .26013 before cost comparison. Invalid blank rollout, cannot reject general hypothesis. Informative overchecking independently fails. No adoption or phase 5.
+
+## Astra — conditional observation distribution, failed, stopped
+check_conditional.json.gz. Same 12 seeds and separate informative/blank training as 95cb7e2, 8 decisions. Detached [h, four F-conditioned response predictions] to 5 logits (A1 A2 B1 B2 blank), Adam CE on actual random check observations only for 2048 batches. +225 ATCU / +55 GRU. No U. Blank advances h with zero input and leaves F intact. Expected branch maximum bodily score minus .025 compared with current direct maximum, as requested (95cb7e2 used precommitment across imagined branches, so not an isolated probability-head comparison).
+Unknown / exposed / conditional correct / immediate / blank / peak / max informative CPU decision p95 ms / passed
+ATCU .59 / 15.19 / 91.48 (only 2 seeds defined, pooled 70/74) / 76.51 / 8.82 / 3.000 / .907 / 0 of 12
+GRU 0 / 12.36 / undefined (no checks) / 81.85 / 3.82 / 2.135 / .806 / 0 of 12
+Unknown / exposed / blank entropy bits, top1 %, mean decision margin
+ATCU 2.042 / 1.872 / .368; 24.69 / 49.53 / 100; -.264 / -.097 / -.022
+GRU 2.051 / 1.840 / .108; 24.85 / 50.06 / 100; -.293 / -.072 / -.020
+Blank mass 94.37 / 98.77%. Random probe identity limits expected top1 to 25% unknown and 50% exposed in informative lives. All seeds missed unknown checking. Probabilities differentiate conditions but predicted post-observation maximum trails current direct even before cost on average. Relative calibration unresolved. Phase 5 held.
