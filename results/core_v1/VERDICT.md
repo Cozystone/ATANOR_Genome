@@ -428,3 +428,12 @@ check_utility.json. Same d1e3923 training and frozen evaluation seeds, worlds an
 
 Stream seed means in percent, unknown check / known check / correct given unknown check / direct known correct / unknown blank check / peak h / max seed first-decision p95 ms.
 ATCU 90.56 / 65.57 / 99.81 / 34.07 / 10.58 / 3.000 / .275. GRU 100 / 98.96 / 100 / 1.04 / 10.44 / 2.135 / .188. Both 0/12 at 80/15/85/85/20. Blank checking decreased without suppressing informative unknown checks. The residual depends only on stores and can generalize successful checks to known states. Net change includes the meal even with blank feedback. It does not isolate benefit over direct action. No retry or phase 5.
+
+## Phase 4 within-life marginal delta — Astra, failed and stopped
+
+check_margin.json. d7eca1b slow training, 12 seeds, 32 streams x 64 lives x 8 decisions. Each life starts U,F zero before any exposures, h continues. Fixed mapping, appearance and positions within life. Randomly replenish to (.25,1) or reverse each decision. First decision randomly has zero or two exposures. Subsequent rounds count as exposed after eating. F updated on actual contacts including meals. No trial label to model. Only on check, baseline is raw predicted change vector of best direct option by predicted whole. U += (observed net change - baseline - U s) s^T / (s^T s). Added U s to slow check prediction. Four transient values, zero new slow parameters. Slow predictor already estimates net, so this additive correction can double count. Direct forks and zero-U diagnostics never train. CPU max informative seed p95 selection only.
+
+Unknown check / exposed check / correct after unknown check / exposed direct correct / blank unknown / blank all / peak h / p95 ms
+ATCU 75.25 / 29.58 / 98.09 / 55.69 / 56.80 / 18.41 / 3.000 / .336
+GRU 100 / 69.72 / 100 / 28.87 / 98.09 / 31.10 / 2.135 / .498
+Both 0/12 under 80/15/85/85/20 even with pooled blank gate. First unknown precedes U, so cannot benefit. Blank all-round check fell from round 1 to 8 (32.94 to 13.37 ATCU and 49.57 to 17.81 GRU). Within exposed informative checks pooled over trials, deficient-channel predicted baseline exceeded actual direct by .116/.122. Estimated margin was positive despite actual negative in 32.43/23.49 percent. Actual mean margin +.224/+.246 shows exposure does not guarantee competent direct choice. Matched zero-U exposed check 23.84/55.14 versus 29.58/69.72 with U. Update increased checking. Cannot attribute this to speed alone. No retry, phase 5 held.
