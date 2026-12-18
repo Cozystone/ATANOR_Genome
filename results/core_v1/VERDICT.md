@@ -477,3 +477,12 @@ Unknown / exposed / correct after unknown check / immediate / blank all / false 
 ATCU 74.13 / 6.71 / 97.91 / 87.18 / 6.24 / 21.13 (2581/12213) / 3.000 / .408 / 3 of 12
 GRU 100 / 12.02 / 100 / 82.75 / 10.23 / 30.44 (6743/22149) / 2.135 / .302 / 5 of 12
 No retry, phase 5 held.
+
+## Phase 4 check readout separation — Astra, failed and stopped
+
+aba564e protocol restored from cached bytecode, no batch loss correction. check_separate.json.gz diagnostic stats for ATCU 008–012 are held-out linear h accuracy for exposure (first 1024 rows fit, last 1024 test), then unknown/known pairs of predicted check, realized check fork and mean slow object prediction in deficient channel at first decision. Accuracy 53.30% does not rule out nonlinear information. Check forecast .2792/.2779 vs realized .475/.475. No F contribution at x=0, U prior initialized from slow prediction. Blank trained separately. Averaging across exposure cannot account for the shortfall because both outcomes agree. Slow object means .2654/.2713 suggest possible action aliasing, not proof of cause.
+
+Single change: rotate channel indices of the query hidden vector by one before the shared linear readout for zero-coded check actions during training and evaluation. No extra parameters or condition flags. Same 12 seeds, 8 decisions. Unknown / exposed / conditional correct / immediate / blank all / false-positive given actual negative / peak / max p95 ms / pass
+ATCU 58.83 / 8.22 / 98.84 / 80.90 / 12.87 / 35.12 (5194/14788) / 3.000 / .419 / 0 of 12
+GRU 100 / 19.16 / 100 / 79.76 / 9.50 / 37.49 (13234/35299) / 2.135 / .308 / 1 of 12
+ATCU 008–012 pooled unknown .27907 to .29617 vs actual .46306 after modification. Initial bias persisted, previously passing 001–003 and 007 also fell below 80% checking. No causal identification of a sole bottleneck. No retry or phase 5.
