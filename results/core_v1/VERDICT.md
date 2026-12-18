@@ -447,3 +447,12 @@ ATCU 73.16 / 9.76 / 98.82 / 70.01 / 7.23 / 48.71 / 3.000 / .635 / 0 of 12
 GRU 100 / 16.80 / 100 / 63.50 / 12.56 / 53.54 / 2.135 / .550 / 0 of 12
 
 Use deficient channel, exposed informative checks. False positives defined as positive net-b when net minus actual direct is negative. ATCU 6969/14306 vs prior 66.62%, GRU 13089/24449 vs 51.29%. Prior joint metric over ALL exposed checks rose from 32.43/23.49 to 38.77/42.27%. Conditions are policy selected. First unknown precedes any U write. Blank unknown alone 58.47/98.17%. Matched fresh prior exposed checking 15.40/49.28% vs 9.76/16.80% with updates. Suppression improved but direct errors persist. No phase 5, no retry.
+
+## Phase 4 saturation-censored delta — Astra, failed and stopped
+
+1b170e1 raw audit. First exposed direct-fork error 3.73% ATCU, 0% GRU, second round overall 26.60/25.59%. Even after both initial exposures AND a correct direct first meal, next direct-fork accuracy was only 72.50/68.05%. Opposite codes share F: writing residual e at x also changes the opposite object's prediction by -e at fixed h and stores (softmax weights sum to one). A full channel exposes a censored outcome. The raw logs cannot uniquely separate hidden drift and interference. All prior false positives (6969/13089) had actual direct .5 and net .475, predicted baseline below .475 (mean .38673/.36526). Thus the measured sign error is baseline underestimation, not a U sign test.
+
+Same 12 seeds and trials. Only meal F writes changed: when the observed increment exhausts headroom, replace residual by positive part, otherwise ordinary delta. check_censored.json.gz same layout as check_aligned except column 5 is a paired direct correctness probe undoing only the last censoring. Unknown / exposed / conditional correct / exposed direct correct / blank all / false positives among actual negatives / peak / p95 / passes.
+ATCU 73.69 / 8.63 / 98.79 / 72.35 / 7.03 / 39.22 (5114/13038) / 3.000 / .631 / 0 of 12.
+GRU 100 / 15.25 / 100 / 65.10 / 11.79 / 45.06 (9880/21927) / 2.135 / .553 / 0 of 12.
+Matched rounds 2–8 direct fork prior write original to censored 75.72 to 78.21 ATCU, 74.92 to 75.36 GRU. Small contribution only. Saturation alone does not explain the error. No seed passed five behavioral gates. Phase 5 held, no retry.
