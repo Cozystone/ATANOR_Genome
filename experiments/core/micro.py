@@ -25,14 +25,15 @@ from ..core_gate import rate, stream, passed as first
 from ..core_update import trial, passed as second
 from ..core_life import world
 
-W, K, DAMP = 10, 2, 1.0     # DAMP 1: the state moves only as far as it has become able to explain the error
+W, K, DAMP, OTHERS = 10, 2, 1.0, 4     # DAMP 1: the state moves only as far as it has become able to explain the error
 OUT = Path(__file__).with_name("out")
 
 
 class State(nn.Module):
-    def __init__(self, correct=True, weigh=False):
+    def __init__(self, correct=True, weigh=False, keep=False):
         super().__init__()
-        self.correct, self.weigh = correct, weigh
+        self.correct, self.weigh, self.keep = correct, weigh, keep
+        self.reach = 1.0                  # running size of its own state corrections
         self.sense = nn.Sequential(nn.Linear(2 + K, W), nn.Tanh())
         self.motor = nn.Linear(1 + K, 3 * W)
         self.read = nn.Linear(W, 2)
@@ -73,6 +74,8 @@ class State(nn.Module):
             lhs = j.transpose(1, 2) @ j + DAMP * t.eye(K)
             dc = t.linalg.solve(lhs, j.transpose(1, 2) @ e).squeeze(-1)
         new = c + sign * dc
+        if not graph and sign == 1.0:
+            self.reach += 0.01 * (float(dc.detach().square().sum(-1).mean().sqrt()) - self.reach)
         return new if graph else new.detach()
 
     def loss(self, x, u, y, s, c):
@@ -95,7 +98,28 @@ class State(nn.Module):
             loss = loss / (1 + moved.square().sum(-1))
         self.opt.zero_grad(set_to_none=True)
         loss.mean().backward()
+        if self.keep:
+            self.spare(x[:1], u[:1], c[:1].detach())
         self.opt.step()
+
+    def forward(self, x, u, c):
+        return self.sensed(x, u, c).flatten()
+
+    def spare(self, x, u, c):
+        """Take out of the step whatever would change what it would have predicted in OTHER states.
+        Other states: its own state shifted by as much as its corrections usually move it. Nothing stored."""
+        names = [n for n, _ in self.named_parameters()]
+        params = {n: p.detach() for n, p in self.named_parameters()}
+        far = c + self.reach * t.randn(OTHERS, K)
+        xs, us = x.expand(OTHERS, -1), u.expand(OTHERS, -1)
+        jac = t.func.jacrev(lambda q: t.func.functional_call(self, q, (xs, us, far)))(params)
+        g = t.cat([jac[n].reshape(2 * OTHERS, -1) for n in names], 1)
+        step = t.cat([p.grad.flatten() for _, p in self.named_parameters()])
+        step = step - g.T @ t.linalg.solve(g @ g.T + 1e-6 * t.eye(len(g)), g @ step)
+        i = 0
+        for _, p in self.named_parameters():
+            p.grad.copy_(step[i:i + p.numel()].view_as(p))
+            i += p.numel()
 
 
 def experience(g, n, law):
@@ -160,10 +184,10 @@ def test(m, c, g):
     return out
 
 
-def prepare(seed, correct, weigh=False):
+def prepare(seed, correct, weigh=False, keep=False):
     """Gate 1 budget (1024 single experiences under A), then gate 2 budget (1024 x 32 pasts with a random polarity)."""
     t.manual_seed(seed)
-    m = State(correct, weigh)
+    m = State(correct, weigh, keep)
     g = stream(10000 + seed)
     c, last = t.zeros(1, K), None
     for _ in range(1024):
@@ -182,9 +206,9 @@ def prepare(seed, correct, weigh=False):
     return m, c, one, gate2(m, c, stream(40000 + seed))
 
 
-def fresh(seed, k, correct, weigh=False):
+def fresh(seed, k, correct, weigh=False, keep=False):
     t.manual_seed(seed)
-    m = State(correct, weigh)
+    m = State(correct, weigh, keep)
     g = stream(10000 + seed)
     c, last = t.zeros(1, K), None
     for _ in range(1024):
@@ -223,12 +247,12 @@ def run(seed, path, ref, base, slow=True):
     return dict(ok=bool(ok and kept), stream=bool(ok), history=history, retained=dict(gate1=one, gate2=two))
 
 
-def main(correct=True, slow=True, tag="state", weigh=False):
+def main(correct=True, slow=True, tag="state", weigh=False, keep=False):
     t.set_num_threads(1)
     out = {}
     for seed in range(1, 7):
-        base, _, one, two = prepare(seed, correct, weigh)
-        ref = {k: fresh(seed, k, correct, weigh) for k in "ABR"}
+        base, _, one, two = prepare(seed, correct, weigh, keep)
+        ref = {k: fresh(seed, k, correct, weigh, keep) for k in "ABR"}
         row = dict(gate1=one, gate1_ok=bool(first(one)), gate2=two, gate2_ok=bool(second(two)), ref=ref)
         for path in ("AB", "BA", "M", "ARA"):
             row[path] = run(seed, path, ref, base, slow)
@@ -251,6 +275,8 @@ if __name__ == "__main__":
         main(correct=False, tag="frozen")
     elif "noslow" in sys.argv:
         main(slow=False, tag="noslow")
+    elif "keep" in sys.argv:
+        main(keep=True, tag="keep")
     elif "weigh" in sys.argv:
         main(weigh=True, tag="weigh")
     else:
