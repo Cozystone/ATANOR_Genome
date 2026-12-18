@@ -437,3 +437,13 @@ Unknown check / exposed check / correct after unknown check / exposed direct cor
 ATCU 75.25 / 29.58 / 98.09 / 55.69 / 56.80 / 18.41 / 3.000 / .336
 GRU 100 / 69.72 / 100 / 28.87 / 98.09 / 31.10 / 2.135 / .498
 Both 0/12 under 80/15/85/85/20 even with pooled blank gate. First unknown precedes U, so cannot benefit. Blank all-round check fell from round 1 to 8 (32.94 to 13.37 ATCU and 49.57 to 17.81 GRU). Within exposed informative checks pooled over trials, deficient-channel predicted baseline exceeded actual direct by .116/.122. Estimated margin was positive despite actual negative in 32.43/23.49 percent. Actual mean margin +.224/+.246 shows exposure does not guarantee competent direct choice. Matched zero-U exposed check 23.84/55.14 versus 29.58/69.72 with U. Update increased checking. Cannot attribute this to speed alone. No retry, phase 5 held.
+
+## Phase 4 aligned margin with extended input — Astra, failed and stopped
+
+38df8bd protocol, 12 seeds, 64 lives x 32 lanes x 8 decisions. check_aligned.json.gz contains gzip JSON [life,round,lane,field]. Same training and exposure protocol. Direct predicted increment clipped to [0,min(.5,1-s)] before whole-based choice. b = that action's increment. x=[s,b]. Initialize U once per life by projecting slow predicted check net (bounded to feasible range) minus b onto x via outer product divided by x squared norm. Check prediction b+Ux, no second slow addition. Only after actual checks update U by outer(net-b-Ux,x)/dot(x,x). 8 transient entries (+4), 208 slow weights. No carry of U,F.
+
+Unknown / exposed / conditional correct / exposed direct correct / blank all / false positive given negative / peak h / p95 ms / pass
+ATCU 73.16 / 9.76 / 98.82 / 70.01 / 7.23 / 48.71 / 3.000 / .635 / 0 of 12
+GRU 100 / 16.80 / 100 / 63.50 / 12.56 / 53.54 / 2.135 / .550 / 0 of 12
+
+Use deficient channel, exposed informative checks. False positives defined as positive net-b when net minus actual direct is negative. ATCU 6969/14306 vs prior 66.62%, GRU 13089/24449 vs 51.29%. Prior joint metric over ALL exposed checks rose from 32.43/23.49 to 38.77/42.27%. Conditions are policy selected. First unknown precedes any U write. Blank unknown alone 58.47/98.17%. Matched fresh prior exposed checking 15.40/49.28% vs 9.76/16.80% with updates. Suppression improved but direct errors persist. No phase 5, no retry.
