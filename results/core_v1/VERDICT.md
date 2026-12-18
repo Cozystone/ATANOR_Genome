@@ -456,3 +456,13 @@ Same 12 seeds and trials. Only meal F writes changed: when the observed incremen
 ATCU 73.69 / 8.63 / 98.79 / 72.35 / 7.03 / 39.22 (5114/13038) / 3.000 / .631 / 0 of 12.
 GRU 100 / 15.25 / 100 / 65.10 / 11.79 / 45.06 (9880/21927) / 2.135 / .553 / 0 of 12.
 Matched rounds 2–8 direct fork prior write original to censored 75.72 to 78.21 ATCU, 74.92 to 75.36 GRU. Small contribution only. Saturation alone does not explain the error. No seed passed five behavioral gates. Phase 5 held, no retry.
+
+## Phase 4 first-meal interference — Astra, failed and stopped
+
+check_fstable.json.gz contains paired diagnostic and modified run. 2e46381 protocol and training, same 12 seeds and 8 decisions. Within first-round fully exposed direct successes, evaluate the same next demand with pre/post meal h and F. Direct accuracy pooled in order old/old, old h/new F, new h/old F, new/new:
+ATCU n=11344 98.14/71.11/98.12/71.13%. GRU n=9658 100/62.33/100/68.01%. F write dominates. The 72.50% quoted earlier was from 1b170e1. When already full, observed zero is uninformative, yet prior one-sided censoring still writes positive residual for negative raw estimates, lowering the opposite code's prediction. Sole change: mask F writes on meal channels at full capacity before eating. No new parameters. No U or h changes. A worker import guard stopped before scoring, resolved binding only.
+
+Unknown / exposed / correct after check / immediate correct / blank all / FP given negative / next direct / peak / decision p95 ms / pass
+ATCU 75.61 / 6.75 / 98.82 / 87.78 / 6.55 / 20.48 (2496/12185) / 98.28 (n=11248) / 3.000 / .362 / 5 of 12
+GRU 100 / 10.61 / 100 / 84.11 / 10.18 / 26.20 (5126/19562) / 100 (n=9683) / 2.135 / .271 / 6 of 12
+Five behavioral gates, FP descriptive per current request. ATCU missed unknown in five seeds and direct in two. GRU missed direct in six. Prior and new cohorts differ. Better F retention does not calibrate baseline magnitude or guarantee selective checking. No retry, phase 5 held.
