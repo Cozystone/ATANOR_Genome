@@ -228,10 +228,10 @@ def life(job):
     if ROTATE:                                             # Astra (#45): one fixed rotation per life, no private axes
         q, _ = t.linalg.qr(t.randn(DIM, DIM, generator=t.Generator().manual_seed(3000 + seed)))
         keys = keys @ q
-    m = Recurrent(2, 4) if kind == "gru-small" else Recurrent() if kind == "gru" else Bind(kind)
+    m = Recurrent(2, 4) if kind == "gru-small" else Recurrent() if kind.startswith("gru") else Bind(kind)
     kind = "gru" if kind.startswith("gru") else kind
     span = m.span if kind == "gru" else SPAN
-    stride = 2 if kind == "gru" else 1
+    stride = 2 if kind == "gru" and job[0] != "gru-every" else 1    # gru-every: as many slow steps as the bind being
     g, h = t.Generator().manual_seed(1000 + seed), t.Generator().manual_seed(2000 + seed)
     laws = (2 * t.randint(2, (B, OBJECTS), generator=g) - 1).float()
     state, begin, items, n, t0 = m.start(B), m.start(B), [], 0, time.time()
@@ -290,7 +290,16 @@ def show(r):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    if sys.argv[1:2] == ["final"]:                            # one confirmation: seeds drawn now, never written before
+    if sys.argv[1:2] == ["control"]:                          # after the fact: GRU updated at every experience, same seeds
+        saved = json.loads((OUT / "bench2_final.json").read_text())
+        with ProcessPoolExecutor(max_workers=8, initializer=rotate) as pool:
+            rows = list(pool.map(life, [("gru-every", 0.5, s) for s in saved["seeds"]]))
+        (OUT / "bench2_final_control.json").write_text(json.dumps(rows, indent=1) + chr(10))
+        for r in rows:
+            print(show(r), flush=True)
+        print(f"gru-every parameters {rows[0]['parameters']} passed {sum(r['ok'] for r in rows)}/12",
+              {c: sum(r["checks"][c] for r in rows) for c in LINES}, f"seconds {max(r['seconds'] for r in rows):.0f}")
+    elif sys.argv[1:2] == ["final"]:                            # one confirmation: seeds drawn now, never written before
         import secrets
         cand = sys.argv[2]
         seeds = sorted(secrets.randbelow(900_000_000) + 100_000_000 for _ in range(12))

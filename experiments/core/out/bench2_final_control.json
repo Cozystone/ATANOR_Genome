@@ -1,0 +1,566 @@
+[
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 102642354,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.685546875,
+   "kept": 0.7408854166666666,
+   "fix": 0.447265625,
+   "others": 0.7083333333333333,
+   "unfixed": 0.2591145833333333,
+   "same": 0.7452256944444444
+  },
+  "during": [
+   {
+    "kept": 0.9580078125,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9638671875,
+    "new": 0.998046875
+   },
+   {
+    "kept": 0.9612630208333334,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9791666666666666,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.207763671875,
+   "others": 0.8447265625,
+   "unfixed": 0.015625,
+   "same": 0.9842529296875
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 204.2
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 120661202,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.9137369791666666,
+   "kept": 1.0,
+   "fix": 0.3548177083333333,
+   "others": 0.9650065104166665,
+   "unfixed": 0.0,
+   "same": 0.9982638888888888
+  },
+  "during": [
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   },
+   {
+    "kept": 1.0,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.09326171875,
+   "others": 0.9393717447916667,
+   "unfixed": 0.0,
+   "same": 1.0
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 203.7
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 239259786,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.6686197916666666,
+   "kept": 0.75390625,
+   "fix": 0.37239583333333337,
+   "others": 0.7412109375,
+   "unfixed": 0.2503255208333333,
+   "same": 0.7526041666666666
+  },
+  "during": [
+   {
+    "kept": 0.826171875,
+    "new": 1.0
+   },
+   {
+    "kept": 0.8212890625,
+    "new": 0.8984375
+   },
+   {
+    "kept": 0.857421875,
+    "new": 0.958984375
+   },
+   {
+    "kept": 0.84765625,
+    "new": 0.802734375
+   }
+  ],
+  "after": {
+   "fix": 0.218994140625,
+   "others": 0.8014322916666666,
+   "unfixed": 0.159912109375,
+   "same": 0.841064453125
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 205.7
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 518528366,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.5618489583333334,
+   "kept": 0.7099609375,
+   "fix": 0.4069010416666667,
+   "others": 0.6969401041666666,
+   "unfixed": 0.2926432291666667,
+   "same": 0.706814236111111
+  },
+  "during": [
+   {
+    "kept": 0.8525390625,
+    "new": 0.810546875
+   },
+   {
+    "kept": 0.8821614583333334,
+    "new": 0.8994140625
+   },
+   {
+    "kept": 0.8994140625,
+    "new": 0.861328125
+   },
+   {
+    "kept": 0.9095052083333334,
+    "new": 0.7392578125
+   }
+  ],
+  "after": {
+   "fix": 0.16357421875,
+   "others": 0.8509114583333333,
+   "unfixed": 0.1376953125,
+   "same": 0.8616943359375
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 203.6
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 576611998,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.8385416666666666,
+   "kept": 0.8994140625,
+   "fix": 0.5667317708333333,
+   "others": 0.8196614583333334,
+   "unfixed": 0.09830729166666667,
+   "same": 0.8948567708333334
+  },
+  "during": [
+   {
+    "kept": 0.8870442708333334,
+    "new": 0.9443359375
+   },
+   {
+    "kept": 0.9423828125,
+    "new": 0.875
+   },
+   {
+    "kept": 0.9488932291666666,
+    "new": 0.931640625
+   },
+   {
+    "kept": 0.9485677083333334,
+    "new": 0.875
+   }
+  ],
+  "after": {
+   "fix": 0.235107421875,
+   "others": 0.8572591145833334,
+   "unfixed": 0.070556640625,
+   "same": 0.92926025390625
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 202.6
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 588309496,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.7923177083333334,
+   "kept": 0.8362630208333334,
+   "fix": 0.5960286458333334,
+   "others": 0.7150065104166667,
+   "unfixed": 0.16276041666666666,
+   "same": 0.818359375
+  },
+  "during": [
+   {
+    "kept": 0.7600911458333334,
+    "new": 0.693359375
+   },
+   {
+    "kept": 0.7594401041666666,
+    "new": 0.6513671875
+   },
+   {
+    "kept": 0.591796875,
+    "new": 0.572265625
+   },
+   {
+    "kept": 0.5963541666666666,
+    "new": 0.7333984375
+   }
+  ],
+  "after": {
+   "fix": 0.47412109375,
+   "others": 0.533447265625,
+   "unfixed": 0.3701171875,
+   "same": 0.5771484375
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 204.5
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 593490294,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.9807942708333334,
+   "kept": 0.9557291666666666,
+   "fix": 0.4449869791666667,
+   "others": 0.9202473958333333,
+   "unfixed": 0.0419921875,
+   "same": 0.9542100694444444
+  },
+  "during": [
+   {
+    "kept": 0.9879557291666666,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9791666666666666,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9921875,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9791666666666666,
+    "new": 1.0
+   }
+  ],
+  "after": {
+   "fix": 0.1650390625,
+   "others": 0.916259765625,
+   "unfixed": 0.015380859375,
+   "same": 0.9844970703125
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": true,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 203.7
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 614289470,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.748046875,
+   "kept": 0.763671875,
+   "fix": 0.3515625,
+   "others": 0.71728515625,
+   "unfixed": 0.228515625,
+   "same": 0.7669270833333333
+  },
+  "during": [
+   {
+    "kept": 0.837890625,
+    "new": 0.98828125
+   },
+   {
+    "kept": 0.8528645833333334,
+    "new": 0.9931640625
+   },
+   {
+    "kept": 0.8889973958333334,
+    "new": 0.982421875
+   },
+   {
+    "kept": 0.8776041666666666,
+    "new": 0.990234375
+   }
+  ],
+  "after": {
+   "fix": 0.113525390625,
+   "others": 0.877685546875,
+   "unfixed": 0.088623046875,
+   "same": 0.9085693359375
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": true
+  },
+  "ok": false,
+  "seconds": 203.4
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 830234591,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.6682942708333334,
+   "kept": 0.7998046875,
+   "fix": 0.47200520833333337,
+   "others": 0.7164713541666667,
+   "unfixed": 0.21061197916666666,
+   "same": 0.7874348958333335
+  },
+  "during": [
+   {
+    "kept": 0.9264322916666666,
+    "new": 0.9375
+   },
+   {
+    "kept": 0.861328125,
+    "new": 0.869140625
+   },
+   {
+    "kept": 0.8782552083333334,
+    "new": 0.7783203125
+   },
+   {
+    "kept": 0.8434244791666666,
+    "new": 0.8623046875
+   }
+  ],
+  "after": {
+   "fix": 0.284912109375,
+   "others": 0.73193359375,
+   "unfixed": 0.156494140625,
+   "same": 0.84783935546875
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 198.5
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 854789254,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.7822265625,
+   "kept": 0.9241536458333334,
+   "fix": 0.4423828125,
+   "others": 0.8857421875,
+   "unfixed": 0.07552083333333333,
+   "same": 0.9263237847222223
+  },
+  "during": [
+   {
+    "kept": 0.8824869791666666,
+    "new": 0.9375
+   },
+   {
+    "kept": 0.7701822916666666,
+    "new": 0.875
+   },
+   {
+    "kept": 0.8092447916666666,
+    "new": 0.921875
+   },
+   {
+    "kept": 0.7828776041666666,
+    "new": 0.861328125
+   }
+  ],
+  "after": {
+   "fix": 0.26611328125,
+   "others": 0.7744954427083334,
+   "unfixed": 0.19677734375,
+   "same": 0.80657958984375
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 197.3
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 989598716,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.8645833333333334,
+   "kept": 0.8681640625,
+   "fix": 0.47526041666666674,
+   "others": 0.8194986979166666,
+   "unfixed": 0.13541666666666669,
+   "same": 0.860134548611111
+  },
+  "during": [
+   {
+    "kept": 0.9654947916666666,
+    "new": 0.8759765625
+   },
+   {
+    "kept": 0.9791666666666666,
+    "new": 0.875
+   },
+   {
+    "kept": 0.9798177083333334,
+    "new": 0.888671875
+   },
+   {
+    "kept": 0.9368489583333334,
+    "new": 0.875
+   }
+  ],
+  "after": {
+   "fix": 0.20166015625,
+   "others": 0.8289388020833333,
+   "unfixed": 0.078857421875,
+   "same": 0.92254638671875
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 199.2
+ },
+ {
+  "kind": "gru-every",
+  "rho": 0.5,
+  "seed": 990050023,
+  "parameters": 1318,
+  "state_numbers": 9,
+  "before": {
+   "kept_unsettled": 0.7317708333333334,
+   "kept": 0.7291666666666666,
+   "fix": 0.5231119791666667,
+   "others": 0.6920572916666667,
+   "unfixed": 0.2724609375,
+   "same": 0.7345920138888888
+  },
+  "during": [
+   {
+    "kept": 0.9791666666666666,
+    "new": 0.875
+   },
+   {
+    "kept": 0.9791666666666666,
+    "new": 1.0
+   },
+   {
+    "kept": 0.9375,
+    "new": 0.875
+   },
+   {
+    "kept": 0.9251302083333334,
+    "new": 0.8125
+   }
+  ],
+  "after": {
+   "fix": 0.298828125,
+   "others": 0.7886555989583334,
+   "unfixed": 0.10009765625,
+   "same": 0.8992919921875
+  },
+  "checks": {
+   "fix": false,
+   "others": false,
+   "kept": false,
+   "new": false
+  },
+  "ok": false,
+  "seconds": 199.0
+ }
+]

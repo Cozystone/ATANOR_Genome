@@ -1,0 +1,13 @@
+gru-every   rho 0.5 p1318  state 9   seed 102642354 fail | before kept 0.69>0.74 fix 0.45 others 0.71 | kept min 0.96 new 1.00 | after fix 0.21 (unfixed 0.02) others 0.84 same 0.98 | 204.2s
+gru-every   rho 0.5 p1318  state 9   seed 120661202 fail | before kept 0.91>1.00 fix 0.35 others 0.97 | kept min 1.00 new 1.00 | after fix 0.09 (unfixed 0.00) others 0.94 same 1.00 | 203.7s
+gru-every   rho 0.5 p1318  state 9   seed 239259786 fail | before kept 0.67>0.75 fix 0.37 others 0.74 | kept min 0.82 new 0.80 | after fix 0.22 (unfixed 0.16) others 0.80 same 0.84 | 205.7s
+gru-every   rho 0.5 p1318  state 9   seed 518528366 fail | before kept 0.56>0.71 fix 0.41 others 0.70 | kept min 0.85 new 0.74 | after fix 0.16 (unfixed 0.14) others 0.85 same 0.86 | 203.6s
+gru-every   rho 0.5 p1318  state 9   seed 576611998 fail | before kept 0.84>0.90 fix 0.57 others 0.82 | kept min 0.89 new 0.88 | after fix 0.24 (unfixed 0.07) others 0.86 same 0.93 | 202.6s
+gru-every   rho 0.5 p1318  state 9   seed 588309496 fail | before kept 0.79>0.84 fix 0.60 others 0.72 | kept min 0.59 new 0.73 | after fix 0.47 (unfixed 0.37) others 0.53 same 0.58 | 204.5s
+gru-every   rho 0.5 p1318  state 9   seed 593490294 fail | before kept 0.98>0.96 fix 0.44 others 0.92 | kept min 0.98 new 1.00 | after fix 0.17 (unfixed 0.02) others 0.92 same 0.98 | 203.7s
+gru-every   rho 0.5 p1318  state 9   seed 614289470 fail | before kept 0.75>0.76 fix 0.35 others 0.72 | kept min 0.84 new 0.99 | after fix 0.11 (unfixed 0.09) others 0.88 same 0.91 | 203.4s
+gru-every   rho 0.5 p1318  state 9   seed 830234591 fail | before kept 0.67>0.80 fix 0.47 others 0.72 | kept min 0.84 new 0.86 | after fix 0.28 (unfixed 0.16) others 0.73 same 0.85 | 198.5s
+gru-every   rho 0.5 p1318  state 9   seed 854789254 fail | before kept 0.78>0.92 fix 0.44 others 0.89 | kept min 0.77 new 0.86 | after fix 0.27 (unfixed 0.20) others 0.77 same 0.81 | 197.3s
+gru-every   rho 0.5 p1318  state 9   seed 989598716 fail | before kept 0.86>0.87 fix 0.48 others 0.82 | kept min 0.94 new 0.88 | after fix 0.20 (unfixed 0.08) others 0.83 same 0.92 | 199.2s
+gru-every   rho 0.5 p1318  state 9   seed 990050023 fail | before kept 0.73>0.73 fix 0.52 others 0.69 | kept min 0.93 new 0.81 | after fix 0.30 (unfixed 0.10) others 0.79 same 0.90 | 199.0s
+gru-every parameters 1318 passed 0/12 {'fix': 0, 'others': 0, 'kept': 3, 'new': 4} seconds 206
