@@ -509,3 +509,10 @@ Deficient-channel predicted check / direct / gap / observed check fork / test MS
 A .39145 / .32063 / .07081 / .45680 / .01901 / 93.25%
 B .27923 / .27757 / .00166 / .47500 / .04192 / 50.37%
 Gap ranges [.04140,.10603] vs [-.01488,.01211]. Gap sign agrees with decisions 100% vs 99.55%. B direct forecasts are also lower. Check underprediction dominates before any U update. Only round one includes unknown trials. No evidence of mid-life collapse from this metric. B probe 53.30%; no A probe, hidden vectors, shared head checkpoint or training curve retained. Cannot attribute upstream cause to initialization, representation or convergence.
+
+## Astra — independent check output, failed and stopped
+check_head.json.gz. Cached aba564e F and U protocol, independent linear check readout copied from the pretrained direct readout before random-action training. ATCU +41, GRU +7. Same 12 seeds and gates. Mean deficient-channel first unknown check minus direct prediction for ATCU 008–012 rose from .00166 to .20138.
+Unknown / exposed / after / immediate / blank / false positives among negative exposed checks / peak / max decision p95 ms / passes
+ATCU 99.94 / 15.71 / 99.79 / 77.48 / 11.85 / 9955 of 28840 / 3.000 / .444 / 0 of 12
+GRU 100 / 18.65 / 100 / 79.89 / 9.75 / 12645 of 34378 / 2.135 / .287 / 1 of 12
+All 12 ATCU seeds missed immediate correctness, seven also overchecked. GRU missed immediate correctness on 11 seeds. Initial separation recovered but insufficient for selective checking. No retry or phase 5.
