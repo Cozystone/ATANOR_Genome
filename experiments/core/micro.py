@@ -27,6 +27,7 @@ from ..core_life import world
 
 W, K, DAMP, OTHERS = 10, 2, 1.0, 4     # DAMP 1: the state moves only as far as it has become able to explain the error
 OUT = Path(__file__).with_name("out")
+EARN = False
 
 
 class State(nn.Module):
@@ -34,6 +35,8 @@ class State(nn.Module):
         super().__init__()
         self.correct, self.weigh, self.keep = correct, weigh, keep
         self.reach = 1.0                  # running size of its own state corrections
+        self.earn = False                 # protect only by the share of error its corrections have removed so far
+        self.before, self.after = 1e-9, 0.0
         self.sense = nn.Sequential(nn.Linear(2 + K, W), nn.Tanh())
         self.motor = nn.Linear(1 + K, 3 * W)
         self.read = nn.Linear(W, 2)
@@ -98,14 +101,20 @@ class State(nn.Module):
             loss = loss / (1 + moved.square().sum(-1))
         self.opt.zero_grad(set_to_none=True)
         loss.mean().backward()
+        share = 1.0
+        if self.earn and last is not None:
+            with t.no_grad():                                   # this experience, read from the state before and after
+                self.before += float((self.sensed(x, u, last[3]) - y).square().sum())
+                self.after += float((self.sensed(x, u, c.detach()) - y).square().sum())
+            share = min(1.0, max(0.0, 1 - self.after / self.before))
         if self.keep:
-            self.spare(x[:1], u[:1], c[:1].detach())
+            self.spare(x[:1], u[:1], c[:1].detach(), share)
         self.opt.step()
 
     def forward(self, x, u, c):
         return self.sensed(x, u, c).flatten()
 
-    def spare(self, x, u, c):
+    def spare(self, x, u, c, share=1.0):
         """Take out of the step whatever would change what it would have predicted in OTHER states.
         Other states: its own state shifted by as much as its corrections usually move it. Nothing stored."""
         names = [n for n, _ in self.named_parameters()]
@@ -115,7 +124,7 @@ class State(nn.Module):
         jac = t.func.jacrev(lambda q: t.func.functional_call(self, q, (xs, us, far)))(params)
         g = t.cat([jac[n].reshape(2 * OTHERS, -1) for n in names], 1)
         step = t.cat([p.grad.flatten() for _, p in self.named_parameters()])
-        step = step - g.T @ t.linalg.solve(g @ g.T + 1e-6 * t.eye(len(g)), g @ step)
+        step = step - share * (g.T @ t.linalg.solve(g @ g.T + 1e-6 * t.eye(len(g)), g @ step))
         i = 0
         for _, p in self.named_parameters():
             p.grad.copy_(step[i:i + p.numel()].view_as(p))
@@ -188,6 +197,7 @@ def prepare(seed, correct, weigh=False, keep=False):
     """Gate 1 budget (1024 single experiences under A), then gate 2 budget (1024 x 32 pasts with a random polarity)."""
     t.manual_seed(seed)
     m = State(correct, weigh, keep)
+    m.earn = EARN
     g = stream(10000 + seed)
     c, last = t.zeros(1, K), None
     for _ in range(1024):
@@ -209,6 +219,7 @@ def prepare(seed, correct, weigh=False, keep=False):
 def fresh(seed, k, correct, weigh=False, keep=False):
     t.manual_seed(seed)
     m = State(correct, weigh, keep)
+    m.earn = EARN
     g = stream(10000 + seed)
     c, last = t.zeros(1, K), None
     for _ in range(1024):
@@ -257,7 +268,8 @@ def main(correct=True, slow=True, tag="state", weigh=False, keep=False):
         for path in ("AB", "BA", "M", "ARA"):
             row[path] = run(seed, path, ref, base, slow)
         out[seed] = row
-        print(seed, "g1", row["gate1_ok"], round(one["normal"], 3), "g2", row["gate2_ok"],
+        row["share"] = min(1.0, max(0.0, 1 - base.after / base.before))
+        print(seed, "share", round(row["share"], 3), "g1", row["gate1_ok"], round(one["normal"], 3), "g2", row["gate2_ok"],
               {k: round(v, 3) for k, v in two["flip"].items()}, "ref", {k: round(v, 2) for k, v in ref.items()},
               {p: (row[p]["ok"], row[p]["stream"]) for p in ("AB", "BA", "M", "ARA")}, flush=True)
     OUT.mkdir(exist_ok=True)
@@ -275,6 +287,9 @@ if __name__ == "__main__":
         main(correct=False, tag="frozen")
     elif "noslow" in sys.argv:
         main(slow=False, tag="noslow")
+    elif "earn" in sys.argv:
+        EARN = True
+        main(keep=True, tag="earn")
     elif "keep" in sys.argv:
         main(keep=True, tag="keep")
     elif "weigh" in sys.argv:
