@@ -533,3 +533,13 @@ Unknown / exposed / blank entropy bits, top1 %, mean decision margin
 ATCU 2.042 / 1.872 / .368; 24.69 / 49.53 / 100; -.264 / -.097 / -.022
 GRU 2.051 / 1.840 / .108; 24.85 / 50.06 / 100; -.293 / -.072 / -.020
 Blank mass 94.37 / 98.77%. Random probe identity limits expected top1 to 25% unknown and 50% exposed in informative lives. All seeds missed unknown checking. Probabilities differentiate conditions but predicted post-observation maximum trails current direct even before cost on average. Relative calibration unresolved. Phase 5 held.
+
+## Astra — fixed-h comparison, failed and stopped
+20b338d used -(loss.amax(0)), i.e. minimum value, for both scores while executing the maximum-value action. check_sign_audit.json.gz [known, legacy, corrected] reproduces archived informative first margins within 5.07e-7. On those same unknown states, changing reduction order alone gives ATCU -.26386 to +.12450, GRU -.29323 to +.13670. Equal scales alone do not guarantee the cost floor without preservation of expected action value.
+check_fixed_h.json.gz old_ denotes corrected maximum with evolving imagined h, not legacy. Main test uses (-loss).amax(0), same h throughout imagination, unchanged actual recurrent dynamics, blank identity max error 0, +0 parameters. Same separate blank training. Unknown / exposed / after / immediate / blank / peak / worst decision p95 ms / passes
+ATCU 99.97 / 52.43 / 97.80 / 46.15 / 1.75 / 3.000 / 1.289 / 0 of 12
+GRU 100 / 44.94 / 100 / 55.06 / .11 / 2.135 / 1.172 / 0 of 12
+Unknown / exposed / blank margins and entropy bits
+ATCU +.12134 / +.02249 / -.02422; 2.041 / 1.946 / .323
+GRU +.13677 / +.03936 / -.02466; 2.052 / 1.923 / .108
+Exposed reselection gain .1642 / .1640 outweighs negative fixed-action drift and cost. Excess checks prevent immediate success. Entropy causality unproven. No second candidate or phase 5.
