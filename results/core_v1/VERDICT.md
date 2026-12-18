@@ -502,3 +502,10 @@ Unknown / exposed checks / correct after unknown check / exposed immediate corre
 ATCU 100 / 76.58 / 100 / 23.33 / 49.88 / 53946 of 98593 / 3.000 / .659 / 0 of 12
 GRU 100 / 79.32 / 100 / 20.68 / 38.04 / 95852 of 134751 / 2.135 / .575 / 0 of 12
 Both fail exposed checks, immediate accuracy and blank control on every seed. ATCU d76d208 exposed 16.51, direct 75.53, FP 34.00 percent. FP measures net>b when net<actual direct on the deficient channel among exposed checks, not a positive U prediction. Prior B seeded U once only. Reapplying slow predictions each round worsened overchecking, so double counting is not established. No phase 5.
+
+## Astra — aba564e read-only group audit
+check_groups.json.gz contains first-opportunity records matched on all eight original columns and unknown denominators by round. Equal seed weights, A 001–005 all pass, B 008–012 fail unknown, 006–007 excluded. No retraining or changes.
+Deficient-channel predicted check / direct / gap / observed check fork / test MSE / ask
+A .39145 / .32063 / .07081 / .45680 / .01901 / 93.25%
+B .27923 / .27757 / .00166 / .47500 / .04192 / 50.37%
+Gap ranges [.04140,.10603] vs [-.01488,.01211]. Gap sign agrees with decisions 100% vs 99.55%. B direct forecasts are also lower. Check underprediction dominates before any U update. Only round one includes unknown trials. No evidence of mid-life collapse from this metric. B probe 53.30%; no A probe, hidden vectors, shared head checkpoint or training curve retained. Cannot attribute upstream cause to initialization, representation or convergence.
