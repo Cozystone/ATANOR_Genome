@@ -495,3 +495,10 @@ Unknown / exposed / conditional correct / immediate / blank all / false positive
 ATCU 100 / 16.51 / 100 / 75.53 / 16.17 / 34.00 (10270/30208) / 3.000 / .325 / 1 of 12
 GRU 100 / 17.82 / 100 / 79.89 / 11.53 / 36.07 (11843/32835) / 2.135 / .399 / 1 of 12
 ATCU 008–012 pooled unknown check prediction .27907 to .36841 vs actual .475. Unknown checking recovered but excessive exposed checking, immediate errors and blank checking rose relative to aba564e ATCU. No further attempt or phase 5.
+
+## Astra — residual check update after d76d208 — FAILED, stopped
+check_residual.json.gz, same 12 seeds, 64 x 32 lives per arm, 8 decisions, cost .025/store. Reused cached b_once training, 212 learned parameters. U initially zero. Each decision uses raw p=g+B b+U x, x=[s,b], scored on clipped future stores. Only checks write (net-p)x^T/(x^T x). F unchanged.
+Unknown / exposed checks / correct after unknown check / exposed immediate correct / blank / false positive counts / peak / worst seed decision p95 ms / passes
+ATCU 100 / 76.58 / 100 / 23.33 / 49.88 / 53946 of 98593 / 3.000 / .659 / 0 of 12
+GRU 100 / 79.32 / 100 / 20.68 / 38.04 / 95852 of 134751 / 2.135 / .575 / 0 of 12
+Both fail exposed checks, immediate accuracy and blank control on every seed. ATCU d76d208 exposed 16.51, direct 75.53, FP 34.00 percent. FP measures net>b when net<actual direct on the deficient channel among exposed checks, not a positive U prediction. Prior B seeded U once only. Reapplying slow predictions each round worsened overchecking, so double counting is not established. No phase 5.
