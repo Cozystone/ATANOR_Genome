@@ -466,3 +466,14 @@ Unknown / exposed / correct after check / immediate correct / blank all / FP giv
 ATCU 75.61 / 6.75 / 98.82 / 87.78 / 6.55 / 20.48 (2496/12185) / 98.28 (n=11248) / 3.000 / .362 / 5 of 12
 GRU 100 / 10.61 / 100 / 84.11 / 10.18 / 26.20 (5126/19562) / 100 (n=9683) / 2.135 / .271 / 6 of 12
 Five behavioral gates, FP descriptive per current request. ATCU missed unknown in five seeds and direct in two. GRU missed direct in six. Prior and new cohorts differ. Better F retention does not calibrate baseline magnitude or guarantee selective checking. No retry, phase 5 held.
+
+## Phase 4 slow forecast calibration — Astra, failed and stopped
+
+check_calibrated.json.gz. Reconstructed aba564e from local cached experiment bytecode. Same 12 seeds, frozen 8-choice assay, unchanged F masking, U, costs and selector. Diagnostic rows are first opportunities. In ATCU seeds 008–012 unknown cases pooled, deficient-channel check net forecast .27907 vs observed check fork .475, direct forecast .27753 vs actual .25165. All five underestimated checking, four overestimated direct. No F or prior U writes before these choices. This identifies the forecast gap, not its ultimate training cause.
+
+One modification to the 2048 random-action training batches only: add mean squared group residual to MSE, group by executed action and index of smaller store, group means weighted by sample count. No new parameters, examples or labels. On same five seeds check forecast .28123 vs .47481 and direct .27911 vs .24738. Seeds 008/009/010/012 still missed unknown threshold. Direct threshold missed by five ATCU and seven GRU seeds. Mean suppression remained within limits.
+
+Unknown / exposed / correct after unknown check / immediate / blank all / false positive among negative exposed checks / max h / max p95 ms / passes
+ATCU 74.13 / 6.71 / 97.91 / 87.18 / 6.24 / 21.13 (2581/12213) / 3.000 / .408 / 3 of 12
+GRU 100 / 12.02 / 100 / 82.75 / 10.23 / 30.44 (6743/22149) / 2.135 / .302 / 5 of 12
+No retry, phase 5 held.
