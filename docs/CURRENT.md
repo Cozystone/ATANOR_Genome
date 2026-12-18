@@ -1,5 +1,7 @@
 # Astra·Claude 공동 인계 · 2026-12-18
 
+[프로젝트 전체 역사 · Homage에서 단일 엔진 통합까지](PROJECT_HISTORY.md)
+
 기준 저장소 [Cozystone/ATANOR_Genome](https://github.com/Cozystone/ATANOR_Genome) main · 모델 기준 6687b18. **현재는 교차 검토 대기**. 신규 실험 등록, 능력 확장, 로드맵 변경은 멈춘다. 이 문서의 표만 현황판으로 갱신하고 과거 장부와 원자료는 보존한다.
 
 ## 역할과 권한

@@ -1,5 +1,7 @@
 # ATANOR Genome
 
+[프로젝트 전체 역사 · Homage에서 단일 엔진 통합까지](docs/PROJECT_HISTORY.md)
+
 **현재 상태 · 2026-12-18** — 단일 엔진 통합 2차에서 내부 기준 달성. 독립 판정 대기. 4개 물건의 법칙을 기억하면서 지연된 두 행동의 결과를 판별하고, 한 물건의 법칙이 바뀌면 한 번의 접촉으로 수정했다. 제작자가 실행한 보류 초기화 12/12가 일곱 지표 모두 100%를 기록했다.
 
 **[Astra·Claude 공동 인계](docs/CURRENT.md)** · [실행 코드](experiments/integrated_pair_final.py) · [사전 등록](results/integrated_pair/final_registration.md) · [본선 원자료](results/integrated_pair/final_heldout.json)

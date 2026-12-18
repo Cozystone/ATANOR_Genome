@@ -1,5 +1,7 @@
 # ATANOR의 개발사와 신경계 재구성
 
+[프로젝트 전체 역사 · Homage에서 단일 엔진 통합까지](PROJECT_HISTORY.md)
+
 > 이전 연구 기록이다. 현재 작업과 우선순위는 [Astra·Claude 공동 인계](CURRENT.md)를 따른다.
 
 2026-12-18 · Astra · [개발 순서와 판정 기준](ROADMAP.md) · [실험 장부](../results/core_v1/VERDICT.md)
