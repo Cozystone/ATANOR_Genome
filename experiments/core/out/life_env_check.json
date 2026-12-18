@@ -1,0 +1,38 @@
+[
+ {
+  "seed": 751000,
+  "ticks": 72770,
+  "meetings": 1000,
+  "found_stretch": 0.9975,
+  "found_d": 0.9911504424778761,
+  "found_dev": 0.9533333333333334,
+  "blank": 0.0
+ },
+ {
+  "seed": 751001,
+  "ticks": 73392,
+  "meetings": 1000,
+  "found_stretch": 1.0,
+  "found_d": 1.0,
+  "found_dev": 0.935,
+  "blank": 0.0
+ },
+ {
+  "seed": 751002,
+  "ticks": 73991,
+  "meetings": 1000,
+  "found_stretch": 0.9975,
+  "found_d": 1.0,
+  "found_dev": 0.9466666666666667,
+  "blank": 0.0
+ },
+ {
+  "seed": 751003,
+  "ticks": 73243,
+  "meetings": 1000,
+  "found_stretch": 1.0,
+  "found_d": 1.0,
+  "found_dev": 0.9533333333333334,
+  "blank": 0.0
+ }
+]
